@@ -40,9 +40,10 @@ npm run dev
 npm run lint
 npm run typecheck
 npm test
+npm run build
 ```
 
-GitHub Actions runs the same three on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
+GitHub Actions runs the same four on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
 
 ## Where things live
 
