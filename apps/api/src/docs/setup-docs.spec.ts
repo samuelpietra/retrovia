@@ -1,9 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
+import type { OpenAPIObject } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { AppModule } from '../app.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { setupDocs } from './setup-docs.js';
+
+type Operation = NonNullable<OpenAPIObject['paths'][string]['get']>;
 
 let app: INestApplication;
 
@@ -29,10 +32,52 @@ test('serves Swagger UI at /docs', async () => {
   expect(await response.text()).toContain('swagger-ui');
 });
 
-test('lists /health in the OpenAPI spec', async () => {
+async function getSpec() {
   const response = await fetch(`${await app.getUrl()}/docs-json`);
+  return (await response.json()) as OpenAPIObject;
+}
 
-  expect(await response.json()).toMatchObject({
-    paths: { '/health': { get: {} } },
+test('describes what /health does and each answer it gives', async () => {
+  const spec = await getSpec();
+
+  expect(spec.paths['/health']?.get).toMatchObject({
+    summary: expect.any(String) as string,
+    responses: {
+      200: jsonAnswer({ status: 'ok', database: 'up' }),
+      503: jsonAnswer({ status: 'error', database: 'down' }),
+    },
   });
+  expect(spec.components?.schemas?.HealthResponse).toMatchObject({
+    properties: {
+      status: { enum: ['ok', 'error'] },
+      database: { enum: ['up', 'down'] },
+    },
+    required: ['status', 'database'],
+  });
+});
+
+function jsonAnswer(example: object) {
+  return {
+    content: {
+      'application/json': {
+        schema: { $ref: '#/components/schemas/HealthResponse' },
+        example,
+      },
+    },
+  };
+}
+
+test('has no route or answer without a description', async () => {
+  const { paths } = await getSpec();
+  const operations = Object.values(paths).flatMap(
+    (path) => Object.values(path) as Operation[],
+  );
+
+  expect(operations).not.toHaveLength(0);
+  for (const { summary, responses } of operations) {
+    expect(summary).toBeTruthy();
+    for (const answer of Object.values(responses)) {
+      expect(answer).toHaveProperty('description', expect.stringMatching(/./));
+    }
+  }
 });
