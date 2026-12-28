@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: retrovia
+      POSTGRES_PASSWORD: retrovia
+      POSTGRES_DB: retrovia
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Not /data since PostgreSQL 18.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retrovia -d retrovia"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:

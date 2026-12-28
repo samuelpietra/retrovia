@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+apps/api/src/generated/
+.env
+.env.*
+!.env.example
+.DS_Store
+npm-debug.log*
