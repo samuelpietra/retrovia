@@ -30,6 +30,7 @@ npm run dev
 | --- | --- |
 | Web app | http://localhost:3000 |
 | API health | http://localhost:3001/health |
+| API docs | http://localhost:3001/docs |
 
 `Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
 
