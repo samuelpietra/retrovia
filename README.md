@@ -33,6 +33,16 @@ npm run dev
 
 `Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
 
+## Check your changes
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+```
+
+GitHub Actions runs the same three on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
+
 ## Where things live
 
 | Folder | What it is |
