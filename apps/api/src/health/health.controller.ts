@@ -22,7 +22,6 @@ export class HealthController {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
     } catch (error) {
-      // O motivo fica no log. A resposta é pública e não deve expor host nem usuário do banco.
       this.logger.error('Database check failed', error);
       const body: HealthResponse = { status: 'error', database: 'down' };
       throw new ServiceUnavailableException(body);

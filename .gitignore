@@ -3,14 +3,9 @@ dist/
 .next/
 next-env.d.ts
 *.tsbuildinfo
-
-# Prisma Client is generated from the schema on every machine
 apps/api/src/generated/
-
-# Local configuration and secrets
 .env
 .env.*
 !.env.example
-
 .DS_Store
 npm-debug.log*

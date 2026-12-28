@@ -1,4 +1,3 @@
-# Serviços que a API precisa em desenvolvimento. As credenciais valem só na sua máquina.
 services:
   postgres:
     image: postgres:18-alpine
@@ -7,10 +6,9 @@ services:
       POSTGRES_PASSWORD: retrovia
       POSTGRES_DB: retrovia
     ports:
-      # 127.0.0.1 impede que outra máquina da rede alcance o banco.
       - "127.0.0.1:5432:5432"
     volumes:
-      # A partir do Postgres 18, a imagem espera o volume aqui, e não em /data.
+      # Not /data: the image changed its volume path in PostgreSQL 18.
       - postgres-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U retrovia -d retrovia"]

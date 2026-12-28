@@ -2,6 +2,8 @@ import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client.js';
 
+const CONNECTION_TIMEOUT_MS = 3000;
+
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor() {
@@ -12,15 +14,15 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
       );
     }
 
-    // O padrão do pg é esperar para sempre ao abrir uma conexão. Vale só para conexão nova,
-    // não limita uma query que já começou.
     super({
-      adapter: new PrismaPg({ connectionString, connectionTimeoutMillis: 3000 }),
+      adapter: new PrismaPg({
+        connectionString,
+        connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+      }),
     });
   }
 
-  // Não há $connect na subida de propósito: a primeira query conecta. Assim a API
-  // sobe mesmo com o banco fora do ar, e o /health consegue contar isso.
+  // No $connect on startup: the API must start without the database so /health can report it.
   async onModuleDestroy(): Promise<void> {
     await this.$disconnect();
   }
