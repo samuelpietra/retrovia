@@ -15,8 +15,11 @@
   "scripts": {
     "dev": "concurrently --names api,web --prefix-colors cyan,magenta --kill-others \"npm run dev --workspace @retrovia/api\" \"npm run dev --workspace @retrovia/web\"",
     "build": "npm run build --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "prelint": "npm run generate --workspace @retrovia/api",
     "lint": "eslint .",
+    "postlint": "eslint-config-prettier $(git ls-files '*.ts' '*.tsx' '*.mjs')",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "db:migrate": "npm run db:migrate --workspace @retrovia/api"
@@ -26,6 +29,8 @@
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
+    "eslint-config-prettier": "^10.2.0",
+    "prettier": "3.10.3",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.79.0"
   }
