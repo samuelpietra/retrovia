@@ -1,0 +1,101 @@
+import { Body, Controller, Post, type INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { Type } from 'class-transformer';
+import { IsInt, IsString, ValidateNested } from 'class-validator';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+import { AppModule } from '../app.module.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+class ShopDto {
+  @IsString()
+  city!: string;
+}
+
+class SampleDto {
+  @IsInt()
+  odometer!: number;
+
+  @ValidateNested()
+  @Type(() => ShopDto)
+  shop!: ShopDto;
+}
+
+@Controller('sample')
+class SampleController {
+  @Post()
+  create(@Body() body: SampleDto) {
+    return body;
+  }
+}
+
+let app: INestApplication;
+
+beforeEach(async () => {
+  const module = await Test.createTestingModule({
+    imports: [AppModule],
+    controllers: [SampleController],
+  })
+    .overrideProvider(PrismaService)
+    .useValue({})
+    .compile();
+
+  app = module.createNestApplication({ logger: false });
+  await app.listen(0);
+});
+
+afterEach(async () => {
+  await app.close();
+});
+
+async function postSample(body: unknown) {
+  const response = await fetch(`${await app.getUrl()}/sample`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, body: (await response.json()) as unknown };
+}
+
+test('accepts valid data', async () => {
+  const sample = { odometer: 42000, shop: { city: 'Curitiba' } };
+
+  expect(await postSample(sample)).toEqual({ status: 201, body: sample });
+});
+
+test('answers 400 with the field and its error code when a type is wrong', async () => {
+  const sample = { odometer: 'a lot', shop: { city: 'Curitiba' } };
+
+  expect(await postSample(sample)).toEqual({
+    status: 400,
+    body: {
+      statusCode: 400,
+      error: 'Bad Request',
+      message: 'Validation failed',
+      errors: [
+        {
+          field: 'odometer',
+          code: 'isInt',
+          message: 'odometer must be an integer number',
+        },
+      ],
+    },
+  });
+});
+
+test('points to a nested field by its full path', async () => {
+  const sample = { odometer: 42000, shop: { city: 7 } };
+
+  expect(await postSample(sample)).toMatchObject({
+    status: 400,
+    body: { errors: [{ field: 'shop.city', code: 'isString' }] },
+  });
+});
+
+test('refuses a field the endpoint does not know', async () => {
+  const sample = { odometer: 42000, shop: { city: 'Curitiba' }, isAdmin: true };
+
+  expect(await postSample(sample)).toMatchObject({
+    status: 400,
+    body: { errors: [{ field: 'isAdmin', code: 'whitelistValidation' }] },
+  });
+});

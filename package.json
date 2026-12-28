@@ -9,6 +9,9 @@
     "apps/*",
     "packages/*"
   ],
+  "scarfSettings": {
+    "enabled": false
+  },
   "scripts": {
     "dev": "concurrently --names api,web --prefix-colors cyan,magenta --kill-others \"npm run dev --workspace @retrovia/api\" \"npm run dev --workspace @retrovia/web\"",
     "build": "npm run build --workspaces --if-present",
