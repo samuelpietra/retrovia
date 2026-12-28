@@ -22,7 +22,7 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     });
   }
 
-  // No $connect on startup: the API must start without the database so /health can report it.
+  // No $connect on startup: if the API restarts during a database outage, it recovers on its own.
   async onModuleDestroy(): Promise<void> {
     await this.$disconnect();
   }
