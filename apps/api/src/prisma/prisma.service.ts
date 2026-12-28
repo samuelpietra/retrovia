@@ -22,7 +22,7 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
     });
   }
 
-  // No $connect on startup: if the API restarts during a database outage, it recovers on its own.
+  // No $connect on startup, so a restart survives a database outage.
   async onModuleDestroy(): Promise<void> {
     await this.$disconnect();
   }

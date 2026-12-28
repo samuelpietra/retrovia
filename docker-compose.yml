@@ -8,7 +8,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      # Not /data: the image changed its volume path in PostgreSQL 18.
+      # Not /data since PostgreSQL 18.
       - postgres-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U retrovia -d retrovia"]
