@@ -1,0 +1,22 @@
+# Serviços que a API precisa em desenvolvimento. As credenciais valem só na sua máquina.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: retrovia
+      POSTGRES_PASSWORD: retrovia
+      POSTGRES_DB: retrovia
+    ports:
+      # 127.0.0.1 impede que outra máquina da rede alcance o banco.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # A partir do Postgres 18, a imagem espera o volume aqui, e não em /data.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retrovia -d retrovia"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  postgres-data:

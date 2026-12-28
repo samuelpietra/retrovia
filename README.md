@@ -1,3 +1,46 @@
 # Retrovia
 
 Car logbook. *The road so far.*
+
+## Run it locally
+
+You need:
+
+- **Node.js 26**, the version in `.nvmrc`. With [nvm](https://github.com/nvm-sh/nvm), run `nvm install` in this folder.
+- **Docker** with Compose, running. Docker Desktop includes both.
+- Ports **3000**, **3001** and **5432** free.
+
+The first time:
+
+```bash
+npm ci
+cp apps/api/.env.example apps/api/.env
+docker compose up -d --wait
+npm run db:migrate
+```
+
+Every time:
+
+```bash
+docker compose up -d
+npm run dev
+```
+
+| What | Where |
+| --- | --- |
+| Web app | http://localhost:3000 |
+| API health | http://localhost:3001/health |
+
+`Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
+
+## Where things live
+
+| Folder | What it is |
+| --- | --- |
+| `apps/api` | The API, in NestJS, with Prisma and PostgreSQL |
+| `apps/web` | The web app, in Next.js |
+| `packages/shared` | What both apps need to agree on. Today, the product's name and tagline |
+
+## License
+
+All rights reserved. The code is public for reading only. See [LICENSE](LICENSE).
