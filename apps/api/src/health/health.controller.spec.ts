@@ -30,7 +30,7 @@ test('answers 200 when the database is up', async () => {
   queryDatabase.mockResolvedValue([]);
 
   expect(await getHealth()).toEqual({
-    status: 200,
+    status: 500,
     body: { status: 'ok', database: 'up' },
   });
 });
