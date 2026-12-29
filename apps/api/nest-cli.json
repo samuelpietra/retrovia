@@ -6,6 +6,7 @@
     "specFileSuffix": "test"
   },
   "compilerOptions": {
+    "assets": ["accounts/password/common-passwords.txt"],
     "deleteOutDir": true
   }
 }
