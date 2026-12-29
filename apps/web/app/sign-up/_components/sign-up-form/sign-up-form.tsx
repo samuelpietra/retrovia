@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -10,6 +11,7 @@ import { ApiError } from '@/lib/api/api-error';
 import type { SignUpDto } from '@/lib/api/generated/client';
 import { signUpBodyPasswordMin } from '@/lib/api/generated/schemas';
 import { HttpStatus } from '@/lib/api/http-status';
+import { PasswordTip } from '../password-tip';
 import { useSignUpForm } from './use-sign-up-form';
 
 type SignUpFormProps = {
@@ -27,8 +29,20 @@ export function SignUpForm({
 }: SignUpFormProps) {
   const t = useTranslations('signUp');
   const apiErrorText = useApiErrorText();
-  const { register, errorOf, checkOnLeave, submit, refusedField } =
-    useSignUpForm({ defaultEmail, apiError: error, onSubmit });
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const form = useSignUpForm({ defaultEmail, apiError: error, onSubmit });
+  const { register, errorOf, checkOnLeave, refusedField } = form;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    // Out of sight while it is sent, and out of the browser's history of text fields.
+    setPasswordVisible(false);
+    form.submit(event);
+  }
+
+  function fillPassword(password: string) {
+    form.fillPassword(password);
+    setPasswordVisible(true);
+  }
 
   function getFormErrorText() {
     const closed =
@@ -62,8 +76,13 @@ export function SignUpForm({
               !errorOf('password') &&
               t('passwordHint', { min: signUpBodyPasswordMin })
             }
+            aside={
+              <PasswordTip onUse={fillPassword} onUsed={form.focusPassword} />
+            }
           >
             <PasswordInput
+              visible={passwordVisible}
+              onVisibleChange={setPasswordVisible}
               autoComplete="new-password"
               showLabel={t('show')}
               hideLabel={t('hide')}

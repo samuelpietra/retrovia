@@ -87,6 +87,9 @@ export function useSignUpForm({
       if (!stillInside && form.getValues(name)) void form.trigger(name);
     },
     submit,
+    fillPassword: (password: string) =>
+      form.setValue('password', password, { shouldValidate: true }),
+    focusPassword: () => form.setFocus('password'),
     refusedField: FIELDS.some((name) => getFieldErrorCodes(apiError)[name]),
   };
 }

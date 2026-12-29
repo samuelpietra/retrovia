@@ -26,6 +26,13 @@
       "passwordLong": "It has {count} characters. The limit is {max}.",
       "passwordCommon": "It's one of the most used. Choose another."
     },
+    "tip": {
+      "open": "Tip",
+      "title": "Password tip",
+      "description": "Avoid short and obvious passwords. Here is a suggestion:",
+      "use": "Use this one",
+      "close": "Close"
+    },
     "sent": {
       "title": "Confirm email",
       "to": "We sent an email to",

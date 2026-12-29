@@ -86,6 +86,34 @@ test('sends what was typed before the page was ready', async () => {
   );
 });
 
+test('uses the suggested password, and shows it', async () => {
+  accept();
+  await signUp('ana@example.com', 'short');
+  await userEvent.click(screen.getByRole('button', { name: 'Tip' }));
+  const use = screen.getByRole('button', { name: 'Use this one' });
+  await vi.waitFor(() => expect(use.matches(':disabled')).toBe(false));
+  await userEvent.click(use);
+
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(password().value).toMatch(/^([A-Z][a-z]+-){3}\d{2}$/);
+  expect(password().type).toBe('text');
+  expect(document.activeElement).toBe(password());
+  await vi.waitFor(() =>
+    expect(password().getAttribute('aria-invalid')).not.toBe('true'),
+  );
+});
+
+test('hides the password while it is sent', async () => {
+  request.mockReturnValue(new Promise(() => {}));
+  await renderWithIntl(<SignUpPage />);
+  await userEvent.click(screen.getByRole('button', { name: 'Show' }));
+  await userEvent.type(email(), 'ana@example.com');
+  await userEvent.type(password(), 'green-fox-in-the-garage{Enter}');
+
+  await screen.findByRole('button', { name: 'Signing up' });
+  expect(password().type).toBe('password');
+});
+
 test('goes back to fix the email, without the password', async () => {
   accept();
   await signUp('ana@exmaple.com', 'green-fox-in-the-garage');

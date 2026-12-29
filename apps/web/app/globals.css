@@ -213,6 +213,13 @@
   }
 }
 
+/* A sheet opens outside the highway, so it has to grow with it. */
+@utility sheet-on-highway {
+  @media (min-width: 2400px) and (min-height: 1250px) {
+    zoom: 1.5;
+  }
+}
+
 /* On a large monitor the whole drawing grows, if it still fits the height. */
 @utility highway-scale {
   min-height: 100dvh;

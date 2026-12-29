@@ -26,6 +26,13 @@
       "passwordLong": "Tem {count} caracteres. O máximo é {max}.",
       "passwordCommon": "É uma das mais usadas. Escolha outra."
     },
+    "tip": {
+      "open": "Dica",
+      "title": "Dica de senha",
+      "description": "Evite senhas curtas e óbvias. Segue uma sugestão:",
+      "use": "Usar essa",
+      "close": "Fechar"
+    },
     "sent": {
       "title": "Confirmar e-mail",
       "to": "Mandamos um e-mail pra",
