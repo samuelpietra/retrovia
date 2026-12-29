@@ -3,9 +3,9 @@ import { Test } from '@nestjs/testing';
 import { Type } from 'class-transformer';
 import { IsInt, IsString, ValidateNested } from 'class-validator';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { AppModule } from '../app.module.js';
-import { Public } from '../auth/public.decorator.js';
-import { PrismaService } from '../prisma/prisma.service.js';
+import { AppModule } from '../../app.module.js';
+import { Public } from '../../auth/public.decorator.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 
 class ShopDto {
   @IsString()

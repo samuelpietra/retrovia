@@ -2,9 +2,9 @@ import type { INestApplication } from '@nestjs/common';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { AppModule } from '../app.module.js';
-import { PrismaService } from '../prisma/prisma.service.js';
-import { setupDocs } from './setup-docs.js';
+import { AppModule } from '../../app.module.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { setupDocs } from '../setup-docs.js';
 
 type Operation = NonNullable<OpenAPIObject['paths'][string]['get']>;
 

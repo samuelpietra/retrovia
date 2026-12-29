@@ -47,7 +47,7 @@ npm test
 npm run build
 ```
 
-`npm run format` fixes the formatting.
+`npm run format` fixes the formatting. `npm run test:coverage` shows which lines no test runs. It has no minimum: a target invites tests written only to reach it.
 
 GitHub Actions runs the same five on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
 
