@@ -18,9 +18,8 @@ Passwords:
 
 Typing a password:
 
-- **Sign-up asks for it once, with a button to show it.** Typing it twice only catches typos, and seeing the password catches them too. Neither OWASP nor NIST asks for a second field at sign-up, and NIST recommends the option to show the password. In [a test by Zuko](https://www.zuko.io/blog/should-you-use-confirm-password-on-your-forms-and-websites-case-study) on its own sign-up form, removing the second field came with 56.3% more sign-ups, while password resets stayed at 10% per user. The heading and the button changed in the same test and the article gives no sample size, so the size of the gain is not proven.
+- **A new password is typed once, with a button to show it**, at sign-up, on a reset and when changing it. Typing it twice only catches typos, and seeing the password catches them too. Neither OWASP nor NIST asks for a second field at sign-up, and NIST recommends the option to show the password. In [a test by Zuko](https://www.zuko.io/blog/should-you-use-confirm-password-on-your-forms-and-websites-case-study) on its own sign-up form, removing the second field came with 56.3% more sign-ups, while password resets stayed at 10% per user. The heading and the button changed in the same test and the article gives no sample size, so the size of the gain is not proven.
 - **Changing it asks for the current password**, as the [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) requires. Someone who finds the account open can't replace the password.
-- **A new password for an existing account is typed twice.** The [OWASP Forgot Password Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) asks for it on a reset, and changing the password works the same way.
 
 Account privacy:
 
@@ -28,9 +27,11 @@ Account privacy:
 - **The time doesn't tell either.** The password is hashed before the database is asked. Measured on 2026-12-29 with 300 requests of each kind against the built API: a median of 43.7 ms for a new email and 44.3 ms for a repeated one.
 - **The log has the id of the account, not the email**, because logs leak too.
 
-## The exception
+## The exceptions
 
 NIST requires 15 characters when the password is the only factor. We ask for 12: most people don't use a password manager and have to remember it. So Retrovia follows these rules but **doesn't comply with NIST**. When a second factor arrives (#82), NIST accepts 8, and the minimum is worth another look.
+
+OWASP asks people to [type the new password twice on a reset](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). We ask once there too: the button to show it catches the same typos, and someone who still gets it wrong can ask for another link.
 
 ## Alternatives
 
