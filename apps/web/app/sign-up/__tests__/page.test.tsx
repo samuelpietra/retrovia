@@ -131,6 +131,7 @@ test('two submits in the same instant send one request', async () => {
 test.each([
   ['', 'Enter your email.'],
   ['ana@', 'This email is incomplete.'],
+  [`${'a'.repeat(65)}@example.com`, 'This email is too long.'],
   ['josé@example.com', "An email can't have accents."],
 ])('does not send the email "%s"', async (address, text) => {
   await signUp(address, 'green-fox-in-the-garage');

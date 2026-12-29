@@ -21,6 +21,7 @@
       "emailMissing": "Preencha o e-mail.",
       "emailAccent": "E-mail não pode ter acento.",
       "emailIncomplete": "Este e-mail está incompleto.",
+      "emailLong": "Este e-mail é longo demais.",
       "passwordMissing": "Escolha uma senha.",
       "passwordSpace": "Senha não pode ter espaço.",
       "passwordAccent": "Use letras sem acento, números e símbolos.",

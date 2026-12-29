@@ -4,7 +4,7 @@ import {
   signUpBodyPasswordMax as max,
   signUpBodyPasswordMin as min,
 } from '@/lib/api/generated/schemas';
-import { isPlain } from './sign-up-schema';
+import { isPlain, isShortEnough } from './sign-up-schema';
 
 export function useSignUpErrorText() {
   const t = useTranslations('signUp.errors');
@@ -15,6 +15,7 @@ export function useSignUpErrorText() {
     email(email: string, code = 'isEmail') {
       if (!email) return t('emailMissing');
       if (!isPlain(email.replaceAll(' ', ''))) return t('emailAccent');
+      if (!isShortEnough(email)) return t('emailLong');
       return code === 'isEmail' ? t('emailIncomplete') : fieldErrorText(code);
     },
     password(password: string, code = '') {
