@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
+import { noFixedText } from './apps/web/lint/no-fixed-text.mjs';
 
 export default defineConfig([
   globalIgnores([
@@ -60,5 +61,10 @@ export default defineConfig([
         },
       ],
     },
+  },
+  {
+    files: ['apps/web/**/*.tsx'],
+    ignores: ['apps/web/app/design/**', '**/__tests__/**'],
+    rules: { 'no-restricted-syntax': noFixedText },
   },
 ]);
