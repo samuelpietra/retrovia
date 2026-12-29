@@ -6,7 +6,7 @@ export function IsNotCommonPassword(): PropertyDecorator {
     name: 'isNotCommonPassword',
     validator: {
       validate: (value) =>
-        typeof value === 'string' && !isCommonPassword(value),
+        typeof value !== 'string' || !isCommonPassword(value),
       defaultMessage: () => '$property is one of the most used passwords',
     },
   });

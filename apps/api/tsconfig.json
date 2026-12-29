@@ -2,7 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "module": "nodenext",
-    "target": "es2023",
+    "target": "es2024",
     "types": ["node"],
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,

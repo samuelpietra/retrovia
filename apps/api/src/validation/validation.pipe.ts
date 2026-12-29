@@ -25,6 +25,8 @@ function toFieldErrors(
 }
 
 export const validationPipe = new ValidationPipe({
+  // Routes get the values as the DTO's transforms left them.
+  transform: true,
   whitelist: true,
   forbidNonWhitelisted: true,
   exceptionFactory: (errors) =>

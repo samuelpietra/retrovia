@@ -18,8 +18,7 @@ function toBase64(bytes: Buffer) {
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(SALT_BYTES);
   const hash = await deriveKey('argon2id', {
-    // The same accented letter can arrive as one character or as two.
-    message: password.normalize('NFC'),
+    message: password,
     nonce: salt,
     memory: MEMORY_KIB,
     passes: PASSES,

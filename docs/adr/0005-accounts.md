@@ -11,6 +11,7 @@ Invoices carry names, addresses and tax numbers, and a password is the only thin
 Passwords:
 
 - **12 to 128 characters.** This is above the 8 that [OWASP ASVS 6.2.1](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md) requires and below the 15 it recommends. The maximum only stops someone from sending a huge text to be hashed. Both sources ask for at least 64.
+- **An accent counts the same however it was typed.** Some keyboards send `é` as one character and others as two. Emails and passwords become the one-character form before any rule runs.
 - **Any character, with no rule about uppercase, digits or symbols.** NIST forbids those rules. `Password@123` passes all of them.
 - **The most used passwords are refused**, whatever their case. ASVS 6.2.4 asks for at least the 3,000 most used that fit the other rules. The API has 10,000, from [SecLists](https://github.com/danielmiessler/SecLists).
 - **Argon2id with 19 MiB, 2 passes and 1 lane**, the [minimum OWASP recommends](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). The settings are stored with each hash, so they can get stronger later.
@@ -35,5 +36,5 @@ NIST requires 15 characters when the password is the only factor. We ask for 12:
 ## Consequences
 
 - Someone who signs up twice only finds out in their inbox. Until #35 sends that email, sign-up stays closed in production, through `SIGN_UP_OPEN`.
-- Emails are stored in lowercase. `Driver@example.com` and `driver@example.com` are one account.
+- Emails are stored in lowercase, with accents in one form. `Driver@example.com` and `driver@example.com` are one account.
 - Each sign-up uses 19 MiB for a moment. #36 limits how many one IP address can start.

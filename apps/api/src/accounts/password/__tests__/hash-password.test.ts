@@ -34,9 +34,3 @@ test('stores the settings next to the hash', async () => {
 test('two accounts with the same password get different hashes', async () => {
   expect(await hashPassword(password)).not.toBe(await hashPassword(password));
 });
-
-test('an accent typed as two characters is the same password', async () => {
-  const stored = await hashPassword(password.normalize('NFD'));
-
-  expect(matches(password.normalize('NFC'), stored)).toBe(true);
-});

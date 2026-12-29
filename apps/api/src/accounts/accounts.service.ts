@@ -10,16 +10,15 @@ export class AccountsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async signUp({ email, password }: SignUpDto): Promise<void> {
-    const normalizedEmail = email.toLowerCase();
     // Before looking for the account: a faster answer would reveal that it exists.
     const passwordHash = await hashPassword(password);
 
     const { count } = await this.prisma.account.createMany({
-      data: { email: normalizedEmail, passwordHash },
+      data: { email, passwordHash },
       skipDuplicates: true,
     });
     if (count === 0) {
-      await this.logRepeatedSignUp(normalizedEmail);
+      await this.logRepeatedSignUp(email);
     }
   }
 
