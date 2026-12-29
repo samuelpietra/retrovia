@@ -20,8 +20,8 @@ export function useSignUpErrorText() {
       const count = password.length;
       if (count === 0) return t('passwordMissing');
       if (!PLAIN_TEXT.test(password)) return t('passwordNotPlain');
-      if (count < min) return t('passwordShort', { count, min });
-      if (count > max) return t('passwordLong', { count, max });
+      if (count < min) return t('passwordShort', { min });
+      if (count > max) return t('passwordLong', { max });
       return code === 'isNotCommonPassword'
         ? t('passwordCommon')
         : fieldErrorText(code);

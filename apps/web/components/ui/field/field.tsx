@@ -59,7 +59,7 @@ export function Field({
             {error && (
               <p
                 id={errorId}
-                className="error-text mt-2 text-small font-semibold"
+                className="mt-2 text-small font-semibold text-danger"
               >
                 {error}
               </p>

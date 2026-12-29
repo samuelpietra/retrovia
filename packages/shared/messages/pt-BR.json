@@ -12,19 +12,19 @@
     "signIn": "Entrar",
     "email": "E-mail",
     "password": "Senha",
-    "passwordHint": "Pelo menos {min} caracteres",
+    "passwordHint": "Mínimo de {min} caracteres",
     "show": "Mostrar",
     "hide": "Ocultar",
     "saving": "Criando",
     "closed": "O cadastro está fechado por enquanto.",
     "errors": {
-      "emailMissing": "Preencha o e-mail.",
-      "emailInvalid": "Digite um e-mail válido, como nome@exemplo.com.",
-      "passwordMissing": "Escolha uma senha.",
-      "passwordNotPlain": "Use letras sem acento, números e símbolos, sem espaço.",
-      "passwordShort": "Tem {count} dos {min} caracteres.",
-      "passwordLong": "Tem {count} caracteres. O máximo é {max}.",
-      "passwordCommon": "É uma das mais usadas. Escolha outra."
+      "emailMissing": "Preencha o e-mail",
+      "emailInvalid": "E-mail inválido",
+      "passwordMissing": "Escolha uma senha",
+      "passwordNotPlain": "Sem espaço nem acento",
+      "passwordShort": "Mínimo de {min} caracteres",
+      "passwordLong": "Máximo de {max} caracteres",
+      "passwordCommon": "Senha muito comum"
     },
     "tip": {
       "open": "Dica",

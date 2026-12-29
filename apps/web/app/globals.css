@@ -25,7 +25,7 @@
   --color-ticket-fill-up: light-dark(#0b5cb8, #5fa8f5);
   --color-ticket-tow: light-dark(#d06a00, #f39a3d);
 
-  --color-asphalt: light-dark(#4b5053, #1c2022);
+  --color-asphalt: light-dark(#3c4144, #1c2022);
   --color-sky: light-dark(#9fd0ee, #101b33);
   --color-on-sky: light-dark(#14191a, #ffffff);
   --color-sun: light-dark(#fff3c4, #e9edf2);
@@ -199,18 +199,6 @@
   --color-danger: #ff8b84;
   background: var(--color-ground);
   color: var(--color-ink);
-}
-
-/* Red letters are hard to read on asphalt, so there the red goes behind them. */
-@utility error-text {
-  color: var(--color-danger);
-  .on-asphalt & {
-    width: fit-content;
-    border-radius: var(--radius-sign);
-    background: #b8191f;
-    color: var(--color-ink);
-    padding: 0.375rem 0.625rem 0.25rem;
-  }
 }
 
 /* A sheet opens outside the highway, so it has to grow with it. */

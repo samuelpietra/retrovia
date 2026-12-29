@@ -105,7 +105,7 @@ export function SignUpForm({
         {saving ? t('saving') : t('title')}
       </Button>
       <div role="alert" className="pt-3 text-small font-semibold">
-        {showFormError && <p className="error-text">{getFormErrorText()}</p>}
+        {showFormError && <p className="text-danger">{getFormErrorText()}</p>}
       </div>
     </form>
   );

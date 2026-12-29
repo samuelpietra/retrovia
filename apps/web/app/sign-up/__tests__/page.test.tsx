@@ -157,9 +157,9 @@ test('two submits in the same instant send one request', async () => {
 });
 
 test.each([
-  ['', 'Enter your email.'],
-  ['ana@', 'Enter a valid email, like name@example.com.'],
-  ['josé@example.com', 'Enter a valid email, like name@example.com.'],
+  ['', 'Enter your email'],
+  ['ana@', 'Invalid email'],
+  ['josé@example.com', 'Invalid email'],
 ])('does not send the email "%s"', async (address, text) => {
   await signUp(address, 'green-fox-in-the-garage');
 
@@ -169,21 +169,12 @@ test.each([
 });
 
 test.each([
-  ['', 'Choose a password.'],
-  ['taillight', 'It has 9 of the 12 characters.'],
-  [
-    'green fox in the garage',
-    'Use letters without accents, numbers and symbols, with no spaces.',
-  ],
-  [
-    'maçã-na-estrada',
-    'Use letters without accents, numbers and symbols, with no spaces.',
-  ],
-  [
-    '\u{1F697}'.repeat(12),
-    'Use letters without accents, numbers and symbols, with no spaces.',
-  ],
-  ['a'.repeat(129), 'It has 129 characters. The limit is 128.'],
+  ['', 'Choose a password'],
+  ['taillight', 'At least 12 characters'],
+  ['green fox in the garage', 'No spaces or accents'],
+  ['maçã-na-estrada', 'No spaces or accents'],
+  ['\u{1F697}'.repeat(12), 'No spaces or accents'],
+  ['a'.repeat(129), 'At most 128 characters'],
 ])('does not send the password "%s"', async (secret, text) => {
   await signUp('ana@example.com', secret);
 
@@ -195,15 +186,11 @@ test.each([
 test('says what is wrong as soon as the person leaves the field', async () => {
   await renderWithIntl(<SignUpPage />);
   await userEvent.type(email(), 'ana@');
-  expect(
-    screen.queryByText('Enter a valid email, like name@example.com.'),
-  ).toBeNull();
+  expect(screen.queryByText('Invalid email')).toBeNull();
 
   await userEvent.tab();
 
-  expect(
-    await screen.findByText('Enter a valid email, like name@example.com.'),
-  ).toBeDefined();
+  expect(await screen.findByText('Invalid email')).toBeDefined();
   expect(document.activeElement).toBe(password());
 });
 
@@ -211,9 +198,7 @@ test('a refusal of the API that the form did not see coming', async () => {
   refuse({ field: 'email', code: 'isEmail' });
   await signUp(`${'a'.repeat(65)}@example.com`, 'green-fox-in-the-garage');
 
-  expect(
-    await screen.findByText('Enter a valid email, like name@example.com.'),
-  ).toBeDefined();
+  expect(await screen.findByText('Invalid email')).toBeDefined();
 });
 
 test('says nothing about an empty field the person only passed through', async () => {
@@ -234,22 +219,16 @@ test('waits while the person is still on the password, showing it', async () => 
 
   await userEvent.click(email());
 
-  expect(
-    await screen.findByText('It has 5 of the 12 characters.'),
-  ).toBeDefined();
+  expect(await screen.findByText('At least 12 characters')).toBeDefined();
 });
 
 test('follows the correction, and leaves the other field alone', async () => {
   await signUp('ana@', 'short');
-  await screen.findByText('Enter a valid email, like name@example.com.');
+  await screen.findByText('Invalid email');
 
   await userEvent.type(password(), 'er');
-  expect(
-    await screen.findByText('It has 7 of the 12 characters.'),
-  ).toBeDefined();
-  expect(
-    screen.getByText('Enter a valid email, like name@example.com.'),
-  ).toBeDefined();
+  expect(await screen.findByText('At least 12 characters')).toBeDefined();
+  expect(screen.getByText('Invalid email')).toBeDefined();
 
   await userEvent.type(password(), '-road-home');
   await vi.waitFor(() =>
@@ -259,12 +238,7 @@ test('follows the correction, and leaves the other field alone', async () => {
 
 test.each([
   ['email', 'somethingNew', 'Check this field.', email],
-  [
-    'password',
-    'isNotCommonPassword',
-    "It's one of the most used. Choose another.",
-    password,
-  ],
+  ['password', 'isNotCommonPassword', 'This password is too common', password],
 ])(
   'shows what only the API can refuse in the %s',
   async (field, code, text, input) => {
@@ -315,7 +289,7 @@ test('an old failure leaves when a field is wrong', async () => {
   await userEvent.clear(email());
   await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
 
-  expect(await screen.findByText('Enter your email.')).toBeDefined();
+  expect(await screen.findByText('Enter your email')).toBeDefined();
   expect(screen.getByRole('alert').textContent).toBe('');
 });
 

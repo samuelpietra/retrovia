@@ -43,7 +43,7 @@ The kind of sign says what the screen is about: a guide sign to go somewhere, an
 
 - The scene is measured from the middle of the road, so a wider window only shows more landscape. It has one drawing for phones and one from 760 px.
 - From 2400 px wide and 1250 px tall, all of it is 50% larger. On a 3440 px monitor, the form grows from 380 to 570 px.
-- The `on-asphalt` class gives the generic components their colors on the road. Red letters are hard to read on asphalt, so an error there is white on a red plate. The main action is yellow.
+- The `on-asphalt` class gives the generic components their colors on the road. The asphalt is dark enough for a light red to be read on it, at 4.5:1 or more. The main action is yellow.
 
 **The ticket.** A record in a list is a torn-off ticket: a dashed line before the odometer, a notch at each end of it and a U cut on the right with an arrow. The tint gives the type: green for service, blue for fill-up, orange for tow, at 13% over the background.
 

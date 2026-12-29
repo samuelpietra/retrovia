@@ -18,13 +18,13 @@
     "saving": "Signing up",
     "closed": "Sign-up is closed for now.",
     "errors": {
-      "emailMissing": "Enter your email.",
-      "emailInvalid": "Enter a valid email, like name@example.com.",
-      "passwordMissing": "Choose a password.",
-      "passwordNotPlain": "Use letters without accents, numbers and symbols, with no spaces.",
-      "passwordShort": "It has {count} of the {min} characters.",
-      "passwordLong": "It has {count} characters. The limit is {max}.",
-      "passwordCommon": "It's one of the most used. Choose another."
+      "emailMissing": "Enter your email",
+      "emailInvalid": "Invalid email",
+      "passwordMissing": "Choose a password",
+      "passwordNotPlain": "No spaces or accents",
+      "passwordShort": "At least {min} characters",
+      "passwordLong": "At most {max} characters",
+      "passwordCommon": "This password is too common"
     },
     "tip": {
       "open": "Tip",

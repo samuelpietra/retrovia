@@ -9,14 +9,14 @@ test('a person fixes the email and the password, and is sent to their inbox', as
 
   await email.fill('ana@');
   await password.focus();
-  await expect(email).toHaveAccessibleDescription(/valid email/);
+  await expect(email).toHaveAccessibleDescription(/Invalid email/);
   await email.fill('ana@example.com');
   await expect(email).toHaveAccessibleDescription('');
 
   await password.fill('Password@123');
   await page.getByRole('button', { name: 'Sign up' }).click();
   await expect(password).toBeFocused();
-  await expect(password).toHaveAccessibleDescription(/one of the most used/);
+  await expect(password).toHaveAccessibleDescription(/too common/);
 
   await page.getByRole('button', { name: 'Tip' }).click();
   await page.getByRole('button', { name: 'Use this one' }).click();
