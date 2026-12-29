@@ -2,9 +2,12 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const API_URL = process.env.API_URL ?? 'http://localhost:3001';
+const LOCAL_ADDRESS = process.env.LOCAL_ADDRESS;
 
 const nextConfig: NextConfig = {
   agentRules: false,
+  // In development, Next refuses other devices unless they use a known address.
+  allowedDevOrigins: LOCAL_ADDRESS ? [LOCAL_ADDRESS] : [],
   experimental: {
     agentUpgrade: false,
   },

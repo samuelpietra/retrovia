@@ -26,18 +26,29 @@ docker compose up -d
 npm run dev
 ```
 
-| What       | Where                        |
-| ---------- | ---------------------------- |
-| Web app    | http://localhost:3000        |
-| API health | http://localhost:3001/health |
-| API docs   | http://localhost:3001/docs   |
-| Components | http://localhost:3000/design |
+| What       | Where                         |
+| ---------- | ----------------------------- |
+| Web app    | http://localhost:3000         |
+| Sign-up    | http://localhost:3000/sign-up |
+| API health | http://localhost:3001/health  |
+| API docs   | http://localhost:3001/docs    |
+| Components | http://localhost:3000/design  |
 
 Every API route answers `401` unless it is marked with `@Public()`. The API docs are the exception: Nest's guards don't cover them, so they stay open.
 
 Creating an account only works with `SIGN_UP_OPEN=true` in `apps/api/.env`. Without it, the API answers `403`.
 
 `Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
+
+### Open it on a phone or tablet
+
+The device has to be on the same network as the computer.
+
+1. Find the computer's address on that network. On a Mac, `ipconfig getifaddr en0` shows it.
+2. Save it for the web app, with your address in place of this one: `echo "LOCAL_ADDRESS=192.168.0.10" >> apps/web/.env.local`
+3. Restart `npm run dev` and open `http://192.168.0.10:3000` on the device.
+
+Without step 2, the page opens on the device but its buttons do nothing: in development, Next.js [refuses addresses it doesn't know](https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins). The API goes through the web app, so it needs no setting. The database only accepts connections from the computer.
 
 ## Check your changes
 
