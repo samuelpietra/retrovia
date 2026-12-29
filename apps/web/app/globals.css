@@ -107,11 +107,11 @@
   --animate-*: initial;
   --animate-sheet: sheet 220ms var(--ease-settle);
   --animate-road: road 340ms linear infinite;
-  --animate-drive: road 160ms linear 9;
-  --animate-reverse: road 160ms linear 8 reverse;
+  /* The dashes brake with the sign, so both stop together. */
+  --animate-drive: drive 1380ms cubic-bezier(0.3, 0.5, 0.4, 1);
+  --animate-back-up: back-up 1250ms cubic-bezier(0.3, 0.3, 0.4, 1);
   --animate-pass: pass 750ms cubic-bezier(0.6, 0, 0.9, 0.5);
-  --animate-arrive: arrive 950ms cubic-bezier(0.15, 0.7, 0.25, 1) 500ms
-    backwards;
+  --animate-arrive: arrive 950ms cubic-bezier(0.3, 0.5, 0.4, 1) 500ms backwards;
   --animate-recede: arrive 700ms cubic-bezier(0.6, 0, 0.85, 0.3) reverse;
   --animate-return: pass 800ms cubic-bezier(0.6, 0, 0.9, 0.5) 450ms reverse
     backwards;
@@ -127,6 +127,16 @@
   @keyframes road {
     to {
       transform: translateY(var(--dash-gap));
+    }
+  }
+  @keyframes drive {
+    to {
+      transform: translateY(calc(var(--dash-gap) * 7));
+    }
+  }
+  @keyframes back-up {
+    from {
+      transform: translateY(calc(var(--dash-gap) * 7));
     }
   }
   /* A sign that leaves is invisible, except while it moves. */

@@ -28,11 +28,14 @@ const HALF_WIDTH = 2600;
 const HEIGHT = 2400;
 
 const ROAD_HALF_WIDTH = 12;
+// As many as the longest move in globals.css needs.
+const WAITING_DASHES = 7;
+
 const DASHES = {
   /** While a request is on its way, for as long as it takes. */
   waiting: 'animate-road',
   forward: 'animate-drive',
-  back: 'animate-reverse',
+  back: 'animate-back-up',
 };
 
 export type Motion = keyof typeof DASHES;
@@ -87,12 +90,12 @@ function Landscape({
         d={`M-10 ${horizon}h1.5L${-lineInner} ${HEIGHT}H${-lineOuter}zM10 ${horizon}h-1.5L${lineInner} ${HEIGHT}H${lineOuter}z`}
       />
       <svg x="-2" y={horizon + 3} width="4" height={dashesHeight}>
-        {/* One dash waits above the window, to come in when the road moves. */}
+        {/* These dashes wait above the window, to come in when the road moves. */}
         <path
           key={motion}
           className={cn('stroke-on-solid', motion && DASHES[motion])}
           style={{ '--dash-gap': `${dash.gap}px` } as CSSProperties}
-          d={`M2 ${-dash.gap}V${dashesHeight}`}
+          d={`M2 ${-dash.gap * WAITING_DASHES}V${dashesHeight}`}
           strokeWidth="4"
           strokeDasharray={`${dash.gap * 0.55} ${dash.gap * 0.45}`}
         />
