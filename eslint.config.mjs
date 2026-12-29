@@ -17,7 +17,7 @@ export default defineConfig([
     languageOptions: { parserOptions: { projectService: true } },
   },
   {
-    files: ['apps/api/prisma7.config.ts'],
+    files: ['apps/api/{prisma7,vitest}.config.ts'],
     extends: [tseslint.configs.disableTypeChecked],
   },
   {
