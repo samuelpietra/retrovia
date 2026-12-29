@@ -1,11 +1,17 @@
 import { expect, test } from '@playwright/test';
 
-test('a person fixes a refused password and is sent to their inbox', async ({
+test('a person fixes the email and the password, and is sent to their inbox', async ({
   page,
 }) => {
   await page.goto('/sign-up');
-  await page.getByRole('textbox', { name: 'Email' }).fill('ana@example.com');
+  const email = page.getByRole('textbox', { name: 'Email' });
   const password = page.getByLabel('Password', { exact: true });
+
+  await email.fill('ana@');
+  await password.focus();
+  await expect(email).toHaveAccessibleDescription(/incomplete/);
+  await email.fill('ana@example.com');
+  await expect(email).toHaveAccessibleDescription('');
 
   await password.fill('Password@123');
   await page.getByRole('button', { name: 'Sign up' }).click();
