@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
@@ -100,4 +100,14 @@ test('repeats a request up to three times when the API breaks', async () => {
     status: HttpStatus.SERVICE_UNAVAILABLE,
   });
   expect(countReads()).toBe(4);
+});
+
+test('an action fails at once without a connection', async () => {
+  onlineManager.setOnline(false);
+  request.mockRejectedValue(new TypeError('Failed to fetch'));
+  const create = renderHook(() => useCreateVehicle(), { wrapper });
+  create.result.current.mutate({ data: { name: 'Civic' } });
+
+  await waitFor(() => expect(create.result.current.isError).toBe(true));
+  onlineManager.setOnline(true);
 });

@@ -2,6 +2,8 @@
 
 import {
   useContext,
+  useEffect,
+  useRef,
   useState,
   type ComponentProps,
   type ReactNode,
@@ -23,9 +25,18 @@ export function PasswordInput({
 }: PasswordInputProps) {
   const field = useContext(FieldContext);
   const [visible, setVisible] = useState(false);
+  const container = useRef<HTMLSpanElement>(null);
+
+  // Out of sight while it is sent, and out of the browser's history of text fields.
+  useEffect(() => {
+    const form = container.current?.closest('form');
+    const hide = () => setVisible(false);
+    form?.addEventListener('submit', hide);
+    return () => form?.removeEventListener('submit', hide);
+  }, []);
 
   return (
-    <span className="relative block">
+    <span ref={container} className="relative block">
       <Input
         type={visible ? 'text' : 'password'}
         autoCapitalize="none"
