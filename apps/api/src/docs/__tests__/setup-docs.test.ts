@@ -81,3 +81,15 @@ test('has no route or answer without a description', async () => {
     }
   }
 });
+
+test('gives each operation its own short name', async () => {
+  const { paths } = await getSpec();
+  const names = Object.values(paths).flatMap((path) =>
+    Object.values(path).map(
+      (operation) => (operation as Operation).operationId,
+    ),
+  );
+
+  expect(names).toContain('checkHealth');
+  expect(new Set(names).size).toBe(names.length);
+});
