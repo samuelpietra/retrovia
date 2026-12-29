@@ -2,8 +2,10 @@
 // new text prop is covered from the start.
 const technicalAttributes = [
   'aria-hidden',
+  'autoCapitalize',
   'autoComplete',
   'className',
+  'd',
   'data-.+',
   'defaultValue',
   'fill',
@@ -14,6 +16,7 @@ const technicalAttributes = [
   'kind',
   'lang',
   'layout',
+  'method',
   'name',
   'rel',
   'role',
