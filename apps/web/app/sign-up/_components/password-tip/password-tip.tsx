@@ -11,6 +11,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { keepFocus } from '@/lib/keep-focus';
 import { suggestPassword } from './suggest-password';
 
 type PasswordTipProps = {
@@ -35,7 +36,11 @@ export function PasswordTip({ onUse, onUsed }: PasswordTipProps) {
   return (
     <Dialog onOpenChange={suggest}>
       <DialogTrigger asChild>
-        <Button variant="quiet" className="-mt-1 underline">
+        <Button
+          variant="quiet"
+          className="-mt-1 underline"
+          onMouseDown={keepFocus}
+        >
           {t('open')}
         </Button>
       </DialogTrigger>

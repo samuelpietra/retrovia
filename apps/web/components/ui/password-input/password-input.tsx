@@ -37,6 +37,8 @@ export function PasswordInput({
       <button
         type="button"
         aria-describedby={field?.labelId}
+        // Leaving another field can show an error, which would move this away from the click.
+        onMouseDown={(event) => event.preventDefault()}
         onClick={() => onVisibleChange(!visible)}
         className="absolute -end-1.5 top-0 min-h-touch px-1.5 pt-optical text-small font-bold disabled:text-muted"
       >

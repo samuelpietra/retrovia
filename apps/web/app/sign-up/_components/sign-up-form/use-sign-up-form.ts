@@ -84,7 +84,8 @@ export function useSignUpForm({
     errorOf: (name: FieldName) => errors[name]?.message,
     checkOnLeave: (name: FieldName) => (event: FocusEvent) => {
       const stillInside = event.currentTarget.contains(event.relatedTarget);
-      if (!stillInside && form.getValues(name)) void form.trigger(name);
+      const unchecked = !errors[name] && form.getValues(name);
+      if (!stillInside && unchecked) void form.trigger(name);
     },
     submit,
     fillPassword: (password: string) =>

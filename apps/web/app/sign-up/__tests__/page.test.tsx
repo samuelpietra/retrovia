@@ -274,6 +274,11 @@ test.each([
     expect(await screen.findByText(text)).toBeDefined();
     expect(document.activeElement).toBe(input());
 
+    // Leaving the field without a change fixes nothing.
+    await userEvent.click(screen.getByRole('heading'));
+    await userEvent.tab();
+    expect(screen.getByText(text)).toBeDefined();
+
     await userEvent.type(input(), 'x');
     await vi.waitFor(() => expect(screen.queryByText(text)).toBeNull());
   },
@@ -297,6 +302,22 @@ test.each([
     expect(password().value).toBe('green-fox-in-the-garage');
   },
 );
+
+test('an old failure leaves when a field is wrong', async () => {
+  request.mockResolvedValue(
+    new Response(null, { status: HttpStatus.INTERNAL_SERVER_ERROR }),
+  );
+  await signUp('ana@example.com', 'green-fox-in-the-garage');
+  await vi.waitFor(() =>
+    expect(screen.getByRole('alert').textContent).not.toBe(''),
+  );
+
+  await userEvent.clear(email());
+  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+
+  expect(await screen.findByText('Enter your email.')).toBeDefined();
+  expect(screen.getByRole('alert').textContent).toBe('');
+});
 
 test('keeps the focus on the button when Enter sends and no field is wrong', async () => {
   request.mockResolvedValue(

@@ -33,6 +33,7 @@ export function SignUp() {
     sending.current = true;
     setEmail(account.email);
     setError(null);
+    setTrip(undefined);
     signUp.mutate(
       { data: account },
       {

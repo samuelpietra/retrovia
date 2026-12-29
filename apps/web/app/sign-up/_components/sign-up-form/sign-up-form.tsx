@@ -11,6 +11,7 @@ import { ApiError } from '@/lib/api/api-error';
 import type { SignUpDto } from '@/lib/api/generated/client';
 import { signUpBodyPasswordMin } from '@/lib/api/generated/schemas';
 import { HttpStatus } from '@/lib/api/http-status';
+import { keepFocus } from '@/lib/keep-focus';
 import { PasswordTip } from '../password-tip';
 import { useSignUpForm } from './use-sign-up-form';
 
@@ -43,6 +44,9 @@ export function SignUpForm({
     form.fillPassword(password);
     setPasswordVisible(true);
   }
+
+  const wrongField = errorOf('email') ?? errorOf('password');
+  const showFormError = Boolean(error) && !refusedField && !wrongField;
 
   function getFormErrorText() {
     const closed =
@@ -96,15 +100,12 @@ export function SignUpForm({
         variant="highlight"
         loading={saving}
         className="mt-6"
-        // An error that shows up on leaving a field would move the button away from the click.
-        onMouseDown={(event) => event.preventDefault()}
+        onMouseDown={keepFocus}
       >
         {saving ? t('saving') : t('title')}
       </Button>
       <div role="alert" className="pt-3 text-small font-semibold">
-        {Boolean(error) && !refusedField && (
-          <p className="error-text">{getFormErrorText()}</p>
-        )}
+        {showFormError && <p className="error-text">{getFormErrorText()}</p>}
       </div>
     </form>
   );
