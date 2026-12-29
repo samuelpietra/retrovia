@@ -24,7 +24,7 @@ Retrovia is for people in more than one country, starting with English and Brazi
 - Reading the cookie means Next.js renders every page per request instead of at build time.
 - `next-intl` adds 15 KB of JavaScript to a page.
 
-Measured with Next.js 16.5.3 and next-intl 4.17.5, on the production build, adding up each script the page loads, gzipped:
+Measured with Next.js 16.5.3 and next-intl 4.17.5, in gzipped JavaScript:
 
 |                                  | `/design` | Home   |
 | -------------------------------- | --------- | ------ |
@@ -33,3 +33,5 @@ Measured with Next.js 16.5.3 and next-intl 4.17.5, on the production build, addi
 | With `next-intl` and precompiled | 181 KB    | 157 KB |
 
 The home page grew more because it also gained the language switcher, its first interactive component.
+
+To repeat it, run `npm run build` and `npm start --workspace @retrovia/web`, open the page and add up the gzipped size of every script in its HTML, except the one marked `noModule`. That one is 40 KB of code for old browsers, which current ones don't download. The 177 KB in `DESIGN.md` includes it: 137 + 40.
