@@ -4,7 +4,7 @@
  * Retrovia API
  * OpenAPI spec version: 1.0.0
  */
-import * as zod from 'zod';
+import * as zod from 'zod/mini';
 
 /**
  * @summary Create an account with an email and a password
@@ -12,23 +12,25 @@ import * as zod from 'zod';
 export const signUpBodyPasswordMin = 12;
 export const signUpBodyPasswordMax = 128;
 
-export const SignUpBody = zod.object({
-  email: zod.email(),
-  password: zod
+export const SignUpBody = /*#__PURE__*/ zod.object({
+  email: /*#__PURE__*/ zod.email(),
+  password: /*#__PURE__*/ zod
     .string()
-    .min(signUpBodyPasswordMin)
-    .max(signUpBodyPasswordMax)
-    .describe(
-      'Any characters, spaces included. The most used passwords are refused.',
+    .check(/*#__PURE__*/ zod.minLength(signUpBodyPasswordMin))
+    .check(/*#__PURE__*/ zod.maxLength(signUpBodyPasswordMax))
+    .check(
+      /*#__PURE__*/ zod.describe(
+        'Any characters, spaces included. The most used passwords are refused.',
+      ),
     ),
 });
 
-export const SignUpResponse = zod.void();
+export const SignUpResponse = /*#__PURE__*/ zod.void();
 
 /**
  * @summary Check that the API can reach its database
  */
-export const CheckHealthResponse = zod.object({
-  status: zod.enum(['ok', 'error']),
-  database: zod.enum(['up', 'down']),
+export const CheckHealthResponse = /*#__PURE__*/ zod.object({
+  status: /*#__PURE__*/ zod.enum(['ok', 'error']),
+  database: /*#__PURE__*/ zod.enum(['up', 'down']),
 });

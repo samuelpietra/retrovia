@@ -38,6 +38,8 @@ export default defineConfig({
       target: './lib/api/generated/schemas.ts',
       client: 'zod',
       formatter: 'prettier',
+      // A fifth of the size of the full Zod in the browser.
+      override: { zod: { variant: 'mini' } },
     },
   },
   sample: generateHooks(
