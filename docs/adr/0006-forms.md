@@ -13,7 +13,7 @@ A form should say what is wrong when the person leaves the field, and follow the
 - **Both sides check.** The browser is there to help the person, and the API to protect the data. Anyone can skip the browser, so [the API never relies on it](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html).
 - **Zod says what is wrong.** Orval already writes its rules from the API's contract, so the limits of a password live in one place.
 - **[React Hook Form](https://react-hook-form.com) runs the form:** which field was left, when an error appears and leaves, where the focus goes, and the errors only the API can find, such as a common password.
-- **An empty field is only an error on submit.** Someone may just be passing through with the Tab key.
+- **The button waits until every required field is right.** An empty field is not an error when someone just passes through it with the Tab key.
 - **The browser and the API agree on what is valid.** A test runs the same emails through both rules. The form already refuses accents in an email, and spaces and accents in a password. The API follows in #90 and #91.
 
 ## Alternatives

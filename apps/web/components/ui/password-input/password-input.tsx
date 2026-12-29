@@ -3,17 +3,18 @@
 import { useContext, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { FieldContext } from '../hooks/use-field';
-import { Input } from '../input';
+import { Input, type ClearProps } from '../input';
 
 type PasswordInputProps = Omit<
   ComponentProps<typeof Input>,
-  'type' | 'onClear' | 'clearLabel'
-> & {
-  visible: boolean;
-  onVisibleChange: (visible: boolean) => void;
-  showLabel: ReactNode;
-  hideLabel: ReactNode;
-};
+  'type' | 'onClear' | 'clearLabel' | 'clearClassName'
+> &
+  ClearProps & {
+    visible: boolean;
+    onVisibleChange: (visible: boolean) => void;
+    showLabel: ReactNode;
+    hideLabel: ReactNode;
+  };
 
 export function PasswordInput({
   visible,
@@ -31,7 +32,8 @@ export function PasswordInput({
         type={visible ? 'text' : 'password'}
         autoCapitalize="none"
         spellCheck={false}
-        className={cn('pe-24', className)}
+        className={cn(props.onClear ? 'pe-28!' : 'pe-24', className)}
+        clearClassName="end-17"
         {...props}
       />
       <button

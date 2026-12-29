@@ -6,17 +6,23 @@ import { cn } from '@/lib/utils';
 import { useFieldControl } from '../hooks/use-field';
 import { Icon } from '../icon';
 
-type ClearProps =
+/** Pass both to get a button that empties the field. */
+export type ClearProps =
   | { onClear: () => void; clearLabel: string }
   | { onClear?: undefined; clearLabel?: undefined };
 
-type InputProps = ComponentProps<'input'> & ClearProps;
+type InputProps = ComponentProps<'input'> &
+  ClearProps & {
+    /** Moves the clear button, when the end of the field is taken. */
+    clearClassName?: string;
+  };
 
 export function Input({
   ref,
   className,
   onClear,
   clearLabel,
+  clearClassName = '-end-3',
   // A blank placeholder lets CSS tell an empty field from a filled one.
   placeholder = ' ',
   ...props
@@ -43,11 +49,18 @@ export function Input({
         <button
           type="button"
           aria-label={clearLabel}
+          // Like the browser's own clear button: Tab goes straight to the next field.
+          tabIndex={-1}
+          // Leaving another field can show an error, which would move this away from the click.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             onClear();
             input.current?.focus();
           }}
-          className="absolute -end-3 top-0 grid size-touch place-items-center text-muted peer-placeholder-shown:hidden peer-disabled:hidden hover:text-ink"
+          className={cn(
+            'absolute top-0 grid size-touch place-items-center text-muted peer-placeholder-shown:hidden peer-disabled:hidden hover:text-ink',
+            clearClassName,
+          )}
         >
           <Icon path={mdiCloseCircle} className="size-5" />
         </button>

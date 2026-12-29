@@ -12,6 +12,8 @@
     "signIn": "Sign in",
     "email": "Email",
     "password": "Password",
+    "clearEmail": "Clear email",
+    "clearPassword": "Clear password",
     "passwordHint": "At least {min} characters",
     "show": "Show",
     "hide": "Hide",

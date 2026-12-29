@@ -83,6 +83,7 @@ export function useSignUpForm({
       if (!stillInside && unchecked) void form.trigger(name);
     },
     submit,
+    clear: (name: FieldName) => form.resetField(name, { defaultValue: '' }),
     fillPassword: (password: string) =>
       form.setValue('password', password, { shouldValidate: true }),
     focusPassword: () => form.setFocus('password'),

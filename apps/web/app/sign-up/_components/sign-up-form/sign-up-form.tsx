@@ -67,6 +67,8 @@ export function SignUpForm({
               // Only filled when the person came back to fix it.
               autoFocus={Boolean(defaultEmail)}
               defaultValue={defaultEmail}
+              onClear={() => form.clear('email')}
+              clearLabel={t('clearEmail')}
               {...register('email')}
             />
           </Field>
@@ -87,6 +89,8 @@ export function SignUpForm({
               visible={passwordVisible}
               onVisibleChange={setPasswordVisible}
               autoComplete="new-password"
+              onClear={() => form.clear('password')}
+              clearLabel={t('clearPassword')}
               showLabel={t('show')}
               hideLabel={t('hide')}
               {...register('password')}

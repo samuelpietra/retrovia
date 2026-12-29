@@ -90,12 +90,13 @@ They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weig
 
 - **Any size.** It works from a modest phone to a 21:9 monitor. The sign spans the window. The content sits in one centered column of up to 640 px, unless the drawing of that screen says otherwise.
 - **Any language.** No text is written inside a component, and lint checks it. Dates, numbers and money go through `Intl`. Spacing uses start and end, not left and right.
-- **Any person.** Every control works from the keyboard and has a name. A field's error and hint are tied to it. After a failed submit, focus goes to the first field with an error.
+- **Any person.** Every control works from the keyboard and has a name. A field's error and hint are tied to it. When the API refuses a form, focus goes to the first field with an error.
 
 ## Waiting
 
 A request takes time, and nobody should be able to act twice in the meantime.
 
+- **Filling in a form.** The button stays off until every required field is right, so each error has to show up when the person leaves the field. A text field can have a clear button, turned on with `onClear`. Tab skips it.
 - **Saving a form.** The fields are disabled, and the button shows a spinner and says what is happening. It keeps the focus.
 - **Loading a whole screen.** Not decided yet.
 

@@ -6,6 +6,7 @@ const technicalAttributes = [
   'autoCapitalize',
   'autoComplete',
   'className',
+  'clearClassName',
   'd',
   'data-.+',
   'defaultValue',

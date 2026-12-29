@@ -1,10 +1,11 @@
 import type { Locale } from '@retrovia/shared';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getQueryClient } from '@/lib/api/query-client';
 import { HttpStatus } from '@/lib/api/http-status';
-import { renderWithIntl } from '@/test/render-with-intl';
+import { renderWithIntl, withIntl } from '@/test/render-with-intl';
 import SignUpPage from '../page';
 
 const request = vi.fn<typeof fetch>();
@@ -70,6 +71,20 @@ test('forgets the password once it is sent', async () => {
   await vi.waitFor(() =>
     expect(getQueryClient().getMutationCache().getAll()).toEqual([]),
   );
+});
+
+test('keeps what was typed before the page was ready', async () => {
+  const container = document.createElement('div');
+  document.body.append(container);
+  container.innerHTML = renderToString(await withIntl(<SignUpPage />));
+  email().value = 'ana@example.com';
+  password().value = 'green-fox-in-the-garage';
+
+  render(await withIntl(<SignUpPage />), { container, hydrate: true });
+
+  await vi.waitFor(() => expect(sendButton().matches(':disabled')).toBe(false));
+  expect(email().value).toBe('ana@example.com');
+  container.remove();
 });
 
 test('uses the suggested password, and shows it', async () => {
@@ -190,6 +205,26 @@ test('a refusal of the API that the form did not see coming', async () => {
   await signUp(`${'a'.repeat(65)}@example.com`, 'green-fox-in-the-garage');
 
   expect(await screen.findByText('Invalid email')).toBeDefined();
+});
+
+test.each([
+  ['Clear email', email, 'ana@'],
+  ['Clear password', password, 'short'],
+])('%s starts the field over, without an error', async (name, input, text) => {
+  await renderWithIntl(<SignUpPage />);
+  await userEvent.type(input(), text);
+  await userEvent.click(screen.getByRole('heading'));
+  await vi.waitFor(() =>
+    expect(input().getAttribute('aria-invalid')).toBe('true'),
+  );
+
+  await userEvent.click(screen.getByRole('button', { name }));
+
+  expect(input().value).toBe('');
+  expect(document.activeElement).toBe(input());
+  await vi.waitFor(() =>
+    expect(input().getAttribute('aria-invalid')).not.toBe('true'),
+  );
 });
 
 test('says nothing about an empty field the person only passed through', async () => {
