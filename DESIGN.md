@@ -73,7 +73,7 @@ They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weig
 ## Every screen
 
 - **Any size.** It works from a modest phone to a 21:9 monitor. The sign spans the window. The content sits in one centered column of up to 640 px, unless the drawing of that screen says otherwise.
-- **Any language.** No text is written inside a component. Dates, numbers and money go through `Intl`. Spacing uses start and end, not left and right.
+- **Any language.** No text is written inside a component, and lint checks it. Dates, numbers and money go through `Intl`. Spacing uses start and end, not left and right.
 - **Any person.** Every control works from the keyboard and has a name. A field's error and hint are tied to it. After a failed submit, focus goes to the first field with an error.
 
 ## Waiting
