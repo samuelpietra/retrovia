@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { fetchApi } from '../fetch-api';
+import { HttpStatus } from '../http-status';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -17,27 +18,31 @@ test('asks the API through the address of the web app', async () => {
 });
 
 test('accepts an answer without a body', async () => {
-  answerWith(new Response(null, { status: 204 }));
+  answerWith(new Response(null, { status: HttpStatus.NO_CONTENT }));
 
   expect(await fetchApi('/session')).toBeUndefined();
 });
 
 test('throws the status and the body when the API refuses a request', async () => {
-  const body = { statusCode: 409, message: 'Conflict' };
-  answerWith(Response.json(body, { status: 409 }));
+  const body = { statusCode: HttpStatus.CONFLICT, message: 'Conflict' };
+  answerWith(Response.json(body, { status: HttpStatus.CONFLICT }));
 
   await expect(fetchApi('/vehicles')).rejects.toMatchObject({
     name: 'ApiError',
-    status: 409,
+    status: HttpStatus.CONFLICT,
     body,
   });
 });
 
 test('throws the status when the failure is not in JSON', async () => {
-  answerWith(new Response('Internal Server Error', { status: 500 }));
+  answerWith(
+    new Response('Internal Server Error', {
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+    }),
+  );
 
   await expect(fetchApi('/vehicles')).rejects.toMatchObject({
     name: 'ApiError',
-    status: 500,
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
   });
 });

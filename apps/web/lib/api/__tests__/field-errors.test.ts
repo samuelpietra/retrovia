@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import { ApiError } from '../api-error';
+import { HttpStatus } from '../http-status';
 import { getFieldErrorCodes } from '../field-errors';
 
 test('gives the first error code of each field', () => {
-  const error = new ApiError(422, {
-    statusCode: 422,
+  const error = new ApiError(HttpStatus.UNPROCESSABLE_ENTITY, {
+    statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
     error: 'Unprocessable Entity',
     message: 'Validation failed',
     errors: [
@@ -21,8 +22,17 @@ test('gives the first error code of each field', () => {
 });
 
 test.each([
-  ['malformed JSON', new ApiError(400, { statusCode: 400, message: 'Bad' })],
-  ['an answer without a body', new ApiError(502, undefined)],
+  [
+    'malformed JSON',
+    new ApiError(HttpStatus.BAD_REQUEST, {
+      statusCode: HttpStatus.BAD_REQUEST,
+      message: 'Bad',
+    }),
+  ],
+  [
+    'an answer without a body',
+    new ApiError(HttpStatus.INTERNAL_SERVER_ERROR, undefined),
+  ],
   ['no answer', new TypeError('Failed to fetch')],
   ['no error', null],
 ])('finds no field in %s', (_case, error) => {

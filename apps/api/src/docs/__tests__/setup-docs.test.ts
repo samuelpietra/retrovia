@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import { HttpStatus, type INestApplication } from '@nestjs/common';
 import type { OpenAPIObject } from '@nestjs/swagger';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -28,7 +28,7 @@ afterEach(async () => {
 test('serves Swagger UI at /docs', async () => {
   const response = await fetch(`${await app.getUrl()}/docs`);
 
-  expect(response.status).toBe(200);
+  expect(response.status).toBe(HttpStatus.OK);
   expect(await response.text()).toContain('swagger-ui');
 });
 
@@ -43,8 +43,11 @@ test('describes what /health does and each answer it gives', async () => {
   expect(spec.paths['/health']?.get).toMatchObject({
     summary: expect.any(String) as string,
     responses: {
-      200: jsonAnswer({ status: 'ok', database: 'up' }),
-      503: jsonAnswer({ status: 'error', database: 'down' }),
+      [HttpStatus.OK]: jsonAnswer({ status: 'ok', database: 'up' }),
+      [HttpStatus.SERVICE_UNAVAILABLE]: jsonAnswer({
+        status: 'error',
+        database: 'down',
+      }),
     },
   });
   expect(spec.components?.schemas?.HealthResponse).toMatchObject({

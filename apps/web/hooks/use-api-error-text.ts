@@ -1,19 +1,20 @@
 import { useTranslations } from 'next-intl';
 import { ApiError } from '@/lib/api/api-error';
+import { HttpStatus } from '@/lib/api/http-status';
 
 const textByStatus = {
-  401: 'signedOut',
-  403: 'forbidden',
-  404: 'notFound',
-  422: 'invalid',
-  429: 'tooMany',
+  [HttpStatus.UNAUTHORIZED]: 'signedOut',
+  [HttpStatus.FORBIDDEN]: 'forbidden',
+  [HttpStatus.NOT_FOUND]: 'notFound',
+  [HttpStatus.UNPROCESSABLE_ENTITY]: 'invalid',
+  [HttpStatus.TOO_MANY_REQUESTS]: 'tooMany',
 } as const;
 
 function getTextKey(error: unknown) {
   if (!(error instanceof ApiError)) {
     return 'unreachable';
   }
-  if (error.status >= 500) {
+  if (error.status >= HttpStatus.INTERNAL_SERVER_ERROR) {
     return 'server';
   }
   return textByStatus[error.status as keyof typeof textByStatus] ?? 'unknown';

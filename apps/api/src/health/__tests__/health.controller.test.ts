@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import { HttpStatus, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -30,7 +30,7 @@ test('answers 200 when the database is up', async () => {
   queryDatabase.mockResolvedValue([]);
 
   expect(await getHealth()).toEqual({
-    status: 200,
+    status: HttpStatus.OK,
     body: { status: 'ok', database: 'up' },
   });
 });
@@ -39,7 +39,7 @@ test('answers 503 when the database is down', async () => {
   queryDatabase.mockRejectedValue(new Error('connection refused'));
 
   expect(await getHealth()).toEqual({
-    status: 503,
+    status: HttpStatus.SERVICE_UNAVAILABLE,
     body: { status: 'error', database: 'down' },
   });
 });

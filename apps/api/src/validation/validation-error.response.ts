@@ -1,3 +1,4 @@
+import { HttpStatus } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class FieldError {
@@ -15,7 +16,7 @@ export class FieldError {
 }
 
 export class ValidationErrorResponse {
-  @ApiProperty({ example: 422 })
+  @ApiProperty({ example: HttpStatus.UNPROCESSABLE_ENTITY })
   statusCode!: number;
 
   @ApiProperty({ example: 'Unprocessable Entity' })

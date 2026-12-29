@@ -7,6 +7,7 @@ import {
   useListVehicles,
 } from '../__fixtures__/sample/generated/client';
 import { createQueryClient } from '../query-client';
+import { HttpStatus } from '../http-status';
 
 const ONE_MINUTE = 60_000;
 const request = vi.fn<typeof fetch>();
@@ -73,28 +74,30 @@ test('reads the data again after an action that makes it outdated', async () => 
 test('keeps the data when the action is refused', async () => {
   await openList();
   const create = renderHook(() => useCreateVehicle(), { wrapper });
-  refuseWith(409);
+  refuseWith(HttpStatus.CONFLICT);
 
   await expect(
     create.result.current.mutateAsync({ data: { name: 'Civic' } }),
-  ).rejects.toMatchObject({ status: 409 });
+  ).rejects.toMatchObject({ status: HttpStatus.CONFLICT });
 
   expect(countReads()).toBe(1);
 });
 
 test('does not repeat a request the API refused', async () => {
-  refuseWith(404);
+  refuseWith(HttpStatus.NOT_FOUND);
   const { result } = await openList();
 
-  expect(result.current.error).toMatchObject({ status: 404 });
+  expect(result.current.error).toMatchObject({ status: HttpStatus.NOT_FOUND });
   expect(countReads()).toBe(1);
 });
 
 test('repeats a request up to three times when the API breaks', async () => {
-  refuseWith(503);
+  refuseWith(HttpStatus.SERVICE_UNAVAILABLE);
   const { result } = renderHook(() => useListVehicles(), { wrapper });
   await vi.advanceTimersByTimeAsync(ONE_MINUTE);
 
-  expect(result.current.error).toMatchObject({ status: 503 });
+  expect(result.current.error).toMatchObject({
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+  });
   expect(countReads()).toBe(4);
 });

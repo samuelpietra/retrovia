@@ -1,4 +1,10 @@
-import { Body, Controller, type INestApplication, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpStatus,
+  type INestApplication,
+  Post,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { IsEmail } from 'class-validator';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -58,13 +64,16 @@ function getStoredSamples() {
 }
 
 test('stores in PostgreSQL what a request sends', async () => {
-  expect(await postSample()).toBe(201);
+  expect(await postSample()).toBe(HttpStatus.CREATED);
   expect(await getStoredSamples()).toEqual([sample]);
 });
 
 test('keeps one row when two requests send the same unique value', async () => {
   const statuses = await Promise.all([postSample(), postSample()]);
 
-  expect(statuses.sort()).toEqual([201, 500]);
+  expect(statuses.sort()).toEqual([
+    HttpStatus.CREATED,
+    HttpStatus.INTERNAL_SERVER_ERROR,
+  ]);
   expect(await getStoredSamples()).toEqual([sample]);
 });
