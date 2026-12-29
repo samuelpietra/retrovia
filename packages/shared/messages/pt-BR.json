@@ -7,6 +7,31 @@
     "label": "Idioma",
     "error": "O idioma não mudou. Tente de novo."
   },
+  "signUp": {
+    "title": "Criar conta",
+    "signIn": "Entrar",
+    "email": "E-mail",
+    "password": "Senha",
+    "passwordHint": "Pelo menos {min} caracteres",
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "saving": "Criando",
+    "closed": "O cadastro está fechado por enquanto.",
+    "errors": {
+      "emailMissing": "Preencha o e-mail.",
+      "emailIncomplete": "Este e-mail está incompleto.",
+      "passwordMissing": "Escolha uma senha.",
+      "passwordShort": "Tem {count} dos {min} caracteres.",
+      "passwordLong": "Tem {count} caracteres. O máximo é {max}.",
+      "passwordCommon": "É uma das mais usadas. Escolha outra."
+    },
+    "sent": {
+      "title": "Confira seu e-mail",
+      "to": "Mandamos um e-mail pra",
+      "next": "Abra o link em até 24 horas pra ativar a conta. Se este endereço já tiver uma, a mensagem diz como entrar.",
+      "change": "Corrigir o e-mail"
+    }
+  },
   "fieldErrors": {
     "isInt": "Digite um número inteiro.",
     "isNotEmpty": "Preencha este campo.",

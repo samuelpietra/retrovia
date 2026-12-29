@@ -7,6 +7,31 @@
     "label": "Language",
     "error": "The language did not change. Try again."
   },
+  "signUp": {
+    "title": "Sign up",
+    "signIn": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least {min} characters",
+    "show": "Show",
+    "hide": "Hide",
+    "saving": "Signing up",
+    "closed": "Sign-up is closed for now.",
+    "errors": {
+      "emailMissing": "Enter your email.",
+      "emailIncomplete": "This email is incomplete.",
+      "passwordMissing": "Choose a password.",
+      "passwordShort": "It has {count} of the {min} characters.",
+      "passwordLong": "It has {count} characters. The limit is {max}.",
+      "passwordCommon": "It's one of the most used. Choose another."
+    },
+    "sent": {
+      "title": "Check your email",
+      "to": "We sent an email to",
+      "next": "Open the link within 24 hours to activate your account. If this address already has one, the email says how to sign in.",
+      "change": "Change the email"
+    }
+  },
   "fieldErrors": {
     "isInt": "Enter a whole number.",
     "isNotEmpty": "Fill in this field.",
