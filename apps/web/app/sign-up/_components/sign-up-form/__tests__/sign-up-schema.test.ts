@@ -2,39 +2,39 @@ import { isEmail } from 'class-validator';
 import { expect, test } from 'vitest';
 import { signUpSchema } from '../sign-up-schema';
 
-const PASSWORD = 'green fox in the garage';
+const PASSWORD = 'green-fox-in-the-garage';
+
+// Without accents before the @, which the API stops accepting in #91.
+const apiAccepts = (email: string) =>
+  isEmail(email, { allow_utf8_local_part: false });
 
 test.each([
-  'ana@example.com',
-  'ANA+car@mail.example.com.br',
-  'josé@example.com',
-  'ana@exämple.com',
-  "o'neil@example.com",
-  '"a b"@example.com',
-])('the form accepts %s, as the API does', (email) => {
-  expect(isEmail(email)).toBe(true);
+  ['ana@example.com', true],
+  ['ANA+car@mail.example.com.br', true],
+  ["o'neil@example.com", true],
+  ['jose@xn--exmple-cua.com', true],
+  ['josé@example.com', false],
+  ['ana@', false],
+  ['@example.com', false],
+  ['ana@example', false],
+  ['ana@example.c', false],
+])('the form and the API agree on %s', (email, accepted) => {
+  expect(apiAccepts(email)).toBe(accepted);
   expect(signUpSchema.safeParse({ email, password: PASSWORD }).success).toBe(
-    true,
+    accepted,
   );
 });
 
-test.each(['ana', 'ana@', '@example.com', 'ana@example', 'ana@example.c'])(
-  'the form refuses %s, as the API does',
-  (email) => {
-    expect(isEmail(email)).toBe(false);
-    expect(signUpSchema.safeParse({ email, password: PASSWORD }).success).toBe(
-      false,
-    );
-  },
-);
-
 test.each([
-  ['e\u0301'.repeat(128), true],
-  ['\u{1F697}'.repeat(128), true],
-  ['\u{1F697}'.repeat(129), false],
-  ['\u2764\ufe0f'.repeat(11), false],
-  ['\u2764\ufe0f'.repeat(12), true],
-])('counts the characters of a password like the API', (password, accepted) => {
+  ['Aa1!~'.repeat(3), true],
+  ['a'.repeat(12), true],
+  ['a'.repeat(11), false],
+  ['a'.repeat(128), true],
+  ['a'.repeat(129), false],
+  [`${PASSWORD} `, false],
+  ['maçã-na-estrada', false],
+  ['\u{1F697}'.repeat(12), false],
+])('the password "%s" passes: %s', (password, accepted) => {
   expect(
     signUpSchema.safeParse({ email: 'ana@example.com', password }).success,
   ).toBe(accepted);

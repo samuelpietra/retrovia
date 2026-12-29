@@ -19,14 +19,17 @@
     "closed": "O cadastro está fechado por enquanto.",
     "errors": {
       "emailMissing": "Preencha o e-mail.",
+      "emailAccent": "E-mail não pode ter acento.",
       "emailIncomplete": "Este e-mail está incompleto.",
       "passwordMissing": "Escolha uma senha.",
+      "passwordSpace": "Senha não pode ter espaço.",
+      "passwordAccent": "Use letras sem acento, números e símbolos.",
       "passwordShort": "Tem {count} dos {min} caracteres.",
       "passwordLong": "Tem {count} caracteres. O máximo é {max}.",
       "passwordCommon": "É uma das mais usadas. Escolha outra."
     },
     "sent": {
-      "title": "Confira seu e-mail",
+      "title": "Confirmar e-mail",
       "to": "Mandamos um e-mail pra",
       "next": "Abra o link em até 24 horas pra ativar a conta. Se este endereço já tiver uma, a mensagem diz como entrar.",
       "change": "Corrigir o e-mail"

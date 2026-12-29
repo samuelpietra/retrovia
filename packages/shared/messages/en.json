@@ -19,14 +19,17 @@
     "closed": "Sign-up is closed for now.",
     "errors": {
       "emailMissing": "Enter your email.",
+      "emailAccent": "An email can't have accents.",
       "emailIncomplete": "This email is incomplete.",
       "passwordMissing": "Choose a password.",
+      "passwordSpace": "A password can't have spaces.",
+      "passwordAccent": "Use letters without accents, numbers and symbols.",
       "passwordShort": "It has {count} of the {min} characters.",
       "passwordLong": "It has {count} characters. The limit is {max}.",
       "passwordCommon": "It's one of the most used. Choose another."
     },
     "sent": {
-      "title": "Check your email",
+      "title": "Confirm email",
       "to": "We sent an email to",
       "next": "Open the link within 24 hours to activate your account. If this address already has one, the email says how to sign in.",
       "change": "Change the email"
