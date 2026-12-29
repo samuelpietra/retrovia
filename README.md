@@ -46,12 +46,14 @@ npm run client:check
 npm run typecheck
 npm test
 npm run test:db
-npm run build
+npm run test:e2e
 ```
 
 `npm run format` fixes the formatting. `npm run test:coverage` shows which lines no test runs, and needs the database too. It has no minimum: a target invites tests written only to reach it.
 
 `npm test` runs without a database. `npm run test:db` runs the files named `*.db.test.ts` against the PostgreSQL that Docker started. Each test gets its own copy of a database with every migration applied, and your development data stays untouched.
+
+`npm run test:e2e` builds both apps, starts them and uses them in a real browser. It has its own ports and database, so `npm run dev` can stay open: its API restarts once, during the build. [Test a flow in the browser](#test-a-flow-in-the-browser) has the details.
 
 GitHub Actions runs the same seven on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
 
@@ -61,10 +63,33 @@ GitHub Actions runs the same seven on every pull request, and a red check blocks
 | ----------------- | --------------------------------------------------------------------- |
 | `apps/api`        | The API, in NestJS, with Prisma and PostgreSQL                        |
 | `apps/web`        | The web app, in Next.js                                               |
+| `e2e`             | The flows a person goes through, tested in a real browser             |
 | `BRAND.md`        | Who the app is for and how its texts sound                            |
 | `DESIGN.md`       | How the app looks and why                                             |
 | `packages/shared` | What both apps need to agree on: the languages and every text in them |
 | `docs/adr`        | Technical decisions and the reasons for them                          |
+
+## Test a flow in the browser
+
+A flow is a test that does what a person would do: open a page, click, read the result. It runs against the real API and database, with nothing faked. The flows are in `e2e/__tests__`, one per file.
+
+Once, and again when Playwright is updated, download the browser it uses:
+
+```bash
+npx playwright install chromium
+```
+
+Then, with Docker running:
+
+| Command                    | What it does                                                      |
+| -------------------------- | ----------------------------------------------------------------- |
+| `npm run test:e2e`         | Runs every flow without showing the browser                       |
+| `npm run test:e2e -- --ui` | Opens a window to run each flow and see the page at every step    |
+| `npm run proof`            | Checks that the flows of this branch fail on `main` and pass here |
+
+`npm run proof` answers a question a green test can't: would this test have passed without the change? It runs the flows the branch added or changed on the commit it started from, where they must fail, and then on the branch, where they must pass. It asks for everything to be committed first. To compare with another commit, use `npm run proof -- <commit>`.
+
+[ADR 4](docs/adr/0004-browser-flows.md) has the reasons.
 
 ## Change or call an API route
 
