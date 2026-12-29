@@ -1,6 +1,6 @@
 # Retrovia
 
-Car logbook. *The road so far.*
+Car logbook. _The road so far._
 
 ## Run it locally
 
@@ -26,31 +26,34 @@ docker compose up -d
 npm run dev
 ```
 
-| What | Where |
-| --- | --- |
-| Web app | http://localhost:3000 |
+| What       | Where                        |
+| ---------- | ---------------------------- |
+| Web app    | http://localhost:3000        |
 | API health | http://localhost:3001/health |
-| API docs | http://localhost:3001/docs |
+| API docs   | http://localhost:3001/docs   |
 
 `Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
 
 ## Check your changes
 
 ```bash
+npm run format:check
 npm run lint
 npm run typecheck
 npm test
 npm run build
 ```
 
-GitHub Actions runs the same four on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
+`npm run format` fixes the formatting.
+
+GitHub Actions runs the same five on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
 
 ## Where things live
 
-| Folder | What it is |
-| --- | --- |
-| `apps/api` | The API, in NestJS, with Prisma and PostgreSQL |
-| `apps/web` | The web app, in Next.js |
+| Folder            | What it is                                                             |
+| ----------------- | ---------------------------------------------------------------------- |
+| `apps/api`        | The API, in NestJS, with Prisma and PostgreSQL                         |
+| `apps/web`        | The web app, in Next.js                                                |
 | `packages/shared` | What both apps need to agree on. Today, the product's name and tagline |
 
 ## License
