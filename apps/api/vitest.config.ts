@@ -6,6 +6,7 @@ export default defineConfig({
       include: ['src/**/*.ts'],
       exclude: ['src/generated/**', '**/__fixtures__/**'],
       reporter: ['text'],
+      skipFull: true,
     },
   },
 });

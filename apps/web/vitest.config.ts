@@ -9,6 +9,7 @@ export default defineConfig({
       include: ['{app,components,lib}/**/*.{ts,tsx}'],
       exclude: ['**/__fixtures__/**'],
       reporter: ['text'],
+      skipFull: true,
     },
   },
 });
