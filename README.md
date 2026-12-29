@@ -31,6 +31,7 @@ npm run dev
 | Web app    | http://localhost:3000        |
 | API health | http://localhost:3001/health |
 | API docs   | http://localhost:3001/docs   |
+| Components | http://localhost:3000/design |
 
 `Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
 
@@ -54,6 +55,7 @@ GitHub Actions runs the same five on every pull request, and a red check blocks 
 | ----------------- | ---------------------------------------------------------------------- |
 | `apps/api`        | The API, in NestJS, with Prisma and PostgreSQL                         |
 | `apps/web`        | The web app, in Next.js                                                |
+| `DESIGN.md`       | How the app looks and why                                              |
 | `packages/shared` | What both apps need to agree on. Today, the product's name and tagline |
 
 ## License
