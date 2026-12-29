@@ -7,7 +7,8 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "e2e"
   ],
   "overrides": {
     "prisma": {
@@ -33,6 +34,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:db": "npm run test:db --workspace @retrovia/api",
+    "test:e2e": "npm run test:e2e --workspace @retrovia/e2e --",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "db:migrate": "npm run db:migrate --workspace @retrovia/api"
   },
