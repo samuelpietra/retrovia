@@ -20,6 +20,7 @@ Typing a password:
 
 - **Sign-up asks for it once, with a button to show it.** Typing it twice only catches typos, and seeing the password catches them too. Neither OWASP nor NIST asks for a second field at sign-up, and NIST recommends the option to show the password. In [a test by Zuko](https://www.zuko.io/blog/should-you-use-confirm-password-on-your-forms-and-websites-case-study) on its own sign-up form, removing the second field came with 56.3% more sign-ups, while password resets stayed at 10% per user. The heading and the button changed in the same test and the article gives no sample size, so the size of the gain is not proven.
 - **Changing it asks for the current password**, as the [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) requires. Someone who finds the account open can't replace the password.
+- **A new password for an existing account is typed twice.** The [OWASP Forgot Password Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) asks for it on a reset, and changing the password works the same way.
 
 Account privacy:
 
@@ -37,6 +38,7 @@ NIST requires 15 characters when the password is the only factor. We ask for 12:
 - **scrypt**, which Nest's authentication package uses. OWASP recommends it only where Argon2id is not available.
 - **Asking [Have I Been Pwned](https://haveibeenpwned.com/API/v3#PwnedPasswords) about each password.** It knows many more leaked passwords, but sign-up would depend on another service being up.
 - **`409` for a repeated email.** It helps someone who forgot they signed up, and tells everyone else too.
+- **Hashing or encrypting the password in the browser.** The hash would become the password: whoever copies it can sign in with it. The API also couldn't check the length or the list of common passwords. HTTPS already encrypts the whole request, and OWASP and NIST ask for an encrypted connection. Production requires it (#6).
 
 ## Consequences
 
