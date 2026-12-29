@@ -61,6 +61,7 @@ GitHub Actions runs the same seven on every pull request, and a red check blocks
 | ----------------- | --------------------------------------------------------------------- |
 | `apps/api`        | The API, in NestJS, with Prisma and PostgreSQL                        |
 | `apps/web`        | The web app, in Next.js                                               |
+| `BRAND.md`        | Who the app is for and how its texts sound                            |
 | `DESIGN.md`       | How the app looks and why                                             |
 | `packages/shared` | What both apps need to agree on: the languages and every text in them |
 | `docs/adr`        | Technical decisions and the reasons for them                          |
@@ -79,7 +80,7 @@ In a component, use the generated hook, such as `useCheckHealth()`. For a failur
 
 ## Add a text
 
-Every text lives in `packages/shared/messages`, in one file per language, and components read it with `useTranslations`. Lint refuses text written in a component, and a test fails when a language is missing one. `/design` is the exception: it is a page for developers and stays in English.
+Read [BRAND.md](BRAND.md) first. Every text lives in `packages/shared/messages`, in one file per language, and components read it with `useTranslations`. Lint refuses text written in a component, and a test fails when a language is missing one. `/design` is the exception: it is a page for developers and stays in English.
 
 ## License
 

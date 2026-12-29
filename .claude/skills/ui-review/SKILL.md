@@ -5,13 +5,13 @@ description: Check a Retrovia screen against DESIGN.md and for the "AI-made" loo
 
 # UI review
 
-`DESIGN.md` wins over everything in this folder. The app is meant to look like Retrovia, not like a clean template.
+`DESIGN.md`, for the look, and `BRAND.md`, for the words, win over everything in this folder. The app is meant to look like Retrovia, not like a clean template.
 
 ## Steps
 
-1. Read `DESIGN.md`.
+1. Read `DESIGN.md` and `BRAND.md`.
 2. List the UI files in the diff and the screens they change.
-3. Go through each file with [unslop-ui/rules.md](unslop-ui/rules.md), then each screen with [impeccable/craft-floor.md](impeccable/craft-floor.md). Fix what they catch.
+3. Go through each file with [unslop-ui/rules.md](unslop-ui/rules.md), then each screen with [impeccable/craft-floor.md](impeccable/craft-floor.md). Check every text a person sees, in both languages, against `BRAND.md`. Fix what they catch.
 4. Run the app and scan every changed page. Any finding fails the check:
 
    ```bash

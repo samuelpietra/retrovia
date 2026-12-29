@@ -4,6 +4,8 @@ A car's history, read like the road it was driven on. The signs come from the st
 
 The rule above all others is to do the simple thing well: one task per screen, few options, details only after a tap.
 
+[BRAND.md](BRAND.md) says who the app is for and how its texts sound.
+
 The base components are at `/design` when the app is running.
 
 ## Drawings
