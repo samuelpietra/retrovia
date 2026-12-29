@@ -1,9 +1,5 @@
-import type { ComponentProps, ReactNode } from 'react';
-import Link from 'next/link';
-import { mdiChevronLeft } from '@mdi/js';
+import type { ReactNode } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '@/lib/utils';
-import { Icon } from './ui/icon';
 
 const signVariants = cva('p-1.25 text-on-solid', {
   variants: {
@@ -42,24 +38,5 @@ export function Sign({ kind, title, subtitle, start, end }: SignProps) {
         </div>
       </div>
     </header>
-  );
-}
-
-export function SignLink({
-  back = false,
-  className,
-  children,
-  ...props
-}: ComponentProps<typeof Link> & { back?: boolean }) {
-  return (
-    <Link
-      className={cn('inline-flex min-h-touch items-center', className)}
-      {...props}
-    >
-      {back && (
-        <Icon path={mdiChevronLeft} className="-ms-2 size-6 rtl:-scale-x-100" />
-      )}
-      <span className="pt-optical">{children}</span>
-    </Link>
   );
 }

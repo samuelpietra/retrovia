@@ -35,3 +35,17 @@ test('ignores clicks and keeps focus while loading', async () => {
   expect(document.activeElement).toBe(button);
   expect(button.getAttribute('aria-disabled')).toBe('true');
 });
+
+test('shows the spinner only while loading', () => {
+  const { container, rerender } = render(<Button>Save</Button>);
+  expect(container.querySelector('svg')).toBeNull();
+
+  rerender(<Button loading>Saving</Button>);
+  expect(container.querySelector('svg')).not.toBeNull();
+});
+
+test('does not submit a form unless it is told to', () => {
+  render(<Button>Cancel</Button>);
+
+  expect(screen.getByRole('button').getAttribute('type')).toBe('button');
+});

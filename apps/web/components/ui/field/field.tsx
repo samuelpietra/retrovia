@@ -1,36 +1,8 @@
 'use client';
 
-import { createContext, useContext, useId, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-
-type FieldContextValue = {
-  controlId: string;
-  labelId: string;
-  describedBy?: string;
-  invalid: boolean;
-};
-
-const FieldContext = createContext<FieldContextValue | null>(null);
-
-export function useFieldControl() {
-  const field = useContext(FieldContext);
-  if (!field) return {};
-  return {
-    id: field.controlId,
-    'aria-describedby': field.describedBy,
-    'aria-invalid': field.invalid || undefined,
-  };
-}
-
-export function useFieldGroup() {
-  const field = useContext(FieldContext);
-  if (!field) return {};
-  return {
-    'aria-labelledby': field.labelId,
-    'aria-describedby': field.describedBy,
-    'aria-invalid': field.invalid || undefined,
-  };
-}
+import { FieldContext } from '../hooks/use-field';
 
 type FieldProps = {
   label: ReactNode;
@@ -74,8 +46,8 @@ export function Field({
             htmlFor={controlId}
             className="block pt-optical text-small font-bold"
           >
-            {label}
-            {note && <span className="font-medium text-muted"> {note}</span>}
+            {label}{' '}
+            {note && <span className="font-medium text-muted">{note}</span>}
           </label>
           {children}
         </div>

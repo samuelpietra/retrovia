@@ -3,7 +3,7 @@
 import type { ComponentProps } from 'react';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import { cn } from '@/lib/utils';
-import { useFieldGroup } from './field';
+import { useFieldGroup } from '../hooks/use-field';
 
 export function RadioGroup({
   className,

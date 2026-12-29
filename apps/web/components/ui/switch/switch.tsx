@@ -3,7 +3,7 @@
 import type { ComponentProps } from 'react';
 import * as SwitchPrimitive from '@radix-ui/react-switch';
 import { cn } from '@/lib/utils';
-import { useFieldControl } from './field';
+import { useFieldControl } from '../hooks/use-field';
 
 export function Switch({
   className,

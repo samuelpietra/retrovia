@@ -1,7 +1,7 @@
 import type { ComponentProps, MouseEvent } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
-import { Spinner } from './spinner';
+import { Spinner } from '../spinner';
 
 export const buttonVariants = cva(
   'inline-flex items-center gap-2 rounded-control transition-colors disabled:opacity-50',

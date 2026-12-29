@@ -3,8 +3,8 @@
 import { useRef, type ComponentProps } from 'react';
 import { mdiCloseCircle } from '@mdi/js';
 import { cn } from '@/lib/utils';
-import { useFieldControl } from './field';
-import { Icon } from './icon';
+import { useFieldControl } from '../hooks/use-field';
+import { Icon } from '../icon';
 
 type ClearProps =
   | { onClear: () => void; clearLabel: string }

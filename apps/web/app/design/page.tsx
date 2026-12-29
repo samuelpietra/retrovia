@@ -1,6 +1,12 @@
 import type { Metadata } from 'next';
-import { Sign, SignLink } from '@/components/sign';
-import { Demo } from './demo';
+import { Sign } from '@/components/sign';
+import { SignLink } from '@/components/sign-link';
+import { ButtonVariants } from './_components/button-variants';
+import { DeleteRecord } from './_components/delete-record';
+import { FieldStates } from './_components/field-states';
+import { NoAnimations } from './_components/no-animations';
+import { SavingForm } from './_components/saving-form';
+import { Section } from './_components/section';
 
 export const metadata: Metadata = {
   title: 'Design · Retrovia',
@@ -20,7 +26,21 @@ export default function DesignPage() {
         }
       />
       <main className="column pb-16">
-        <Demo />
+        <Section title="Form">
+          <SavingForm />
+        </Section>
+        <Section title="Field states">
+          <FieldStates />
+        </Section>
+        <Section title="Buttons">
+          <ButtonVariants />
+        </Section>
+        <Section title="Confirmation">
+          <DeleteRecord />
+        </Section>
+        <Section title="Settings">
+          <NoAnimations />
+        </Section>
       </main>
     </>
   );
