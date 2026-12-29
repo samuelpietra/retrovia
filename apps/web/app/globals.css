@@ -27,6 +27,7 @@
 
   --color-asphalt: light-dark(#4b5053, #1c2022);
   --color-sky: light-dark(#9fd0ee, #101b33);
+  --color-on-sky: light-dark(#14191a, #ffffff);
   --color-sun: light-dark(#fff3c4, #e9edf2);
   --color-hill-far: light-dark(#6fa28a, #16283a);
   --color-hill-near: light-dark(#3f7a5a, #12241f);

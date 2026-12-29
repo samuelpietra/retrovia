@@ -50,6 +50,8 @@ The device has to be on the same network as the computer.
 
 Without step 2, the page opens on the device but its buttons do nothing: in development, Next.js [refuses addresses it doesn't know](https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins). The API goes through the web app, so it needs no setting. The database only accepts connections from the computer.
 
+This address has no encryption, so use a made-up password on the device.
+
 ## Check your changes
 
 ```bash

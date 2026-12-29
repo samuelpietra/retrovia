@@ -1,7 +1,8 @@
 import type { Locale } from '@retrovia/shared';
-import { screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { getQueryClient } from '@/lib/api/query-client';
 import { HttpStatus } from '@/lib/api/http-status';
 import { renderWithIntl } from '@/test/render-with-intl';
 import SignUpPage from '../page';
@@ -58,6 +59,32 @@ test('sends the account and says which inbox to open', async () => {
   ]);
 });
 
+test('forgets the password once it is sent', async () => {
+  accept();
+  await signUp('ana@example.com', 'green fox in the garage');
+  await screen.findByRole('heading', { name: 'Check your email' });
+
+  await vi.waitFor(() =>
+    expect(getQueryClient().getMutationCache().getAll()).toEqual([]),
+  );
+});
+
+test('sends what was typed before the page was ready', async () => {
+  accept();
+  await renderWithIntl(<SignUpPage />);
+  email().value = 'ana@example.com';
+  password().value = 'green fox in the garage';
+  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+
+  await screen.findByRole('heading', { name: 'Check your email' });
+  expect(request.mock.calls[0]?.[1]?.body).toBe(
+    JSON.stringify({
+      email: 'ana@example.com',
+      password: 'green fox in the garage',
+    }),
+  );
+});
+
 test('goes back to fix the email, without the password', async () => {
   accept();
   await signUp('ana@exmaple.com', 'green fox in the garage');
@@ -84,6 +111,19 @@ test('sends once while the answer is on its way', async () => {
   await screen.findByRole('heading', { name: 'Check your email' });
 });
 
+test('two submits in the same instant send one request', async () => {
+  accept();
+  await renderWithIntl(<SignUpPage />);
+  const form = email().form as HTMLFormElement;
+  act(() => {
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+  });
+
+  await screen.findByRole('heading', { name: 'Check your email' });
+  expect(request).toHaveBeenCalledOnce();
+});
+
 test.each([
   ['', 'isEmail', 'Enter your email.'],
   ['ana@', 'isEmail', 'This email is incomplete.'],
@@ -100,6 +140,7 @@ test.each([
   ['', 'minLength', 'Choose a password.'],
   ['taillight', 'minLength', 'It has 9 of the 12 characters.'],
   ['cafe\u0301', 'minLength', 'It has 4 of the 12 characters.'],
+  ['\u2764\ufe0f'.repeat(6), 'minLength', 'It has 6 of the 12 characters.'],
   ['a'.repeat(129), 'maxLength', 'It has 129 characters. The limit is 128.'],
   [
     'Password@123',
@@ -147,6 +188,21 @@ test.each([
     expect(password().value).toBe('green fox in the garage');
   },
 );
+
+test('keeps the focus on the button when Enter sends and no field is wrong', async () => {
+  request.mockResolvedValue(
+    new Response(null, { status: HttpStatus.INTERNAL_SERVER_ERROR }),
+  );
+  await renderWithIntl(<SignUpPage />);
+  await userEvent.type(email(), 'ana@example.com{Enter}');
+  await vi.waitFor(() =>
+    expect(screen.getByRole('alert').textContent).not.toBe(''),
+  );
+
+  expect(document.activeElement).toBe(
+    screen.getByRole('button', { name: 'Sign up' }),
+  );
+});
 
 test.each<[Locale, string, string]>([
   ['en', 'Sign up', 'Sign in'],

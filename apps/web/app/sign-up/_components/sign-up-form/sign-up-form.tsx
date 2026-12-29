@@ -11,13 +11,12 @@ import { ApiError } from '@/lib/api/api-error';
 import { getFieldErrorCodes } from '@/lib/api/field-errors';
 import type { SignUpDto } from '@/lib/api/generated/client';
 import { HttpStatus } from '@/lib/api/http-status';
-import { useSignUpErrorText } from './use-sign-up-error-text';
+import { countCharacters, useSignUpErrorText } from './use-sign-up-error-text';
 
 export type PasswordLimits = { min: number; max: number };
 
 type SignUpFormProps = {
-  email: string;
-  onEmailChange: (email: string) => void;
+  defaultEmail: string;
   passwordLimits: PasswordLimits;
   saving: boolean;
   error: unknown;
@@ -25,8 +24,7 @@ type SignUpFormProps = {
 };
 
 export function SignUpForm({
-  email,
-  onEmailChange,
+  defaultEmail,
   passwordLimits,
   saving,
   error,
@@ -36,16 +34,18 @@ export function SignUpForm({
   const apiErrorText = useApiErrorText();
   const fieldErrorText = useSignUpErrorText(passwordLimits);
   const form = useRef<HTMLFormElement>(null);
-  const [password, setPassword] = useState('');
+  const [submitted, setSubmitted] = useState({ email: '', passwordLength: 0 });
   const [edited, setEdited] = useState({ email: false, password: false });
 
   const codes = getFieldErrorCodes(error);
   const emailError =
-    codes.email && !edited.email && fieldErrorText.email(codes.email, email);
+    codes.email &&
+    !edited.email &&
+    fieldErrorText.email(codes.email, submitted.email);
   const passwordError =
     codes.password &&
     !edited.password &&
-    fieldErrorText.password(codes.password, password);
+    fieldErrorText.password(codes.password, submitted.passwordLength);
   const refusedField = Boolean(codes.email ?? codes.password);
 
   useEffect(() => {
@@ -58,8 +58,19 @@ export function SignUpForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving) return;
+    // Read from the page, because people type before React is there to listen.
+    const fields = new FormData(event.currentTarget);
+    const email = fields.get('email') as string | null;
+    const password = fields.get('password') as string | null;
+    // While a request is on its way, the fields are disabled and have no values.
+    if (email === null || password === null) return;
+
+    // Enter leaves the focus on a field that is about to be disabled.
+    event.currentTarget
+      .querySelector<HTMLButtonElement>('button[type="submit"]')
+      ?.focus();
     setEdited({ email: false, password: false });
+    setSubmitted({ email, passwordLength: countCharacters(password) });
     onSubmit({ email, password });
   }
 
@@ -80,13 +91,10 @@ export function SignUpForm({
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
-            // Only filled at first when the person came back to fix it.
-            autoFocus={Boolean(email)}
-            value={email}
-            onChange={(event) => {
-              onEmailChange(event.target.value);
-              setEdited((fields) => ({ ...fields, email: true }));
-            }}
+            // Only filled when the person came back to fix it.
+            autoFocus={Boolean(defaultEmail)}
+            defaultValue={defaultEmail}
+            onChange={() => setEdited((fields) => ({ ...fields, email: true }))}
           />
         </Field>
         <Field
@@ -101,11 +109,9 @@ export function SignUpForm({
             autoComplete="new-password"
             showLabel={t('show')}
             hideLabel={t('hide')}
-            value={password}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              setEdited((fields) => ({ ...fields, password: true }));
-            }}
+            onChange={() =>
+              setEdited((fields) => ({ ...fields, password: true }))
+            }
           />
         </Field>
       </fieldset>

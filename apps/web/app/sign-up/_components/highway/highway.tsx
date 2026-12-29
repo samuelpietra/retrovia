@@ -59,7 +59,7 @@ export function Highway({
             href={exit.href}
             className={cn(
               plate,
-              'top-16.5 ms-12.5 h-24 w-27 bg-sign-exit gantry:top-21 gantry:ms-24 gantry:h-31 gantry:w-55',
+              'outline-on-sky top-16.5 ms-12.5 h-24 w-27 bg-sign-exit gantry:top-21 gantry:ms-24 gantry:h-31 gantry:w-55',
             )}
           >
             <span className={border}>
