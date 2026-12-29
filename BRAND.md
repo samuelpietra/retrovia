@@ -4,6 +4,26 @@ Retrovia is a car logbook. _The road so far._
 
 Read this before writing any text a person sees: buttons, errors, notices, emails and the landing page. `DESIGN.md` covers how the app looks.
 
+## Who it's for
+
+Someone who takes care of their car and wants its life in order. They usually have one or two cars, take them to a repair shop and don't need to know mechanics. They open Retrovia to:
+
+- keep every service, fill-up and invoice in one place;
+- know what is due next;
+- show the mechanic what was already done, to help find a problem;
+- know what the car costs, how much of that is fuel, and whether it's still worth keeping;
+- earn a buyer's trust when it's time to sell.
+
+Money is part of taking care of a car, so it matters as much as the history.
+
+## Who it isn't for
+
+- Companies that manage a fleet.
+- Repair shops that manage their customers.
+- People looking for technical specs or engine diagnostics.
+
+They can still use it, but no text or screen is made for them.
+
 ## Tone
 
 Direct. Say what happened and what to do next, in as few words as that takes.
