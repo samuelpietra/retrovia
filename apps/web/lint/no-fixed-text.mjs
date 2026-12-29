@@ -17,6 +17,8 @@ const technicalAttributes = [
   'lang',
   'layout',
   'method',
+  'strokeLinejoin',
+  'transform',
   'name',
   'rel',
   'role',
