@@ -89,6 +89,12 @@ Then, with Docker running:
 
 `npm run proof` answers a question a green test can't: would this test have passed without the change? It runs the flows the branch added or changed on the commit it started from, where they must fail, and then on the branch, where they must pass. It asks for everything to be committed first. To compare with another commit, use `npm run proof -- <commit>`.
 
+When a flow fails on GitHub Actions, the run's page keeps a `playwright-report` for 7 days, under Artifacts. It shows the page at every step before the failure. Unzip it and run:
+
+```bash
+npx playwright show-report <folder>
+```
+
 [ADR 4](docs/adr/0004-browser-flows.md) has the reasons.
 
 ## Change or call an API route

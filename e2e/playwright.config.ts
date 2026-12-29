@@ -13,7 +13,11 @@ import {
 export default defineConfig({
   testDir: '__tests__',
   forbidOnly: Boolean(process.env.CI),
-  use: { baseURL: WEB_URL },
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL: WEB_URL,
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
+  },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
   webServer: [
     {
