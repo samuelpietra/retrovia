@@ -2,6 +2,7 @@
 // new text prop is covered from the start.
 const technicalAttributes = [
   'aria-hidden',
+  'aria-live',
   'autoCapitalize',
   'autoComplete',
   'className',

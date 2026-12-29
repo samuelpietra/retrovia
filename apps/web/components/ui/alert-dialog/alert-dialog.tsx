@@ -3,6 +3,12 @@
 import type { ComponentProps } from 'react';
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import { cn } from '@/lib/utils';
+import {
+  sheetContent,
+  sheetDescription,
+  sheetOverlay,
+  sheetTitle,
+} from '../sheet-classes';
 
 export const AlertDialog = AlertDialogPrimitive.Root;
 export const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
@@ -15,12 +21,9 @@ export function AlertDialogContent({
 }: ComponentProps<typeof AlertDialogPrimitive.Content>) {
   return (
     <AlertDialogPrimitive.Portal>
-      <AlertDialogPrimitive.Overlay className="fixed inset-0 z-10 flex items-end bg-scrim sm:items-center sm:justify-center sm:p-gutter">
+      <AlertDialogPrimitive.Overlay className={sheetOverlay}>
         <AlertDialogPrimitive.Content
-          className={cn(
-            'max-h-dvh w-full animate-sheet overflow-y-auto rounded-t-sheet bg-ground p-gutter outline-none sm:max-w-md sm:rounded-sheet',
-            className,
-          )}
+          className={cn(sheetContent, className)}
           {...props}
         />
       </AlertDialogPrimitive.Overlay>
@@ -34,7 +37,7 @@ export function AlertDialogTitle({
 }: ComponentProps<typeof AlertDialogPrimitive.Title>) {
   return (
     <AlertDialogPrimitive.Title
-      className={cn('pt-optical text-section font-heavy', className)}
+      className={cn(sheetTitle, className)}
       {...props}
     />
   );
@@ -46,7 +49,7 @@ export function AlertDialogDescription({
 }: ComponentProps<typeof AlertDialogPrimitive.Description>) {
   return (
     <AlertDialogPrimitive.Description
-      className={cn('mt-2 text-muted', className)}
+      className={cn(sheetDescription, className)}
       {...props}
     />
   );

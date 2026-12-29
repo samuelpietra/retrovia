@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentProps,
-  type ReactNode,
-} from 'react';
+import { useContext, type ComponentProps, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { FieldContext } from '../hooks/use-field';
 import { Input } from '../input';
@@ -15,28 +8,25 @@ import { Input } from '../input';
 type PasswordInputProps = Omit<
   ComponentProps<typeof Input>,
   'type' | 'onClear' | 'clearLabel'
-> & { showLabel: ReactNode; hideLabel: ReactNode };
+> & {
+  visible: boolean;
+  onVisibleChange: (visible: boolean) => void;
+  showLabel: ReactNode;
+  hideLabel: ReactNode;
+};
 
 export function PasswordInput({
+  visible,
+  onVisibleChange,
   showLabel,
   hideLabel,
   className,
   ...props
 }: PasswordInputProps) {
   const field = useContext(FieldContext);
-  const [visible, setVisible] = useState(false);
-  const container = useRef<HTMLSpanElement>(null);
-
-  // Out of sight while it is sent, and out of the browser's history of text fields.
-  useEffect(() => {
-    const form = container.current?.closest('form');
-    const hide = () => setVisible(false);
-    form?.addEventListener('submit', hide);
-    return () => form?.removeEventListener('submit', hide);
-  }, []);
 
   return (
-    <span ref={container} className="relative block">
+    <span className="relative block">
       <Input
         type={visible ? 'text' : 'password'}
         autoCapitalize="none"
@@ -47,7 +37,7 @@ export function PasswordInput({
       <button
         type="button"
         aria-describedby={field?.labelId}
-        onClick={() => setVisible(!visible)}
+        onClick={() => onVisibleChange(!visible)}
         className="absolute -end-1.5 top-0 min-h-touch px-1.5 pt-optical text-small font-bold disabled:text-muted"
       >
         {visible ? hideLabel : showLabel}
