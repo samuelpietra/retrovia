@@ -1,8 +1,8 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { PrismaService } from '../prisma/prisma.service.js';
-import { HealthModule } from './health.module.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { HealthModule } from '../health.module.js';
 
 const queryDatabase = vi.fn();
 let app: INestApplication;

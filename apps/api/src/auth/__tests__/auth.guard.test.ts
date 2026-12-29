@@ -1,9 +1,9 @@
 import { Controller, Get, type INestApplication, Post } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { AppModule } from '../app.module.js';
-import { PrismaService } from '../prisma/prisma.service.js';
-import { Public } from './public.decorator.js';
+import { AppModule } from '../../app.module.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { Public } from '../public.decorator.js';
 
 @Controller('garage')
 class GarageController {
