@@ -86,7 +86,9 @@ async function getOpenRoutes() {
   const baseUrl = await app.getUrl();
   const openRoutes: string[] = [];
   for (const { method, path } of getRoutes()) {
-    const { status } = await fetch(baseUrl + path, { method });
+    const { status }: { status: HttpStatus } = await fetch(baseUrl + path, {
+      method,
+    });
     if (status !== HttpStatus.UNAUTHORIZED) {
       openRoutes.push(`${method} ${path}`);
     }
