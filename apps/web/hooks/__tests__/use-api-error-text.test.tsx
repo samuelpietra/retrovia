@@ -12,9 +12,11 @@ function ErrorMessage({ error }: { error: unknown }) {
 const answered = (status: number) => new ApiError(status, undefined);
 
 test.each([
+  [answered(400), 'That did not work. Try again.'],
   [answered(401), 'Sign in to continue.'],
   [answered(403), "Your account can't do this."],
   [answered(404), 'This no longer exists.'],
+  [answered(422), 'Check the highlighted fields.'],
   [answered(429), 'Too many tries. Wait a minute and try again.'],
   [answered(500), 'Something broke on our side. Try again in a few minutes.'],
   [answered(503), 'Something broke on our side. Try again in a few minutes.'],
@@ -27,21 +29,6 @@ test.each([
   await renderWithIntl(<ErrorMessage error={error} />);
 
   expect(screen.getByText(text)).toBeDefined();
-});
-
-test('points to the fields when the API refused some of them', async () => {
-  const error = new ApiError(400, {
-    errors: [{ field: 'odometer', code: 'isInt' }],
-  });
-  await renderWithIntl(<ErrorMessage error={error} />);
-
-  expect(screen.getByText('Check the highlighted fields.')).toBeDefined();
-});
-
-test('does not mention fields when a 400 names none, as in malformed JSON', async () => {
-  await renderWithIntl(<ErrorMessage error={answered(400)} />);
-
-  expect(screen.getByText('That did not work. Try again.')).toBeDefined();
 });
 
 test('explains an error in Portuguese', async () => {

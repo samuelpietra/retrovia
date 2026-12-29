@@ -3,9 +3,9 @@ import { ApiError } from '../api-error';
 import { getFieldErrorCodes } from '../field-errors';
 
 test('gives the first error code of each field', () => {
-  const error = new ApiError(400, {
-    statusCode: 400,
-    error: 'Bad Request',
+  const error = new ApiError(422, {
+    statusCode: 422,
+    error: 'Unprocessable Entity',
     message: 'Validation failed',
     errors: [
       { field: 'odometer', code: 'isInt', message: '' },
