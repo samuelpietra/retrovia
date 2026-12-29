@@ -6,3 +6,12 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model Account {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  /// Always in lowercase, so one address can't have two accounts.
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
