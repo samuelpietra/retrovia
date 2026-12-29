@@ -23,4 +23,6 @@ jobs:
       - run: npm test
       - run: docker compose up -d --wait
       - run: npm run test:db
-      - run: npm run build
+      - run: npx playwright install chromium --only-shell
+      # Builds both apps before opening the browser, so a broken build fails here.
+      - run: npm run test:e2e
