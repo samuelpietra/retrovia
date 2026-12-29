@@ -4,7 +4,10 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./messages/*.json": "./messages/*.json"
+  },
   "scripts": {
     "typecheck": "tsc"
   }

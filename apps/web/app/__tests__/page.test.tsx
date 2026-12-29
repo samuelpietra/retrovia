@@ -1,10 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
+import { renderWithIntl } from '@/test/render-with-intl';
 import HomePage from '../page';
 
-test('introduces the product by name and tagline', () => {
-  render(<HomePage />);
+test.each([
+  ['en', 'Car logbook', 'The road so far.'],
+  ['pt-BR', 'Diário de bordo do carro', 'A estrada até aqui.'],
+] as const)(
+  'introduces the product in %s',
+  async (locale, descriptor, tagline) => {
+    await renderWithIntl(<HomePage />, locale);
 
-  expect(screen.getByRole('heading', { name: 'Retrovia' })).toBeDefined();
-  expect(screen.getByText('The road so far.')).toBeDefined();
-});
+    expect(screen.getByRole('heading', { name: 'Retrovia' })).toBeDefined();
+    expect(screen.getByText(descriptor)).toBeDefined();
+    expect(screen.getByText(tagline)).toBeDefined();
+  },
+);

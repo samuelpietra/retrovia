@@ -1,0 +1,15 @@
+{
+  "brand": {
+    "descriptor": "Car logbook",
+    "tagline": "The road so far."
+  },
+  "language": {
+    "label": "Language",
+    "error": "The language did not change. Try again."
+  },
+  "fieldErrors": {
+    "isInt": "Enter a whole number.",
+    "isNotEmpty": "Fill in this field.",
+    "unknown": "Check this field."
+  }
+}

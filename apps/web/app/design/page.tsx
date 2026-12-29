@@ -15,7 +15,8 @@ export const metadata: Metadata = {
 
 export default function DesignPage() {
   return (
-    <>
+    // The only page that is not translated: it is for developers.
+    <div lang="en">
       <Sign
         kind="settings"
         title="Design"
@@ -42,6 +43,6 @@ export default function DesignPage() {
           <NoAnimations />
         </Section>
       </main>
-    </>
+    </div>
   );
 }

@@ -1,0 +1,15 @@
+{
+  "brand": {
+    "descriptor": "Diário de bordo do carro",
+    "tagline": "A estrada até aqui."
+  },
+  "language": {
+    "label": "Idioma",
+    "error": "O idioma não mudou. Tente de novo."
+  },
+  "fieldErrors": {
+    "isInt": "Digite um número inteiro.",
+    "isNotEmpty": "Preencha este campo.",
+    "unknown": "Confira este campo."
+  }
+}
