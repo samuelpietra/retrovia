@@ -7,7 +7,7 @@ test('a person chooses Portuguese and still sees it after reloading', async ({
   await expect(page.getByText('The road so far.')).toBeVisible();
 
   await page.getByRole('radio', { name: 'Português' }).click();
-  await expect(page.getByText('A estrada.')).toBeVisible();
+  await expect(page.getByText('A estrada até aqui.')).toBeVisible();
 
   await page.reload();
   await expect(page.getByText('A estrada até aqui.')).toBeVisible();
