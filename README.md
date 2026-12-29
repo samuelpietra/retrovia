@@ -44,12 +44,15 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm test
+npm run test:db
 npm run build
 ```
 
-`npm run format` fixes the formatting. `npm run test:coverage` shows which lines no test runs. It has no minimum: a target invites tests written only to reach it.
+`npm run format` fixes the formatting. `npm run test:coverage` shows which lines no test runs, and needs the database too. It has no minimum: a target invites tests written only to reach it.
 
-GitHub Actions runs the same five on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
+`npm test` runs without a database. `npm run test:db` runs the files named `*.db.test.ts` against the PostgreSQL that Docker started. Each test gets its own copy of a database with every migration applied, and your development data stays untouched.
+
+GitHub Actions runs the same six on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
 
 ## Where things live
 
