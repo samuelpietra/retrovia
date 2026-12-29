@@ -16,6 +16,11 @@ Passwords:
 - **The most used passwords are refused**, whatever their case. ASVS 6.2.4 asks for at least the 3,000 most used that fit the other rules. The API has 10,000, from [SecLists](https://github.com/danielmiessler/SecLists).
 - **Argon2id with 19 MiB, 2 passes and 1 lane**, the [minimum OWASP recommends](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). The settings are stored with each hash, so they can get stronger later.
 
+Typing a password:
+
+- **Sign-up asks for it once, with a button to show it.** Typing it twice only catches typos, and seeing the password catches them too. Neither OWASP nor NIST asks for a second field at sign-up, and NIST recommends the option to show the password. In [a test by Zuko](https://www.zuko.io/blog/should-you-use-confirm-password-on-your-forms-and-websites-case-study) on its own sign-up form, removing the second field came with 56.3% more sign-ups, while password resets stayed at 10% per user. The heading and the button changed in the same test and the article gives no sample size, so the size of the gain is not proven.
+- **Changing it asks for the current password**, as the [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) requires. Someone who finds the account open can't replace the password.
+
 Account privacy:
 
 - **Nobody can find out who has an account.** Sign-up answers `202` with an empty body for a new email and for a repeated one, as the [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html) suggests. The screen will say to check the email, and only the email will say that an account exists.
