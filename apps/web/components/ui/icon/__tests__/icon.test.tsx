@@ -1,7 +1,7 @@
 import { mdiWrench } from '@mdi/js';
 import { render } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { Icon } from './icon';
+import { Icon } from '../icon';
 
 test('draws the path and stays out of the accessibility tree', () => {
   const { container } = render(<Icon path={mdiWrench} />);

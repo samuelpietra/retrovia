@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
-import { Field } from '../field';
-import { Switch } from './switch';
+import { Field } from '@/components/ui/field';
+import { Switch } from '../switch';
 
 test('turns on and off with the mouse, the label and the keyboard', async () => {
   const user = userEvent.setup();

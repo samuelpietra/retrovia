@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { Sign } from './sign';
+import { Sign } from '../sign';
 
 test('is the banner of the page and holds its main heading', () => {
   render(<Sign kind="car" title="Volkswagen Fox" subtitle="2017/18" />);

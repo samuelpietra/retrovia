@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { SavingForm } from './saving-form';
+import { SavingForm } from '../saving-form';
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());

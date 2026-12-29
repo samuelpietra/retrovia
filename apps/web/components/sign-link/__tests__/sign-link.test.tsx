@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, test } from 'vitest';
-import { SignLink } from './sign-link';
+import { SignLink } from '../sign-link';
 
 test('shows the arrow only on the way back', () => {
   render(

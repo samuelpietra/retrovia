@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { Input } from '../input';
-import { Field } from './field';
+import { Input } from '@/components/ui/input';
+import { Field } from '../field';
 
 function describedText(element: HTMLElement) {
   const ids = element.getAttribute('aria-describedby')?.split(' ') ?? [];

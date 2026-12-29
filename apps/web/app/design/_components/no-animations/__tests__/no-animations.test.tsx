@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { NoAnimations } from './no-animations';
+import { NoAnimations } from '../no-animations';
 
 test('turns the animations of the whole page off and on again', async () => {
   render(<NoAnimations />);

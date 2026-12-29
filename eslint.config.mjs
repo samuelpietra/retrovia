@@ -51,7 +51,8 @@ export default defineConfig([
         {
           patterns: [
             {
-              regex: '^(@/(?!lib/utils$)|@retrovia/|next(/|$)|\\.\\./\\.\\./)',
+              regex:
+                '^(@/(?!lib/utils$|components/ui/)|@retrovia/|next(/|$)|\\.\\./\\.\\./)',
               message:
                 'Generic components hold no business rules. Build a new component on top of this one.',
             },

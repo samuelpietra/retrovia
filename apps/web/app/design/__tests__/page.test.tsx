@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { expect, test } from 'vitest';
-import DesignPage from './page';
+import DesignPage from '../page';
 
 async function violations() {
   const results = await axe.run(document.body);

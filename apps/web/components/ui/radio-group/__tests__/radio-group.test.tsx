@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
-import { Field } from '../field';
-import { RadioGroup, RadioGroupItem } from './radio-group';
+import { Field } from '@/components/ui/field';
+import { RadioGroup, RadioGroupItem } from '../radio-group';
 
 function Fuel({ onChange }: { onChange?: (value: string) => void }) {
   return (

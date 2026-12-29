@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
-import { Input } from './input';
+import { Input } from '../input';
 
 test('clears the text and goes back to the input', async () => {
   function Shop() {

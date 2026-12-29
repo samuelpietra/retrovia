@@ -56,8 +56,9 @@ They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weig
 
 - `components/ui` holds generic components. They know nothing about cars, get every text from outside and never import from the rest of the app. Lint checks this.
 - What needs a business rule is a new component, outside that folder, built on a generic one.
-- One component per folder, with its test beside it and an `index.ts` that exports it. Parts that never work alone, such as a dialog and its title, stay in one file.
+- One component per folder, with an `index.ts` that exports it, its tests in `__tests__` and their sample data in `__fixtures__`. Parts that never work alone, such as a dialog and its title, stay in one file.
 - A component used by a single page lives in `_components`, next to that page. The underscore keeps the folder out of Next's routes. It moves to `components` when a second page needs it.
+- Import each component from its own folder. `components/ui` has no `index.ts` for all of them, because a server page that takes one component from it would send every client component to the browser.
 - A hook used by more than one file goes in a `hooks` folder, at the level of the files that share it.
 - Radix and other component libraries are imported only inside `components/ui`. Lint checks this too.
 - `npx shadcn add <name>`, run in `apps/web`, brings a new component as a single file. Give it a folder and a test, and restyle it to the tokens before its first use.

@@ -9,7 +9,7 @@ import {
   AlertDialogDescription,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from './alert-dialog';
+} from '../alert-dialog';
 
 async function openDialog() {
   const user = userEvent.setup();
