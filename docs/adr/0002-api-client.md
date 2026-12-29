@@ -17,6 +17,8 @@ The API and the web app are both in TypeScript, but they talk over HTTP, where t
 - **The browser calls the API at `/api`, on the web app's own address**, and Next.js [passes the request on](https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites). There is no CORS to set up, the session cookie belongs to the site the person sees, and a phone on the same network needs no other address.
 - **The person never reads the API's own error text.** The web app picks a translated text from the status, and from the code of each refused field.
 
+- **`422` for data that breaks a rule, `400` for a request the API can't read**, such as malformed JSON. The first names the fields to fix, and the second has none to name. [Nest answers `400` to both](https://docs.nestjs.com/application/validation) by default, but [`422`](https://developer.mozilla.org/en-US/docs/web/http/status/422) is for a request that is well formed and still can't be processed. GitHub's API [makes the same split](https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api).
+
 ## Alternatives
 
 - **Importing the API's classes in the web app.** They carry Nest and class-validator decorators the browser doesn't need, and they don't say which errors a route can answer.

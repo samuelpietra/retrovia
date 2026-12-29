@@ -103,11 +103,11 @@
         "properties": {
           "statusCode": {
             "type": "number",
-            "example": 400
+            "example": 422
           },
           "error": {
             "type": "string",
-            "example": "Bad Request"
+            "example": "Unprocessable Entity"
           },
           "message": {
             "type": "string",

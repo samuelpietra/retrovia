@@ -49,11 +49,15 @@ afterEach(async () => {
   await app.close();
 });
 
-async function postSample(body: unknown) {
+function postSample(body: unknown) {
+  return postJson(JSON.stringify(body));
+}
+
+async function postJson(body: string) {
   const response = await fetch(`${await app.getUrl()}/sample`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
   });
   return { status: response.status, body: (await response.json()) as unknown };
 }
@@ -64,14 +68,14 @@ test('accepts valid data', async () => {
   expect(await postSample(sample)).toEqual({ status: 201, body: sample });
 });
 
-test('answers 400 with the field and its error code when a type is wrong', async () => {
+test('answers 422 with the field and its error code when a type is wrong', async () => {
   const sample = { odometer: 'a lot', shop: { city: 'Curitiba' } };
 
   expect(await postSample(sample)).toEqual({
-    status: 400,
+    status: 422,
     body: {
-      statusCode: 400,
-      error: 'Bad Request',
+      statusCode: 422,
+      error: 'Unprocessable Entity',
       message: 'Validation failed',
       errors: [
         {
@@ -84,11 +88,18 @@ test('answers 400 with the field and its error code when a type is wrong', async
   });
 });
 
+test('answers 400 without fields when the JSON is malformed', async () => {
+  const { status, body } = await postJson('{"odometer":');
+
+  expect(status).toBe(400);
+  expect(body).not.toHaveProperty('errors');
+});
+
 test('points to a nested field by its full path', async () => {
   const sample = { odometer: 42000, shop: { city: 7 } };
 
   expect(await postSample(sample)).toMatchObject({
-    status: 400,
+    status: 422,
     body: { errors: [{ field: 'shop.city', code: 'isString' }] },
   });
 });
@@ -97,7 +108,7 @@ test('refuses a field the endpoint does not know', async () => {
   const sample = { odometer: 42000, shop: { city: 'Curitiba' }, isAdmin: true };
 
   expect(await postSample(sample)).toMatchObject({
-    status: 400,
+    status: 422,
     body: { errors: [{ field: 'isAdmin', code: 'whitelistValidation' }] },
   });
 });

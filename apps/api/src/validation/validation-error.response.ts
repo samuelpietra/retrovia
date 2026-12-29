@@ -15,10 +15,10 @@ export class FieldError {
 }
 
 export class ValidationErrorResponse {
-  @ApiProperty({ example: 400 })
+  @ApiProperty({ example: 422 })
   statusCode!: number;
 
-  @ApiProperty({ example: 'Bad Request' })
+  @ApiProperty({ example: 'Unprocessable Entity' })
   error!: string;
 
   @ApiProperty({ example: 'Validation failed' })
