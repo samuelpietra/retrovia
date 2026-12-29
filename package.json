@@ -9,6 +9,14 @@
     "apps/*",
     "packages/*"
   ],
+  "overrides": {
+    "prisma": {
+      "mysql2": "^3.26.1"
+    },
+    "@prisma/config": {
+      "effect": "^3.22.6"
+    }
+  },
   "scarfSettings": {
     "enabled": false
   },
