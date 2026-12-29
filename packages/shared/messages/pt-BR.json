@@ -19,12 +19,9 @@
     "closed": "O cadastro está fechado por enquanto.",
     "errors": {
       "emailMissing": "Preencha o e-mail.",
-      "emailAccent": "E-mail não pode ter acento.",
-      "emailIncomplete": "Este e-mail está incompleto.",
-      "emailLong": "Este e-mail é longo demais.",
+      "emailInvalid": "Digite um e-mail válido, como nome@exemplo.com.",
       "passwordMissing": "Escolha uma senha.",
-      "passwordSpace": "Senha não pode ter espaço.",
-      "passwordAccent": "Use letras sem acento, números e símbolos.",
+      "passwordNotPlain": "Use letras sem acento, números e símbolos, sem espaço.",
       "passwordShort": "Tem {count} dos {min} caracteres.",
       "passwordLong": "Tem {count} caracteres. O máximo é {max}.",
       "passwordCommon": "É uma das mais usadas. Escolha outra."

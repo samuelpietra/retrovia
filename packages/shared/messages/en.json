@@ -19,12 +19,9 @@
     "closed": "Sign-up is closed for now.",
     "errors": {
       "emailMissing": "Enter your email.",
-      "emailAccent": "An email can't have accents.",
-      "emailIncomplete": "This email is incomplete.",
-      "emailLong": "This email is too long.",
+      "emailInvalid": "Enter a valid email, like name@example.com.",
       "passwordMissing": "Choose a password.",
-      "passwordSpace": "A password can't have spaces.",
-      "passwordAccent": "Use letters without accents, numbers and symbols.",
+      "passwordNotPlain": "Use letters without accents, numbers and symbols, with no spaces.",
       "passwordShort": "It has {count} of the {min} characters.",
       "passwordLong": "It has {count} characters. The limit is {max}.",
       "passwordCommon": "It's one of the most used. Choose another."

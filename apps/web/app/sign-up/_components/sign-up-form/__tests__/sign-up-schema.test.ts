@@ -18,10 +18,6 @@ test.each([
   ['@example.com', false],
   ['ana@example', false],
   ['ana@example.c', false],
-  [`${'a'.repeat(64)}@example.com`, true],
-  [`${'a'.repeat(65)}@example.com`, false],
-  [`ana@${'a.'.repeat(123)}com`, true],
-  [`ana@${'a.'.repeat(124)}com`, false],
 ])('the form and the API agree on %s', (email, accepted) => {
   expect(apiAccepts(email)).toBe(accepted);
   expect(signUpSchema.safeParse({ email, password: PASSWORD }).success).toBe(

@@ -9,7 +9,7 @@ test('a person fixes the email and the password, and is sent to their inbox', as
 
   await email.fill('ana@');
   await password.focus();
-  await expect(email).toHaveAccessibleDescription(/incomplete/);
+  await expect(email).toHaveAccessibleDescription(/valid email/);
   await email.fill('ana@example.com');
   await expect(email).toHaveAccessibleDescription('');
 

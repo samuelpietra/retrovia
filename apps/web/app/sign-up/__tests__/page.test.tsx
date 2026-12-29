@@ -130,9 +130,8 @@ test('two submits in the same instant send one request', async () => {
 
 test.each([
   ['', 'Enter your email.'],
-  ['ana@', 'This email is incomplete.'],
-  [`${'a'.repeat(65)}@example.com`, 'This email is too long.'],
-  ['josé@example.com', "An email can't have accents."],
+  ['ana@', 'Enter a valid email, like name@example.com.'],
+  ['josé@example.com', 'Enter a valid email, like name@example.com.'],
 ])('does not send the email "%s"', async (address, text) => {
   await signUp(address, 'green-fox-in-the-garage');
 
@@ -144,9 +143,18 @@ test.each([
 test.each([
   ['', 'Choose a password.'],
   ['taillight', 'It has 9 of the 12 characters.'],
-  ['green fox in the garage', "A password can't have spaces."],
-  ['maçã-na-estrada', 'Use letters without accents, numbers and symbols.'],
-  ['\u{1F697}'.repeat(12), 'Use letters without accents, numbers and symbols.'],
+  [
+    'green fox in the garage',
+    'Use letters without accents, numbers and symbols, with no spaces.',
+  ],
+  [
+    'maçã-na-estrada',
+    'Use letters without accents, numbers and symbols, with no spaces.',
+  ],
+  [
+    '\u{1F697}'.repeat(12),
+    'Use letters without accents, numbers and symbols, with no spaces.',
+  ],
   ['a'.repeat(129), 'It has 129 characters. The limit is 128.'],
 ])('does not send the password "%s"', async (secret, text) => {
   await signUp('ana@example.com', secret);
@@ -159,12 +167,25 @@ test.each([
 test('says what is wrong as soon as the person leaves the field', async () => {
   await renderWithIntl(<SignUpPage />);
   await userEvent.type(email(), 'ana@');
-  expect(screen.queryByText('This email is incomplete.')).toBeNull();
+  expect(
+    screen.queryByText('Enter a valid email, like name@example.com.'),
+  ).toBeNull();
 
   await userEvent.tab();
 
-  expect(await screen.findByText('This email is incomplete.')).toBeDefined();
+  expect(
+    await screen.findByText('Enter a valid email, like name@example.com.'),
+  ).toBeDefined();
   expect(document.activeElement).toBe(password());
+});
+
+test('a refusal of the API that the form did not see coming', async () => {
+  refuse({ field: 'email', code: 'isEmail' });
+  await signUp(`${'a'.repeat(65)}@example.com`, 'green-fox-in-the-garage');
+
+  expect(
+    await screen.findByText('Enter a valid email, like name@example.com.'),
+  ).toBeDefined();
 });
 
 test('says nothing about an empty field the person only passed through', async () => {
@@ -192,13 +213,15 @@ test('waits while the person is still on the password, showing it', async () => 
 
 test('follows the correction, and leaves the other field alone', async () => {
   await signUp('ana@', 'short');
-  await screen.findByText('This email is incomplete.');
+  await screen.findByText('Enter a valid email, like name@example.com.');
 
   await userEvent.type(password(), 'er');
   expect(
     await screen.findByText('It has 7 of the 12 characters.'),
   ).toBeDefined();
-  expect(screen.getByText('This email is incomplete.')).toBeDefined();
+  expect(
+    screen.getByText('Enter a valid email, like name@example.com.'),
+  ).toBeDefined();
 
   await userEvent.type(password(), '-road-home');
   await vi.waitFor(() =>
