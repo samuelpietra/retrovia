@@ -4,17 +4,24 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSignUp, type SignUpDto } from '@/lib/api/generated/client';
 import { CheckEmail } from '../check-email';
+import { EmailSign } from '../email-sign';
+import { Gantry } from '../gantry';
 import { Highway } from '../highway';
+import { RoadSign } from '../road-sign';
 import { SignUpForm } from '../sign-up-form';
 
 export function SignUp() {
   const t = useTranslations('signUp');
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
+  const [trip, setTrip] = useState<'forward' | 'back'>();
   const [error, setError] = useState<unknown>(null);
   const signUp = useSignUp({ mutation: { gcTime: 0 } });
   const sending = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
+  const sent = trip === 'forward';
+  const motion = signUp.isPending ? 'waiting' : trip;
+  const gantryMove = trip && (sent ? 'passes' : 'returns');
+  const emailSignMove = sent ? 'arrives' : 'recedes';
 
   // The button that had the focus is gone.
   useEffect(() => {
@@ -29,7 +36,7 @@ export function SignUp() {
     signUp.mutate(
       { data: account },
       {
-        onSuccess: () => setSent(true),
+        onSuccess: () => setTrip('forward'),
         onError: setError,
         onSettled: () => {
           sending.current = false;
@@ -40,27 +47,38 @@ export function SignUp() {
     );
   }
 
-  if (sent) {
-    return (
-      <Highway title={t('sent.title')} titleRef={title}>
-        <CheckEmail email={email} onChangeEmail={() => setSent(false)} />
-      </Highway>
-    );
-  }
-
   return (
     <Highway
-      title={t('title')}
-      titleRef={title}
-      exit={{ href: '/sign-in', label: t('signIn') }}
-      moving={signUp.isPending}
+      motion={motion}
+      signs={
+        <>
+          <RoadSign move={gantryMove}>
+            <Gantry
+              title={t('title')}
+              exit={{ href: '/sign-in', label: t('signIn') }}
+            />
+          </RoadSign>
+          {trip && (
+            <RoadSign move={emailSignMove}>
+              <EmailSign title={t('sent.title')} titleRef={title} />
+            </RoadSign>
+          )}
+        </>
+      }
     >
-      <SignUpForm
-        defaultEmail={email}
-        saving={signUp.isPending}
-        error={error}
-        onSubmit={submit}
-      />
+      {/* A new element for each side of the trip, so both fade in. */}
+      <div key={String(sent)} className={trip && 'animate-appear'}>
+        {sent ? (
+          <CheckEmail email={email} onChangeEmail={() => setTrip('back')} />
+        ) : (
+          <SignUpForm
+            defaultEmail={email}
+            saving={signUp.isPending}
+            error={error}
+            onSubmit={submit}
+          />
+        )}
+      </div>
     </Highway>
   );
 }

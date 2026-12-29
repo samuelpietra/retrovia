@@ -18,10 +18,10 @@ test('a person fixes the email and the password, and is sent to their inbox', as
   await expect(password).toBeFocused();
   await expect(password).toHaveAccessibleDescription(/one of the most used/);
 
-  await password.fill('green fox in the garage');
+  await password.fill('green-fox-in-the-garage');
   await page.getByRole('button', { name: 'Sign up' }).click();
   await expect(
-    page.getByRole('heading', { name: 'Check your email' }),
+    page.getByRole('heading', { name: 'Confirm email' }),
   ).toBeFocused();
   await expect(page.getByText('ana@example.com')).toBeVisible();
 });

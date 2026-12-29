@@ -1,1 +1,1 @@
-export { Scene } from './scene';
+export { Scene, type Motion } from './scene';

@@ -37,11 +37,12 @@ async function signUp(address: string, secret: string) {
 
 test('sends the account and says which inbox to open', async () => {
   accept();
-  await signUp('ana@example.com', 'green fox in the garage');
+  await signUp('ana@example.com', 'green-fox-in-the-garage');
 
-  const title = await screen.findByRole('heading', {
-    name: 'Check your email',
-  });
+  const title = await screen.findByRole('heading', { name: 'Confirm email' });
+  // The signs left behind are only there to be seen moving away.
+  expect(screen.getAllByRole('heading')).toEqual([title]);
+  expect(screen.queryByRole('link')).toBeNull();
   expect(document.activeElement).toBe(title);
   expect(document.body.textContent).toContain(
     'We sent an email to' + 'ana@example.com',
@@ -53,7 +54,7 @@ test('sends the account and says which inbox to open', async () => {
       method: 'POST',
       body: JSON.stringify({
         email: 'ana@example.com',
-        password: 'green fox in the garage',
+        password: 'green-fox-in-the-garage',
       }),
     },
   ]);
@@ -61,8 +62,8 @@ test('sends the account and says which inbox to open', async () => {
 
 test('forgets the password once it is sent', async () => {
   accept();
-  await signUp('ana@example.com', 'green fox in the garage');
-  await screen.findByRole('heading', { name: 'Check your email' });
+  await signUp('ana@example.com', 'green-fox-in-the-garage');
+  await screen.findByRole('heading', { name: 'Confirm email' });
 
   await vi.waitFor(() =>
     expect(getQueryClient().getMutationCache().getAll()).toEqual([]),
@@ -73,25 +74,26 @@ test('sends what was typed before the page was ready', async () => {
   accept();
   await renderWithIntl(<SignUpPage />);
   email().value = 'ana@example.com';
-  password().value = 'green fox in the garage';
+  password().value = 'green-fox-in-the-garage';
   await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
 
-  await screen.findByRole('heading', { name: 'Check your email' });
+  await screen.findByRole('heading', { name: 'Confirm email' });
   expect(request.mock.calls[0]?.[1]?.body).toBe(
     JSON.stringify({
       email: 'ana@example.com',
-      password: 'green fox in the garage',
+      password: 'green-fox-in-the-garage',
     }),
   );
 });
 
 test('goes back to fix the email, without the password', async () => {
   accept();
-  await signUp('ana@exmaple.com', 'green fox in the garage');
+  await signUp('ana@exmaple.com', 'green-fox-in-the-garage');
   await userEvent.click(
     await screen.findByRole('button', { name: 'Change the email' }),
   );
 
+  expect(screen.getByRole('heading').textContent).toBe('Sign up');
   expect(document.activeElement).toBe(email());
   expect(email().value).toBe('ana@exmaple.com');
   expect(password().value).toBe('');
@@ -100,7 +102,7 @@ test('goes back to fix the email, without the password', async () => {
 test('sends once while the answer is on its way', async () => {
   const answer = Promise.withResolvers<Response>();
   request.mockReturnValue(answer.promise);
-  await signUp('ana@example.com', 'green fox in the garage');
+  await signUp('ana@example.com', 'green-fox-in-the-garage');
 
   const button = screen.getByRole('button', { name: 'Signing up' });
   expect(password().matches(':disabled')).toBe(true);
@@ -108,29 +110,30 @@ test('sends once while the answer is on its way', async () => {
 
   expect(request).toHaveBeenCalledOnce();
   answer.resolve(new Response(null, { status: 202 }));
-  await screen.findByRole('heading', { name: 'Check your email' });
+  await screen.findByRole('heading', { name: 'Confirm email' });
 });
 
 test('two submits in the same instant send one request', async () => {
   accept();
   await renderWithIntl(<SignUpPage />);
   await userEvent.type(email(), 'ana@example.com');
-  await userEvent.type(password(), 'green fox in the garage');
+  await userEvent.type(password(), 'green-fox-in-the-garage');
   const form = email().form as HTMLFormElement;
   act(() => {
     fireEvent.submit(form);
     fireEvent.submit(form);
   });
 
-  await screen.findByRole('heading', { name: 'Check your email' });
+  await screen.findByRole('heading', { name: 'Confirm email' });
   expect(request).toHaveBeenCalledOnce();
 });
 
 test.each([
   ['', 'Enter your email.'],
   ['ana@', 'This email is incomplete.'],
+  ['josé@example.com', "An email can't have accents."],
 ])('does not send the email "%s"', async (address, text) => {
-  await signUp(address, 'green fox in the garage');
+  await signUp(address, 'green-fox-in-the-garage');
 
   expect(await screen.findByText(text)).toBeDefined();
   expect(document.activeElement).toBe(email());
@@ -140,8 +143,9 @@ test.each([
 test.each([
   ['', 'Choose a password.'],
   ['taillight', 'It has 9 of the 12 characters.'],
-  ['cafe\u0301', 'It has 4 of the 12 characters.'],
-  ['\u2764\ufe0f'.repeat(6), 'It has 6 of the 12 characters.'],
+  ['green fox in the garage', "A password can't have spaces."],
+  ['maçã-na-estrada', 'Use letters without accents, numbers and symbols.'],
+  ['\u{1F697}'.repeat(12), 'Use letters without accents, numbers and symbols.'],
   ['a'.repeat(129), 'It has 129 characters. The limit is 128.'],
 ])('does not send the password "%s"', async (secret, text) => {
   await signUp('ana@example.com', secret);
@@ -149,17 +153,6 @@ test.each([
   expect(await screen.findByText(text)).toBeDefined();
   expect(document.activeElement).toBe(password());
   expect(request).not.toHaveBeenCalled();
-});
-
-test('sends the password exactly as typed', async () => {
-  accept();
-  const secret = 'cafe\u0301 \u2764\ufe0f in the garage ';
-  await signUp('ana@example.com', secret);
-
-  await screen.findByRole('heading', { name: 'Check your email' });
-  expect(request.mock.calls[0]?.[1]?.body).toBe(
-    JSON.stringify({ email: 'ana@example.com', password: secret }),
-  );
 });
 
 test('says what is wrong as soon as the person leaves the field', async () => {
@@ -206,7 +199,7 @@ test('follows the correction, and leaves the other field alone', async () => {
   ).toBeDefined();
   expect(screen.getByText('This email is incomplete.')).toBeDefined();
 
-  await userEvent.type(password(), ' road home');
+  await userEvent.type(password(), '-road-home');
   await vi.waitFor(() =>
     expect(password().getAttribute('aria-invalid')).not.toBe('true'),
   );
@@ -244,12 +237,12 @@ test.each([
   'says what happened on a %i and keeps what was typed',
   async (status, text) => {
     request.mockResolvedValue(new Response(null, { status }));
-    await signUp('ana@example.com', 'green fox in the garage');
+    await signUp('ana@example.com', 'green-fox-in-the-garage');
 
     await vi.waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(text),
     );
-    expect(password().value).toBe('green fox in the garage');
+    expect(password().value).toBe('green-fox-in-the-garage');
   },
 );
 
@@ -259,7 +252,7 @@ test('keeps the focus on the button when Enter sends and no field is wrong', asy
   );
   await renderWithIntl(<SignUpPage />);
   await userEvent.type(email(), 'ana@example.com');
-  await userEvent.type(password(), 'green fox in the garage{Enter}');
+  await userEvent.type(password(), 'green-fox-in-the-garage{Enter}');
   await vi.waitFor(() =>
     expect(screen.getByRole('alert').textContent).not.toBe(''),
   );

@@ -6,7 +6,6 @@ type Drawing = {
   /** How much the road widens on each side for every pixel down. */
   slope: number;
   sun: { y: number; radius: number };
-  gantry: { top: number; foot: number; reach: number };
   dash: { gap: number; count: number };
 };
 
@@ -14,7 +13,6 @@ const PHONE: Drawing = {
   horizon: 234,
   slope: 2.2,
   sun: { y: 214, radius: 27 },
-  gantry: { top: 26, foot: 302, reach: 167 },
   dash: { gap: 20, count: 4 },
 };
 
@@ -22,7 +20,6 @@ const DESKTOP: Drawing = {
   horizon: 300,
   slope: 1.9,
   sun: { y: 282, radius: 48 },
-  gantry: { top: 34, foot: 392, reach: 346 },
   dash: { gap: 26, count: 4 },
 };
 
@@ -31,15 +28,22 @@ const HALF_WIDTH = 2600;
 const HEIGHT = 2400;
 
 const ROAD_HALF_WIDTH = 12;
-const TRUSS_DEPTH = 18;
+const DASHES = {
+  /** While a request is on its way, for as long as it takes. */
+  waiting: 'animate-road',
+  forward: 'animate-drive',
+  back: 'animate-reverse',
+};
 
-export function Scene({ moving = false }: { moving?: boolean }) {
+export type Motion = keyof typeof DASHES;
+
+export function Scene({ motion }: { motion?: Motion }) {
   return (
     <>
-      <Landscape drawing={PHONE} moving={moving} className="gantry:hidden" />
+      <Landscape drawing={PHONE} motion={motion} className="gantry:hidden" />
       <Landscape
         drawing={DESKTOP}
-        moving={moving}
+        motion={motion}
         className="hidden gantry:block"
       />
     </>
@@ -47,12 +51,12 @@ export function Scene({ moving = false }: { moving?: boolean }) {
 }
 
 function Landscape({
-  drawing: { horizon, slope, sun, gantry, dash },
-  moving,
+  drawing: { horizon, slope, sun, dash },
+  motion,
   className,
 }: {
   drawing: Drawing;
-  moving: boolean;
+  motion?: Motion;
   className: string;
 }) {
   const w = HALF_WIDTH;
@@ -85,18 +89,14 @@ function Landscape({
       <svg x="-2" y={horizon + 3} width="4" height={dashesHeight}>
         {/* One dash waits above the window, to come in when the road moves. */}
         <path
-          className={cn('stroke-on-solid', moving && 'animate-road')}
+          key={motion}
+          className={cn('stroke-on-solid', motion && DASHES[motion])}
           style={{ '--dash-gap': `${dash.gap}px` } as CSSProperties}
           d={`M2 ${-dash.gap}V${dashesHeight}`}
           strokeWidth="4"
           strokeDasharray={`${dash.gap * 0.55} ${dash.gap * 0.45}`}
         />
       </svg>
-      <path className="fill-gantry" d={drawPosts(gantry)} />
-      <path
-        className="fill-none stroke-gantry stroke-3"
-        d={drawTruss(gantry)}
-      />
     </svg>
   );
 }
@@ -111,19 +111,4 @@ function drawNearHills(horizon: number) {
   const w = HALF_WIDTH;
   const y = (above: number) => horizon - above;
   return `M${-w} ${y(12)}C-1400 ${y(34)} -600 ${y(-1)} 0 ${y(3)}S1300 ${y(36)} ${w} ${y(14)}V${HEIGHT}H${-w}z`;
-}
-
-function drawPosts({ top, foot, reach }: Drawing['gantry']) {
-  const post = (x: number) => `M${x} ${top + 14}h9V${foot}h-9z`;
-  return post(-reach - 4) + post(reach - 5);
-}
-
-function drawTruss({ top, reach }: Drawing['gantry']) {
-  const bar = (y: number) => `M${-reach - 4} ${y}H${reach + 4}`;
-  const pieces = Math.floor((2 * reach) / TRUSS_DEPTH);
-  const zigzag = Array.from(
-    { length: pieces },
-    (_, i) => `l${TRUSS_DEPTH} ${i % 2 === 0 ? TRUSS_DEPTH : -TRUSS_DEPTH}`,
-  ).join('');
-  return `${bar(top)}${bar(top + TRUSS_DEPTH)}M${-reach} ${top}${zigzag}`;
 }

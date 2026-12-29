@@ -35,11 +35,15 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 | Brown | `sign-record`   | One record, or its form    |
 | Grey  | `sign-settings` | Settings                   |
 
-**The highway.** Someone who is signed out is still on the way in, so these screens leave the quiet of the rest of the app. The person drives towards a gantry: the green sign says where they are, the blue one is the exit to the other screen, and the form is on the asphalt. The sun, or the moon in the dark theme, sits at the end of the road, between the posts. The lane dashes move only while a request is on its way.
+**The highway.** Someone who is signed out is still on the way in, so these screens leave the quiet of the rest of the app. The person drives towards a gantry: the green sign says where they are, the blue one is the exit to the other screen, and the form is on the asphalt. The sun, or the moon in the dark theme, sits at the end of the road, between the posts. The lane dashes move while a request is on its way.
+
+Moving to another of these screens is a drive: the signs go over the car, and the next one grows from the end of the road. Going back plays it in reverse. Only the signs and the dashes move, for a second and a half at most. A sign that waits its turn is invisible, not small.
+
+The kind of sign says what the screen is about: a guide sign to go somewhere, and an orange diamond, used for what is temporary, to confirm the email. Red and white signs are orders, so they would look like the person did something wrong.
 
 - The scene is measured from the middle of the road, so a wider window only shows more landscape. It has one drawing for phones and one from 760 px.
 - From 2400 px wide and 1250 px tall, all of it is 50% larger. On a 3440 px monitor, the form grows from 380 to 570 px.
-- The `on-asphalt` class gives the generic components their colors on the road. Red letters are hard to read on asphalt, so an error there is white on a red plate. The main action is yellow too.
+- The `on-asphalt` class gives the generic components their colors on the road. Red letters are hard to read on asphalt, so an error there is white on a red plate. The main action is yellow.
 
 **The ticket.** A record in a list is a torn-off ticket: a dashed line before the odometer, a notch at each end of it and a U cut on the right with an arrow. The tint gives the type: green for service, blue for fill-up, orange for tow, at 13% over the background.
 
