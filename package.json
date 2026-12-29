@@ -35,6 +35,7 @@
     "test": "npm run test --workspaces --if-present",
     "test:db": "npm run test:db --workspace @retrovia/api",
     "test:e2e": "npm run test:e2e --workspace @retrovia/e2e --",
+    "proof": "node tools/proof.mjs",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
     "db:migrate": "npm run db:migrate --workspace @retrovia/api"
   },
