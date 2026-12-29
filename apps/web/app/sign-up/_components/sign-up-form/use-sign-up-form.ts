@@ -44,7 +44,7 @@ export function useSignUpForm({
       { raw: true },
     ),
   });
-  const { errors } = form.formState;
+  const { errors, isValid } = form.formState;
 
   const showApiErrors = useEffectEvent((error: unknown) => {
     const codes = getFieldErrorCodes(error);
@@ -58,12 +58,6 @@ export function useSignUpForm({
   useEffect(() => showApiErrors(apiError), [apiError]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
-    // Text can also get into a field without telling React.
-    const typed = new FormData(event.currentTarget);
-    for (const name of FIELDS) {
-      const value = typed.get(name);
-      if (typeof value === 'string') form.setValue(name, value);
-    }
     const button = event.currentTarget.querySelector<HTMLButtonElement>(
       'button[type="submit"]',
     );
@@ -75,6 +69,7 @@ export function useSignUpForm({
   }
 
   return {
+    isValid,
     register: (name: FieldName) =>
       form.register(name, {
         onChange: () => {

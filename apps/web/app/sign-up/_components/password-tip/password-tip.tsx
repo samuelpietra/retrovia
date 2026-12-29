@@ -11,7 +11,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { keepFocus } from '@/lib/keep-focus';
 import { suggestPassword } from './suggest-password';
 
 type PasswordTipProps = {
@@ -39,7 +38,8 @@ export function PasswordTip({ onUse, onUsed }: PasswordTipProps) {
         <Button
           variant="quiet"
           className="-mt-1 underline"
-          onMouseDown={keepFocus}
+          // Leaving the email can show an error, which would move this away from the click.
+          onMouseDown={(event) => event.preventDefault()}
         >
           {t('open')}
         </Button>

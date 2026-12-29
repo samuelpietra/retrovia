@@ -11,7 +11,6 @@ import { ApiError } from '@/lib/api/api-error';
 import type { SignUpDto } from '@/lib/api/generated/client';
 import { signUpBodyPasswordMin } from '@/lib/api/generated/schemas';
 import { HttpStatus } from '@/lib/api/http-status';
-import { keepFocus } from '@/lib/keep-focus';
 import { PasswordTip } from '../password-tip';
 import { useSignUpForm } from './use-sign-up-form';
 
@@ -100,7 +99,7 @@ export function SignUpForm({
         variant="highlight"
         loading={saving}
         className="mt-6"
-        onMouseDown={keepFocus}
+        disabled={!form.isValid && !saving}
       >
         {saving ? t('saving') : t('title')}
       </Button>

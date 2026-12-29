@@ -28,6 +28,8 @@ function refuse(...errors: { field: string; code: string }[]) {
 const email = () => screen.getByLabelText<HTMLInputElement>('Email');
 const password = () => screen.getByLabelText<HTMLInputElement>('Password');
 
+const sendButton = () => screen.getByRole('button', { name: 'Sign up' });
+
 async function signUp(address: string, secret: string) {
   await renderWithIntl(<SignUpPage />);
   if (address) await userEvent.type(email(), address);
@@ -67,22 +69,6 @@ test('forgets the password once it is sent', async () => {
 
   await vi.waitFor(() =>
     expect(getQueryClient().getMutationCache().getAll()).toEqual([]),
-  );
-});
-
-test('sends what was typed before the page was ready', async () => {
-  accept();
-  await renderWithIntl(<SignUpPage />);
-  email().value = 'ana@example.com';
-  password().value = 'green-fox-in-the-garage';
-  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
-
-  await screen.findByRole('heading', { name: 'Confirm email' });
-  expect(request.mock.calls[0]?.[1]?.body).toBe(
-    JSON.stringify({
-      email: 'ana@example.com',
-      password: 'green-fox-in-the-garage',
-    }),
   );
 });
 
@@ -157,30 +143,35 @@ test('two submits in the same instant send one request', async () => {
 });
 
 test.each([
-  ['', 'Enter your email'],
-  ['ana@', 'Invalid email'],
-  ['josé@example.com', 'Invalid email'],
-])('does not send the email "%s"', async (address, text) => {
-  await signUp(address, 'green-fox-in-the-garage');
+  ['', 'green-fox-in-the-garage'],
+  ['ana@', 'green-fox-in-the-garage'],
+  ['ana@example.com', ''],
+  ['ana@example.com', 'taillight'],
+])('the button waits for both fields: "%s", "%s"', async (address, secret) => {
+  await signUp(address, secret);
+  expect(sendButton().matches(':disabled')).toBe(true);
 
-  expect(await screen.findByText(text)).toBeDefined();
-  expect(document.activeElement).toBe(email());
+  await userEvent.clear(email());
+  await userEvent.type(email(), 'ana@example.com');
+  await userEvent.clear(password());
+  await userEvent.type(password(), 'green-fox-in-the-garage');
+
+  await vi.waitFor(() => expect(sendButton().matches(':disabled')).toBe(false));
   expect(request).not.toHaveBeenCalled();
 });
 
 test.each([
-  ['', 'Choose a password'],
   ['taillight', 'At least 12 characters'],
   ['green fox in the garage', 'No spaces or accents'],
   ['maçã-na-estrada', 'No spaces or accents'],
   ['\u{1F697}'.repeat(12), 'No spaces or accents'],
   ['a'.repeat(129), 'At most 128 characters'],
-])('does not send the password "%s"', async (secret, text) => {
-  await signUp('ana@example.com', secret);
+])('says what is wrong with the password "%s"', async (secret, text) => {
+  await renderWithIntl(<SignUpPage />);
+  await userEvent.type(password(), secret);
+  await userEvent.click(email());
 
   expect(await screen.findByText(text)).toBeDefined();
-  expect(document.activeElement).toBe(password());
-  expect(request).not.toHaveBeenCalled();
 });
 
 test('says what is wrong as soon as the person leaves the field', async () => {
@@ -223,7 +214,10 @@ test('waits while the person is still on the password, showing it', async () => 
 });
 
 test('follows the correction, and leaves the other field alone', async () => {
-  await signUp('ana@', 'short');
+  await renderWithIntl(<SignUpPage />);
+  await userEvent.type(email(), 'ana@');
+  await userEvent.type(password(), 'short');
+  await userEvent.click(email());
   await screen.findByText('Invalid email');
 
   await userEvent.type(password(), 'er');
@@ -286,8 +280,10 @@ test('an old failure leaves when a field is wrong', async () => {
     expect(screen.getByRole('alert').textContent).not.toBe(''),
   );
 
+  await userEvent.type(email(), '@');
+  await userEvent.click(password());
+  await screen.findByText('Invalid email');
   await userEvent.clear(email());
-  await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
 
   expect(await screen.findByText('Enter your email')).toBeDefined();
   expect(screen.getByRole('alert').textContent).toBe('');
