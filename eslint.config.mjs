@@ -10,6 +10,7 @@ export default defineConfig([
     '**/.next/',
     '**/next-env.d.ts',
     'apps/api/src/generated/',
+    'apps/web/lib/api/**/generated/',
   ]),
   js.configs.recommended,
   {

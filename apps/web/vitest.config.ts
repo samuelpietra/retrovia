@@ -6,8 +6,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./vitest.setup.ts'],
     coverage: {
-      include: ['{app,components,lib}/**/*.{ts,tsx}'],
-      exclude: ['**/__fixtures__/**'],
+      include: ['{app,components,hooks,lib}/**/*.{ts,tsx}'],
+      exclude: ['**/__fixtures__/**', '**/generated/**'],
       reporter: ['text'],
       skipFull: true,
     },
