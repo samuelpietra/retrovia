@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+
+/* DESIGN.md explains every value below. The resets drop Tailwind's own palette
+   and scales, so a class that is not in the design system produces no CSS. */
+@theme {
+  --color-*: initial;
+  --color-ground: light-dark(#ffffff, #111618);
+  --color-ink: light-dark(#14191a, #f1f4f2);
+  --color-muted: light-dark(#55605c, #a5b0ac);
+  --color-rule: light-dark(#dde2e0, #2b3335);
+  --color-fill: light-dark(#eef1f0, #1d2426);
+  --color-edge: light-dark(#7b8682, #7a8682);
+  --color-scrim: rgb(0 0 0 / 0.5);
+  --color-danger: light-dark(#b8191f, #ff8b84);
+  --color-danger-solid: light-dark(#b8191f, #c4292e);
+  --color-on-solid: #ffffff;
+  --color-switch-on: light-dark(#006045, #00755a);
+
+  --color-sign-car: light-dark(#35694f, #143a2a);
+  --color-sign-list: light-dark(#446088, #1a2a50);
+  --color-sign-record: light-dark(#80503a, #4a2c1f);
+  --color-sign-settings: light-dark(#4a5355, #2b3335);
+
+  --color-ticket-service: light-dark(#00704f, #2fc295);
+  --color-ticket-fill-up: light-dark(#0b5cb8, #5fa8f5);
+  --color-ticket-tow: light-dark(#d06a00, #f39a3d);
+
+  --color-overdue: #b3262b;
+  --color-due-soon: #f2b61f;
+
+  --font-*: initial;
+  --font-sans: var(--font-overpass), Arial, sans-serif;
+
+  --font-weight-*: initial;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-heavy: 800;
+
+  --text-*: initial;
+  --text-hint: 0.9375rem;
+  --text-hint--line-height: 1.35;
+  --text-small: 1rem;
+  --text-small--line-height: 1.35;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.45;
+  --text-control: 1.1875rem;
+  --text-control--line-height: 1.3;
+  --text-section: 1.375rem;
+  --text-section--line-height: 1.2;
+  --text-step: 1.5625rem;
+  --text-step--line-height: 1.2;
+  --text-sign: 2.5rem;
+  --text-sign--line-height: 1;
+  --text-figure: 2.875rem;
+  --text-figure--line-height: 1;
+
+  --tracking-*: initial;
+  --tracking-tight: -0.02em;
+
+  --spacing-gutter: 1.25rem;
+  --spacing-touch: 3rem;
+  --spacing-cta: 3.375rem;
+  /* Overpass sits high in its line box. This much space above centers it. */
+  --spacing-optical: 0.25rem;
+
+  --radius-*: initial;
+  --radius-sign: 0.1875rem;
+  --radius-control: 0.375rem;
+  --radius-sheet: 0.875rem;
+  --radius-pill: 999px;
+
+  --shadow-*: initial;
+
+  --ease-*: initial;
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: var(--ease-settle);
+
+  --animate-*: initial;
+  --animate-sheet: sheet 220ms var(--ease-settle);
+  --animate-spin: spin 900ms linear infinite;
+
+  @keyframes sheet {
+    from {
+      transform: translateY(4rem);
+      opacity: 0;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@utility column {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    accent-color: var(--color-ink);
+  }
+
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    font-size: var(--text-body);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--text-body--line-height);
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-ground);
+  }
+
+  button:not(:disabled):not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+/* The system setting and the app's own "No animations" option do the same. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+[data-motion='off'],
+[data-motion='off'] * {
+  &,
+  &::before,
+  &::after,
+  &::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}

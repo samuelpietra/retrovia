@@ -25,4 +25,40 @@ export default defineConfig([
     extends: [nextVitals],
     settings: { next: { rootDir: 'apps/web' } },
   },
+  {
+    files: ['apps/web/**/*.{ts,tsx}'],
+    ignores: ['apps/web/components/ui/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(radix-ui|@radix-ui/|shadcn|vaul|sonner|cmdk)',
+              message:
+                'Import the restyled component from @/components/ui instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/components/ui/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^(@/(?!lib/utils$|components/ui/)|@retrovia/|next(/|$)|\\.\\./\\.\\./)',
+              message:
+                'Generic components hold no business rules. Build a new component on top of this one.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ]);
