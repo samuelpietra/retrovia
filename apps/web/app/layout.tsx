@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Overpass } from 'next/font/google';
 import { brand } from '@retrovia/shared';
+import { NextIntlClientProvider, useLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import './globals.css';
 
 const overpass = Overpass({
@@ -9,15 +11,20 @@ const overpass = Overpass({
   variable: '--font-overpass',
 });
 
-export const metadata: Metadata = {
-  title: `${brand.name} · ${brand.descriptor}`,
-  description: brand.tagline,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('brand');
+  return {
+    title: `${brand.name} · ${t('descriptor')}`,
+    description: t('tagline'),
+  };
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={overpass.variable}>
-      <body>{children}</body>
+    <html lang={useLocale()} className={overpass.variable}>
+      <body>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+      </body>
     </html>
   );
 }

@@ -15,7 +15,7 @@ export function DeleteRecord() {
       <AlertDialogTrigger asChild>
         <Button variant="quiet-danger">Delete record</Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent lang="en">
         <AlertDialogTitle>Delete this record?</AlertDialogTitle>
         <AlertDialogDescription>
           The visit of Dec 22 and its invoice will be deleted for good.
