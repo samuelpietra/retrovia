@@ -104,3 +104,12 @@ test('describes the answer to invalid data', async () => {
     FieldError: { required: ['field', 'code', 'message'] },
   });
 });
+
+test('matches the openapi.json that the web client is generated from', async () => {
+  const spec = JSON.stringify(await getSpec(), null, 2) + '\n';
+
+  await expect(
+    spec,
+    'openapi.json is out of date. Run: npm run client:generate',
+  ).toMatchFileSnapshot('../../../openapi.json');
+});

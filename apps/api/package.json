@@ -15,6 +15,8 @@
     "typecheck": "tsc --noEmit",
     "pretest": "npm run generate",
     "test": "vitest run --project unit",
+    "preopenapi:write": "npm run generate",
+    "openapi:write": "vitest run --project unit --update src/docs",
     "pretest:db": "npm run generate",
     "test:db": "vitest run --project database",
     "pretest:coverage": "npm run generate",
