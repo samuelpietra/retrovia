@@ -1,4 +1,10 @@
-import { Body, Controller, Post, type INestApplication } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpStatus,
+  type INestApplication,
+  Post,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Type } from 'class-transformer';
 import { IsInt, IsString, ValidateNested } from 'class-validator';
@@ -49,11 +55,15 @@ afterEach(async () => {
   await app.close();
 });
 
-async function postSample(body: unknown) {
+function postSample(body: unknown) {
+  return postJson(JSON.stringify(body));
+}
+
+async function postJson(body: string) {
   const response = await fetch(`${await app.getUrl()}/sample`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body,
   });
   return { status: response.status, body: (await response.json()) as unknown };
 }
@@ -61,17 +71,20 @@ async function postSample(body: unknown) {
 test('accepts valid data', async () => {
   const sample = { odometer: 42000, shop: { city: 'Curitiba' } };
 
-  expect(await postSample(sample)).toEqual({ status: 201, body: sample });
+  expect(await postSample(sample)).toEqual({
+    status: HttpStatus.CREATED,
+    body: sample,
+  });
 });
 
-test('answers 400 with the field and its error code when a type is wrong', async () => {
+test('answers 422 with the field and its error code when a type is wrong', async () => {
   const sample = { odometer: 'a lot', shop: { city: 'Curitiba' } };
 
   expect(await postSample(sample)).toEqual({
-    status: 400,
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
     body: {
-      statusCode: 400,
-      error: 'Bad Request',
+      statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+      error: 'Unprocessable Entity',
       message: 'Validation failed',
       errors: [
         {
@@ -84,11 +97,18 @@ test('answers 400 with the field and its error code when a type is wrong', async
   });
 });
 
+test('answers 400 without fields when the JSON is malformed', async () => {
+  const { status, body } = await postJson('{"odometer":');
+
+  expect(status).toBe(HttpStatus.BAD_REQUEST);
+  expect(body).not.toHaveProperty('errors');
+});
+
 test('points to a nested field by its full path', async () => {
   const sample = { odometer: 42000, shop: { city: 7 } };
 
   expect(await postSample(sample)).toMatchObject({
-    status: 400,
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
     body: { errors: [{ field: 'shop.city', code: 'isString' }] },
   });
 });
@@ -97,7 +117,7 @@ test('refuses a field the endpoint does not know', async () => {
   const sample = { odometer: 42000, shop: { city: 'Curitiba' }, isAdmin: true };
 
   expect(await postSample(sample)).toMatchObject({
-    status: 400,
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
     body: { errors: [{ field: 'isAdmin', code: 'whitelistValidation' }] },
   });
 });

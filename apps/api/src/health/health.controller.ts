@@ -43,7 +43,7 @@ export class HealthController {
     type: HealthResponse,
     example: unhealthy,
   })
-  async check(): Promise<HealthResponse> {
+  async checkHealth(): Promise<HealthResponse> {
     try {
       await this.prisma.$queryRaw`SELECT 1`;
     } catch (error) {

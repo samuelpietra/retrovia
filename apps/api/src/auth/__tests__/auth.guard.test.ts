@@ -1,4 +1,10 @@
-import { Controller, Get, type INestApplication, Post } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpStatus,
+  type INestApplication,
+  Post,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { AppModule } from '../../app.module.js';
@@ -80,8 +86,10 @@ async function getOpenRoutes() {
   const baseUrl = await app.getUrl();
   const openRoutes: string[] = [];
   for (const { method, path } of getRoutes()) {
-    const { status } = await fetch(baseUrl + path, { method });
-    if (status !== 401) {
+    const { status }: { status: HttpStatus } = await fetch(baseUrl + path, {
+      method,
+    });
+    if (status !== HttpStatus.UNAUTHORIZED) {
       openRoutes.push(`${method} ${path}`);
     }
   }
@@ -91,9 +99,9 @@ async function getOpenRoutes() {
 test('answers 401 on a route that is not marked as public', async () => {
   const response = await fetch(`${await app.getUrl()}/garage`);
 
-  expect(response.status).toBe(401);
+  expect(response.status).toBe(HttpStatus.UNAUTHORIZED);
   expect(await response.json()).toEqual({
-    statusCode: 401,
+    statusCode: HttpStatus.UNAUTHORIZED,
     message: 'Unauthorized',
   });
 });

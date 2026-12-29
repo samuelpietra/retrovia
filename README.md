@@ -42,6 +42,7 @@ Every API route answers `401` unless it is marked with `@Public()`. The API docs
 ```bash
 npm run format:check
 npm run lint
+npm run client:check
 npm run typecheck
 npm test
 npm run test:db
@@ -52,7 +53,7 @@ npm run build
 
 `npm test` runs without a database. `npm run test:db` runs the files named `*.db.test.ts` against the PostgreSQL that Docker started. Each test gets its own copy of a database with every migration applied, and your development data stays untouched.
 
-GitHub Actions runs the same six on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
+GitHub Actions runs the same seven on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
 
 ## Where things live
 
@@ -63,6 +64,18 @@ GitHub Actions runs the same six on every pull request, and a red check blocks t
 | `DESIGN.md`       | How the app looks and why                                             |
 | `packages/shared` | What both apps need to agree on: the languages and every text in them |
 | `docs/adr`        | Technical decisions and the reasons for them                          |
+
+## Change or call an API route
+
+The web app never declares the API's types by hand. After changing a route, update its docs and the client:
+
+```bash
+npm run client:generate
+```
+
+It writes `apps/api/openapi.json` and `apps/web/lib/api/generated`. Commit both. An action that changes data also needs a line in `apps/web/lib/api/invalidations.ts`, saying which answers it makes outdated.
+
+In a component, use the generated hook, such as `useCheckHealth()`. For a failure, `useApiErrorText()` gives the text to show, and `getFieldErrorCodes()` says which fields were refused. [ADR 2](docs/adr/0002-api-client.md) has the reasons.
 
 ## Add a text
 

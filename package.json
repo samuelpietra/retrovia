@@ -23,6 +23,8 @@
   "scripts": {
     "dev": "concurrently --names api,web --prefix-colors cyan,magenta --kill-others \"npm run dev --workspace @retrovia/api\" \"npm run dev --workspace @retrovia/web\"",
     "build": "npm run build --workspaces --if-present",
+    "client:generate": "npm run openapi:write --workspace @retrovia/api && npm run client:generate --workspace @retrovia/web",
+    "client:check": "npm run client:check --workspace @retrovia/web",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prelint": "npm run generate --workspace @retrovia/api",

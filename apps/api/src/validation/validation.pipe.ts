@@ -1,15 +1,13 @@
 import {
-  BadRequestException,
   HttpStatus,
+  UnprocessableEntityException,
   type ValidationError,
   ValidationPipe,
 } from '@nestjs/common';
-
-interface FieldError {
-  field: string;
-  code: string;
-  message: string;
-}
+import type {
+  FieldError,
+  ValidationErrorResponse,
+} from './validation-error.response.js';
 
 function toFieldErrors(
   errors: ValidationError[],
@@ -30,10 +28,10 @@ export const validationPipe = new ValidationPipe({
   whitelist: true,
   forbidNonWhitelisted: true,
   exceptionFactory: (errors) =>
-    new BadRequestException({
-      statusCode: HttpStatus.BAD_REQUEST,
-      error: 'Bad Request',
+    new UnprocessableEntityException({
+      statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
+      error: 'Unprocessable Entity',
       message: 'Validation failed',
       errors: toFieldErrors(errors),
-    }),
+    } satisfies ValidationErrorResponse),
 });
