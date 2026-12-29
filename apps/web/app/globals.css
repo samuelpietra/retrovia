@@ -135,9 +135,21 @@
   --color-muted: light-dark(#e6eaea, #b7bfbf);
   --color-edge: light-dark(#d5dada, #8d9797);
   --color-rule: light-dark(#8d9596, #56616a);
-  --color-danger: #ffd34d;
+  --color-danger: #ff8b84;
   background: var(--color-ground);
   color: var(--color-ink);
+}
+
+/* Red letters are hard to read on asphalt, so there the red goes behind them. */
+@utility error-text {
+  color: var(--color-danger);
+  .on-asphalt & {
+    width: fit-content;
+    border-radius: var(--radius-sign);
+    background: #b8191f;
+    color: var(--color-ink);
+    padding: 0.375rem 0.625rem 0.25rem;
+  }
 }
 
 /* On a large monitor the whole drawing grows, if it still fits the height. */
