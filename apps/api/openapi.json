@@ -1,6 +1,47 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/accounts": {
+      "post": {
+        "operationId": "signUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignUpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The sign-up was accepted. The answer is the same when the email already has an account, which stays as it was."
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "403": {
+            "description": "Sign-up is closed."
+          },
+          "422": {
+            "description": "The email is incomplete, or the password is too short, too long or one of the most used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Create an account with an email and a password",
+        "tags": [
+          "Accounts"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "checkHealth",
@@ -52,27 +93,25 @@
   "servers": [],
   "components": {
     "schemas": {
-      "HealthResponse": {
+      "SignUpDto": {
         "type": "object",
         "properties": {
-          "status": {
+          "email": {
             "type": "string",
-            "enum": [
-              "ok",
-              "error"
-            ]
+            "format": "email",
+            "example": "driver@example.com"
           },
-          "database": {
+          "password": {
             "type": "string",
-            "enum": [
-              "up",
-              "down"
-            ]
+            "description": "Any characters, spaces included. The most used passwords are refused.",
+            "minLength": 12,
+            "maxLength": 128,
+            "example": "green fox in the garage"
           }
         },
         "required": [
-          "status",
-          "database"
+          "email",
+          "password"
         ]
       },
       "FieldError": {
@@ -125,6 +164,29 @@
           "error",
           "message",
           "errors"
+        ]
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "error"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "database"
         ]
       }
     }

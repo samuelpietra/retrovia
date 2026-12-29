@@ -7,6 +7,25 @@
 import * as zod from 'zod';
 
 /**
+ * @summary Create an account with an email and a password
+ */
+export const signUpBodyPasswordMin = 12;
+export const signUpBodyPasswordMax = 128;
+
+export const SignUpBody = zod.object({
+  email: zod.email(),
+  password: zod
+    .string()
+    .min(signUpBodyPasswordMin)
+    .max(signUpBodyPasswordMax)
+    .describe(
+      'Any characters, spaces included. The most used passwords are refused.',
+    ),
+});
+
+export const SignUpResponse = zod.void();
+
+/**
  * @summary Check that the API can reach its database
  */
 export const CheckHealthResponse = zod.object({

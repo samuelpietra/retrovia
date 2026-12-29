@@ -4,21 +4,48 @@
  * Retrovia API
  * OpenAPI spec version: 1.0.0
  */
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from '@tanstack/react-query';
 
 import { fetchApi } from '../fetch-api';
 import type { ErrorType } from '../fetch-api';
+export interface SignUpDto {
+  email: string;
+  /**
+   * Any characters, spaces included. The most used passwords are refused.
+   * @minLength 12
+   * @maxLength 128
+   */
+  password: string;
+}
+
+export interface FieldError {
+  field: string;
+  /** The name of the class-validator rule that failed. */
+  code: string;
+  message: string;
+}
+
+export interface ValidationErrorResponse {
+  statusCode: number;
+  error: string;
+  message: string;
+  errors: FieldError[];
+}
+
 export type HealthResponseStatus =
   (typeof HealthResponseStatus)[keyof typeof HealthResponseStatus];
 
@@ -40,21 +67,45 @@ export interface HealthResponse {
   database: HealthResponseDatabase;
 }
 
-export interface FieldError {
-  field: string;
-  /** The name of the class-validator rule that failed. */
-  code: string;
-  message: string;
-}
-
-export interface ValidationErrorResponse {
-  statusCode: number;
-  error: string;
-  message: string;
-  errors: FieldError[];
-}
-
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+const getHeaders = (
+  ...sources: (
+    | RequestInit['headers']
+    | Record<
+        string,
+        string | number | boolean | bigint | readonly string[] | undefined
+      >
+  )[]
+) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries =
+      source instanceof Headers
+        ? source.entries()
+        : Symbol.iterator in source
+          ? Array.from(
+              source as Iterable<Iterable<string>>,
+              (entry) => Array.from(entry) as [string, string],
+            )
+          : Object.entries<
+              string | number | boolean | bigint | readonly string[] | undefined
+            >(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase()))
+        layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<
+    RequestInit['headers'],
+    Record<string, unknown>
+  >;
+};
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -72,6 +123,99 @@ const withQueryKey = <T extends object, K>(
     });
   }
   return result;
+};
+
+export const getSignUpUrl = () => {
+  return `/accounts`;
+};
+
+/**
+ * @summary Create an account with an email and a password
+ */
+export const signUp = async (
+  signUpDto: SignUpDto,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<void> => {
+  return fetchApi<void>(getSignUpUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(signUpDto),
+  });
+};
+
+export const getSignUpMutationKey = () => ['signUp'] as const;
+
+export const getSignUpMutationOptions = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signUp>>,
+    TError,
+    SignUpMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof signUp>>,
+  TError,
+  SignUpMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSignUpMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof signUp>>,
+    SignUpMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return signUp(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SignUpMutationResult = NonNullable<
+  Awaited<ReturnType<typeof signUp>>
+>;
+export type SignUpMutationBody = SignUpDto;
+export type SignUpMutationError = ErrorType<void | ValidationErrorResponse>;
+export type SignUpMutationVariables = { data: SignUpDto };
+
+/** @summary Create an account with an email and a password */
+export const useSignUp = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof signUp>>,
+      TError,
+      SignUpMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof signUp>>,
+  TError,
+  SignUpMutationVariables,
+  TContext
+> => {
+  return useMutation(getSignUpMutationOptions(options), queryClient);
 };
 
 export const getCheckHealthUrl = () => {

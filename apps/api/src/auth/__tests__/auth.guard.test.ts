@@ -108,7 +108,7 @@ test('answers 401 on a route that is not marked as public', async () => {
 
 test('opens only the routes marked as public', async () => {
   const sampleRoutes = ['GET /garage/:id/history', 'GET /landing'];
-  const appRoutes = ['GET /health'];
+  const appRoutes = ['GET /health', 'POST /accounts'];
 
   expect((await getOpenRoutes()).sort()).toEqual(
     [...sampleRoutes, ...appRoutes].sort(),

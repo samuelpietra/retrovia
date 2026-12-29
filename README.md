@@ -35,6 +35,8 @@ npm run dev
 
 Every API route answers `401` unless it is marked with `@Public()`. The API docs are the exception: Nest's guards don't cover them, so they stay open.
 
+Creating an account only works with `SIGN_UP_OPEN=true` in `apps/api/.env`. Without it, the API answers `403`.
+
 `Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
 
 ## Check your changes
