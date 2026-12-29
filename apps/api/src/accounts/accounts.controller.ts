@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiAcceptedResponse,
+  ApiBadRequestResponse,
   ApiForbiddenResponse,
   ApiOperation,
   ApiUnprocessableEntityResponse,
@@ -31,6 +32,7 @@ export class AccountsController {
     description:
       'The sign-up was accepted. The answer is the same when the email already has an account, which stays as it was.',
   })
+  @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
   @ApiForbiddenResponse({ description: 'Sign-up is closed.' })
   @ApiUnprocessableEntityResponse({
     description:

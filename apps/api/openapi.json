@@ -19,6 +19,9 @@
           "202": {
             "description": "The sign-up was accepted. The answer is the same when the email already has an account, which stays as it was."
           },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
           "403": {
             "description": "Sign-up is closed."
           },
