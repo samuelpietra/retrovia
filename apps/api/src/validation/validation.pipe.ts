@@ -4,12 +4,10 @@ import {
   type ValidationError,
   ValidationPipe,
 } from '@nestjs/common';
-
-interface FieldError {
-  field: string;
-  code: string;
-  message: string;
-}
+import type {
+  FieldError,
+  ValidationErrorResponse,
+} from './validation-error.response.js';
 
 function toFieldErrors(
   errors: ValidationError[],
@@ -35,5 +33,5 @@ export const validationPipe = new ValidationPipe({
       error: 'Bad Request',
       message: 'Validation failed',
       errors: toFieldErrors(errors),
-    }),
+    } satisfies ValidationErrorResponse),
 });

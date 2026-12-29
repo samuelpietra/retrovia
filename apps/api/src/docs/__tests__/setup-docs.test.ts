@@ -93,3 +93,14 @@ test('gives each operation its own short name', async () => {
   expect(names).toContain('checkHealth');
   expect(new Set(names).size).toBe(names.length);
 });
+
+test('describes the answer to invalid data', async () => {
+  const { components } = await getSpec();
+
+  expect(components?.schemas).toMatchObject({
+    ValidationErrorResponse: {
+      required: ['statusCode', 'error', 'message', 'errors'],
+    },
+    FieldError: { required: ['field', 'code', 'message'] },
+  });
+});
