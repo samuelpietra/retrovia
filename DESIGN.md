@@ -16,13 +16,17 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 | ---------------------------------------- | --------------------------------------------------- | ------------------------------------------ | ---------------------------------------- |
 | ![Car screen](docs/design/dashboard.png) | ![Car screen, dark](docs/design/dashboard-dark.png) | ![History screen](docs/design/history.png) | ![Record screen](docs/design/record.png) |
 
+| Sign-up                                    | Sign-up, dark theme, on a computer                          |
+| ------------------------------------------ | ----------------------------------------------------------- |
+| ![Sign-up screen](docs/design/sign-up.png) | ![Sign-up on a computer](docs/design/sign-up-wide-dark.png) |
+
 | New visit                                    | New fill-up                                      | Settings                                     |
 | -------------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
 | ![New visit form](docs/design/new-visit.png) | ![New fill-up form](docs/design/new-fill-up.png) | ![Settings screen](docs/design/settings.png) |
 
 ## Signature
 
-**The sign.** Every screen opens with a street sign: full width, square corners, a thin white line inside the edge, white text. The way back is on the left of its lower band. What changes the screen, such as Edit or Settings, is on the right. Its color says what kind of screen this is:
+**The sign.** Every screen of the signed-in app opens with a street sign: full width, square corners, a thin white line inside the edge, white text. The way back is on the left of its lower band. What changes the screen, such as Edit or Settings, is on the right. Its color says what kind of screen this is:
 
 | Color | Token           | Screen                     |
 | ----- | --------------- | -------------------------- |
@@ -30,6 +34,12 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 | Blue  | `sign-list`     | Lists, such as the history |
 | Brown | `sign-record`   | One record, or its form    |
 | Grey  | `sign-settings` | Settings                   |
+
+**The highway.** Someone who is signed out is still on the way in, so these screens leave the quiet of the rest of the app. The person drives towards a gantry: the green sign says where they are, the blue one is the exit to the other screen, and the form is on the asphalt. The sun, or the moon in the dark theme, sits at the end of the road, between the posts. The lane dashes move only while a request is on its way.
+
+- The scene is measured from the middle of the road, so a wider window only shows more landscape. It has one drawing for phones and one from 760 px.
+- From 2400 px wide and 1250 px tall, all of it is 50% larger. On a 3440 px monitor, the form grows from 380 to 570 px.
+- The `on-asphalt` class gives the generic components their colors on the road. Errors are yellow there, because red on asphalt is hard to read. The main action is yellow too.
 
 **The ticket.** A record in a list is a torn-off ticket: a dashed line before the odometer, a notch at each end of it and a U cut on the right with an arrow. The tint gives the type: green for service, blue for fill-up, orange for tow, at 13% over the background.
 
@@ -41,7 +51,7 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 - Gradients, glows, shadows, glass, cards inside cards.
 - Small capitals above titles, decorative numbering, badges without a real state, sparkle icons.
 - Red for anything other than an error, something overdue, signing out or deleting.
-- Drawn cars, road textures or more street elements than the ones above.
+- Drawn cars, road textures or more street elements than the ones above. The highway stays outside, on the signed-out screens.
 - A subtitle that repeats what the screen already shows.
 
 ## Tokens
@@ -51,7 +61,7 @@ They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weig
 - **Color.** Each token holds its light and dark value. The theme follows the device. Text has at least 4.5:1 contrast.
 - **Type.** [Overpass](https://github.com/RedHatOfficial/Overpass), drawn from the lettering of US highway signs. Section titles are larger than the items under them. Amounts and the odometer are the largest text on the page.
 - **Size.** Anything that can be tapped is at least 44 px. The main action is 54 px tall and there is one per screen.
-- **Radius.** 6 px on controls, 14 px on dialogs, none on the sign.
+- **Radius.** 6 px on controls, 14 px on dialogs, none on the sign. The signs on the gantry have 8 px.
 - **Icons.** [Material Design Icons](https://pictogrammers.com/library/mdi/), filled, only where they say something the text does not.
 
 ## Components
@@ -91,7 +101,7 @@ Anything that deletes or cannot be undone asks first, in a dialog. The dialog sa
 
 ## Motion
 
-Little and short, and only to answer what the person did. A dialog takes 220 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record.
+Little and short, and only to answer what the person did. A dialog takes 220 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record. The lane dashes move while a sign-up is on its way.
 
 With `prefers-reduced-motion`, or with `data-motion="off"` on the `html` element, nothing moves. The second one is for the "No animations" option in the app's settings. Every state must still make sense without movement.
 
