@@ -5,9 +5,9 @@ import { useTranslations } from 'next-intl';
 import { useSignUp, type SignUpDto } from '@/lib/api/generated/client';
 import { CheckEmail } from '../check-email';
 import { Highway } from '../highway';
-import { SignUpForm, type PasswordLimits } from '../sign-up-form';
+import { SignUpForm } from '../sign-up-form';
 
-export function SignUp({ passwordLimits }: { passwordLimits: PasswordLimits }) {
+export function SignUp() {
   const t = useTranslations('signUp');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
@@ -57,7 +57,6 @@ export function SignUp({ passwordLimits }: { passwordLimits: PasswordLimits }) {
     >
       <SignUpForm
         defaultEmail={email}
-        passwordLimits={passwordLimits}
         saving={signUp.isPending}
         error={error}
         onSubmit={submit}

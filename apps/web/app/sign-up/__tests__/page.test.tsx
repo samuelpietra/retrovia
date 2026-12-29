@@ -114,6 +114,8 @@ test('sends once while the answer is on its way', async () => {
 test('two submits in the same instant send one request', async () => {
   accept();
   await renderWithIntl(<SignUpPage />);
+  await userEvent.type(email(), 'ana@example.com');
+  await userEvent.type(password(), 'green fox in the garage');
   const form = email().form as HTMLFormElement;
   act(() => {
     fireEvent.submit(form);
@@ -125,50 +127,112 @@ test('two submits in the same instant send one request', async () => {
 });
 
 test.each([
-  ['', 'isEmail', 'Enter your email.'],
-  ['ana@', 'isEmail', 'This email is incomplete.'],
-  ['ana@example.com', 'somethingNew', 'Check this field.'],
-])('explains why the email "%s" was refused', async (address, code, text) => {
-  refuse({ field: 'email', code });
+  ['', 'Enter your email.'],
+  ['ana@', 'This email is incomplete.'],
+])('does not send the email "%s"', async (address, text) => {
   await signUp(address, 'green fox in the garage');
 
   expect(await screen.findByText(text)).toBeDefined();
   expect(document.activeElement).toBe(email());
+  expect(request).not.toHaveBeenCalled();
 });
 
 test.each([
-  ['', 'minLength', 'Choose a password.'],
-  ['taillight', 'minLength', 'It has 9 of the 12 characters.'],
-  ['cafe\u0301', 'minLength', 'It has 4 of the 12 characters.'],
-  ['\u2764\ufe0f'.repeat(6), 'minLength', 'It has 6 of the 12 characters.'],
-  ['a'.repeat(129), 'maxLength', 'It has 129 characters. The limit is 128.'],
-  [
-    'Password@123',
-    'isNotCommonPassword',
-    "It's one of the most used. Choose another.",
-  ],
-])('explains why the password "%s" was refused', async (secret, code, text) => {
-  refuse({ field: 'password', code });
+  ['', 'Choose a password.'],
+  ['taillight', 'It has 9 of the 12 characters.'],
+  ['cafe\u0301', 'It has 4 of the 12 characters.'],
+  ['\u2764\ufe0f'.repeat(6), 'It has 6 of the 12 characters.'],
+  ['a'.repeat(129), 'It has 129 characters. The limit is 128.'],
+])('does not send the password "%s"', async (secret, text) => {
   await signUp('ana@example.com', secret);
 
   expect(await screen.findByText(text)).toBeDefined();
   expect(document.activeElement).toBe(password());
+  expect(request).not.toHaveBeenCalled();
 });
 
-test('an error leaves when its field changes, and the other one stays', async () => {
-  refuse(
-    { field: 'email', code: 'isEmail' },
-    { field: 'password', code: 'minLength' },
+test('sends the password exactly as typed', async () => {
+  accept();
+  const secret = 'cafe\u0301 \u2764\ufe0f in the garage ';
+  await signUp('ana@example.com', secret);
+
+  await screen.findByRole('heading', { name: 'Check your email' });
+  expect(request.mock.calls[0]?.[1]?.body).toBe(
+    JSON.stringify({ email: 'ana@example.com', password: secret }),
   );
+});
+
+test('says what is wrong as soon as the person leaves the field', async () => {
+  await renderWithIntl(<SignUpPage />);
+  await userEvent.type(email(), 'ana@');
+  expect(screen.queryByText('This email is incomplete.')).toBeNull();
+
+  await userEvent.tab();
+
+  expect(await screen.findByText('This email is incomplete.')).toBeDefined();
+  expect(document.activeElement).toBe(password());
+});
+
+test('says nothing about an empty field the person only passed through', async () => {
+  await renderWithIntl(<SignUpPage />);
+  await userEvent.click(email());
+  await userEvent.tab();
+  await userEvent.click(email());
+
+  expect(email().getAttribute('aria-invalid')).not.toBe('true');
+  expect(password().getAttribute('aria-invalid')).not.toBe('true');
+});
+
+test('waits while the person is still on the password, showing it', async () => {
+  await renderWithIntl(<SignUpPage />);
+  await userEvent.type(password(), 'short');
+  await userEvent.click(screen.getByRole('button', { name: 'Show' }));
+  expect(password().getAttribute('aria-invalid')).not.toBe('true');
+
+  await userEvent.click(email());
+
+  expect(
+    await screen.findByText('It has 5 of the 12 characters.'),
+  ).toBeDefined();
+});
+
+test('follows the correction, and leaves the other field alone', async () => {
   await signUp('ana@', 'short');
   await screen.findByText('This email is incomplete.');
 
-  await userEvent.type(email(), 'example.com');
+  await userEvent.type(password(), 'er');
+  expect(
+    await screen.findByText('It has 7 of the 12 characters.'),
+  ).toBeDefined();
+  expect(screen.getByText('This email is incomplete.')).toBeDefined();
 
-  expect(screen.queryByText('This email is incomplete.')).toBeNull();
-  expect(screen.getByText('It has 5 of the 12 characters.')).toBeDefined();
-  expect(document.activeElement).toBe(email());
+  await userEvent.type(password(), ' road home');
+  await vi.waitFor(() =>
+    expect(password().getAttribute('aria-invalid')).not.toBe('true'),
+  );
 });
+
+test.each([
+  ['email', 'somethingNew', 'Check this field.', email],
+  [
+    'password',
+    'isNotCommonPassword',
+    "It's one of the most used. Choose another.",
+    password,
+  ],
+])(
+  'shows what only the API can refuse in the %s',
+  async (field, code, text, input) => {
+    refuse({ field, code });
+    await signUp('ana@example.com', 'Password@123');
+
+    expect(await screen.findByText(text)).toBeDefined();
+    expect(document.activeElement).toBe(input());
+
+    await userEvent.type(input(), 'x');
+    await vi.waitFor(() => expect(screen.queryByText(text)).toBeNull());
+  },
+);
 
 test.each([
   [HttpStatus.FORBIDDEN, 'Sign-up is closed for now.'],
@@ -194,7 +258,8 @@ test('keeps the focus on the button when Enter sends and no field is wrong', asy
     new Response(null, { status: HttpStatus.INTERNAL_SERVER_ERROR }),
   );
   await renderWithIntl(<SignUpPage />);
-  await userEvent.type(email(), 'ana@example.com{Enter}');
+  await userEvent.type(email(), 'ana@example.com');
+  await userEvent.type(password(), 'green fox in the garage{Enter}');
   await vi.waitFor(() =>
     expect(screen.getByRole('alert').textContent).not.toBe(''),
   );

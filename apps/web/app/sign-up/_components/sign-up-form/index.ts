@@ -1,1 +1,1 @@
-export { SignUpForm, type PasswordLimits } from './sign-up-form';
+export { SignUpForm } from './sign-up-form';

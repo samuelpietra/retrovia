@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type ComponentProps } from 'react';
+import { useImperativeHandle, useRef, type ComponentProps } from 'react';
 import { mdiCloseCircle } from '@mdi/js';
 import { cn } from '@/lib/utils';
 import { useFieldControl } from '../hooks/use-field';
@@ -10,9 +10,10 @@ type ClearProps =
   | { onClear: () => void; clearLabel: string }
   | { onClear?: undefined; clearLabel?: undefined };
 
-type InputProps = Omit<ComponentProps<'input'>, 'ref'> & ClearProps;
+type InputProps = ComponentProps<'input'> & ClearProps;
 
 export function Input({
+  ref,
   className,
   onClear,
   clearLabel,
@@ -21,6 +22,7 @@ export function Input({
   ...props
 }: InputProps) {
   const input = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => input.current as HTMLInputElement);
 
   return (
     <span className="relative block">
