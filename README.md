@@ -33,6 +33,8 @@ npm run dev
 | API docs   | http://localhost:3001/docs   |
 | Components | http://localhost:3000/design |
 
+Every API route answers `401` unless it is marked with `@Public()`. The API docs are the exception: Nest's guards don't cover them, so they stay open.
+
 `Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
 
 ## Check your changes

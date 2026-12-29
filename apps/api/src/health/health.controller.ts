@@ -10,6 +10,7 @@ import {
   ApiProperty,
   ApiServiceUnavailableResponse,
 } from '@nestjs/swagger';
+import { Public } from '../auth/public.decorator.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 class HealthResponse {
@@ -23,6 +24,7 @@ class HealthResponse {
 const healthy: HealthResponse = { status: 'ok', database: 'up' };
 const unhealthy: HealthResponse = { status: 'error', database: 'down' };
 
+@Public()
 @Controller('health')
 export class HealthController {
   private readonly logger = new Logger(HealthController.name);
