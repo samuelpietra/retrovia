@@ -37,7 +37,7 @@ export function Input({
         placeholder={placeholder}
         className={cn(
           'peer min-h-touch w-full rounded-none border-b-2 border-edge pt-2 pb-1 text-control text-ellipsis',
-          'placeholder:text-muted focus:border-ink focus-visible:outline-none aria-invalid:border-danger',
+          'placeholder:text-placeholder focus:border-ink focus-visible:outline-none aria-invalid:border-danger',
           'disabled:border-rule disabled:text-muted',
           onClear && 'pe-10',
           className,

@@ -12,6 +12,7 @@
     "signIn": "Sign in",
     "email": "Email",
     "password": "Password",
+    "emailPlaceholder": "name@example.com",
     "clearEmail": "Clear email",
     "clearPassword": "Clear password",
     "passwordHint": "At least {min} characters",

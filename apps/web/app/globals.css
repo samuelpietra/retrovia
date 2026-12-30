@@ -7,6 +7,7 @@
   --color-ground: light-dark(#ffffff, #111618);
   --color-ink: light-dark(#14191a, #f1f4f2);
   --color-muted: light-dark(#55605c, #a5b0ac);
+  --color-placeholder: light-dark(#55605c, #a5b0ac);
   --color-rule: light-dark(#dde2e0, #2b3335);
   --color-fill: light-dark(#eef1f0, #1d2426);
   --color-edge: light-dark(#7b8682, #7a8682);
@@ -207,6 +208,7 @@
   --color-ground: var(--color-asphalt);
   --color-ink: #ffffff;
   --color-muted: light-dark(#e6eaea, #b7bfbf);
+  --color-placeholder: light-dark(#b3baba, #8d9797);
   --color-edge: light-dark(#d5dada, #8d9797);
   --color-rule: light-dark(#8d9596, #56616a);
   --color-disabled: light-dark(#5f6769, #3a4246);

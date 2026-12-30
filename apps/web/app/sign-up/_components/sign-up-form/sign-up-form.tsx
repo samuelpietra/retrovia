@@ -69,6 +69,7 @@ export function SignUpForm({
               defaultValue={defaultEmail}
               onClear={() => form.clear('email')}
               clearLabel={t('clearEmail')}
+              placeholder={t('emailPlaceholder')}
               {...register('email')}
             />
           </Field>
