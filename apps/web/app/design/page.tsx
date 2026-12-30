@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Sign } from '@/components/sign';
 import { SignLink } from '@/components/sign-link';
+import { BreakScreen } from './_components/break-screen';
 import { ButtonVariants } from './_components/button-variants';
 import { DeleteRecord } from './_components/delete-record';
 import { FieldStates } from './_components/field-states';
@@ -38,6 +39,9 @@ export default function DesignPage() {
         </Section>
         <Section title="Confirmation">
           <DeleteRecord />
+        </Section>
+        <Section title="Error page">
+          <BreakScreen />
         </Section>
         <Section title="Settings">
           <NoAnimations />
