@@ -9,21 +9,24 @@ Waiting for the owner on every pull request stops the work whenever they are awa
 ## Decision
 
 - **`develop` is `main` plus the issues that wait for the owner.** The AI merges into it when every check is green.
-- **Both branches only take one squash commit for each pull request.** Neither has merge commits, so an issue can be taken back by reverting one commit.
-- **The owner decides what goes to `main`, issue by issue.** Each approved one gets a pull request of its own from the latest `main`, with only its commit.
-- **`develop` always starts from the latest `main`.** After `main` moves, `develop` is rebuilt: `main` first, then the issues that still wait. It is the only shared branch where a force push is allowed.
+- **Each issue is one commit.** Its pull request into `develop` is squashed, and neither branch has merge commits. Taking an issue back means reverting one commit.
+- **The owner decides what goes to `main`, and it goes in one pull request from `develop`.** An issue that isn't approved leaves `develop` first.
+- **That pull request is merged with "Rebase and merge".** It [adds each commit to `main`](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges) on its own, without a merge commit.
+- **`develop` always starts from the latest `main`.** After each merge into `main` it is moved there, because GitHub gives the commits new ids. It is the only shared branch where a force push is allowed.
 - **At most five issues wait at a time.** Later ones build on earlier ones, so a long line makes one hard to leave out.
 - **It is temporary.** Once there is a deploy to a test environment, the AI merges into `main`, that environment shows it, and the owner decides what goes to production.
 
 ## Alternatives
 
 - **Leave the pull requests open until the owner comes back.** Each one would start without the one before it, and they would conflict at the end.
-- **One pull request from `develop` into `main`.** Squashed, five issues would become one commit. With a merge commit, `main` would stop being a straight line.
+- **Squash `develop` into `main`.** Five issues would become one commit, and none could be taken back alone.
+- **A merge commit.** It keeps each issue, but `main` stops being a straight line.
+- **One pull request into `main` for each issue.** The owner already approved it, so a second one only repeats the work.
 - **Merge into `main` right away.** It is where this is going, but today a mistake would only be seen after it was there.
 
 ## Consequences
 
-- Each issue has two pull requests, one into `develop` and one into `main`, and its checks run twice.
+- The commits in `main` lose GitHub's "Verified" mark, because it [can't sign a rebase](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification).
 - GitHub can require a straight history and green checks on each branch. It can't tell the owner from the AI, which uses the owner's account, so who merges into `main` is a rule of `AGENTS.md`.
 - An issue stays open until its commit reaches `main`, because GitHub [only closes it there](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue).
 - CodeQL checks pull requests into `develop` only while the branch [is protected](https://docs.github.com/en/code-security/concepts/code-scanning/setup-types).

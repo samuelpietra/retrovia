@@ -13,7 +13,7 @@ Read the next issues and collect every decision that belongs to the owner, liste
 
 ## One issue at a time
 
-First, check that `develop` has everything in `main`: `git merge-base --is-ancestor origin/main origin/develop`. If not, rebuild it, as explained below.
+First, check that `develop` has everything in `main`: `git merge-base --is-ancestor origin/main origin/develop`. If not, rebase it on `main` first.
 
 1. Take the next issue, as the `ticket` skill says. A blocker counts as done when it is in `develop`.
 2. Create its branch from `develop` and follow the `ticket` skill. The proof compares with `develop`: `npm run proof -- origin/develop`.
@@ -34,11 +34,13 @@ A choice that isn't the owner's never stops the work: take the one you recommend
 
 One line for each issue: what a person can do now, with links to the issue and the pull request. Then what stopped and why, and what needs a decision. Keep the details for when the owner asks.
 
-The owner says what goes to `main`, what changes and what is dropped. For each approved issue, in order:
+## Into main
 
-1. Create a branch from the latest `main` with only that issue's commit, and open its pull request into `main`.
-2. When it is green, squash it.
+Only after the owner says what goes, what changes and what is dropped.
 
-## Rebuild develop
+1. Take out of `develop` the commits that weren't approved, and keep them in a branch of their own if they still need work.
+2. Open one pull request from `develop` into `main`, with one line and a link for each issue.
+3. When every check is green, merge it with "Rebase and merge". Never squash it: each issue has to stay as its own commit.
+4. Check that both branches have the same files, `git diff --quiet origin/main origin/develop`, and move `develop` to `main` with `--force-with-lease`.
 
-After `main` moves, put the issues that still wait on top of it: a branch from the latest `main`, with their commits in the same order. Open a pull request into `develop` so the checks run on it. When they are green, force push that branch to `develop` with `--force-with-lease`, and close the pull request. Never force push `main`.
+Never force push `main`.
