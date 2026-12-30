@@ -10,5 +10,17 @@
     "body": "Someone tried to create an account with this email, but it already exists.",
     "action": "Sign in",
     "note": "If it was not you, ignore this email."
+  },
+  "newPassword": {
+    "subject": "Choose a new password",
+    "body": "You asked to change the password of your account.",
+    "action": "Choose a new password",
+    "note": "The link works once, for {minutes} minutes. If this was not you, ignore this email. Your password stays the same."
+  },
+  "passwordChanged": {
+    "subject": "Your password was changed",
+    "body": "The password of your account was changed, and every device was signed out.",
+    "action": "This was not me",
+    "note": "If this was you, ignore this email."
   }
 }

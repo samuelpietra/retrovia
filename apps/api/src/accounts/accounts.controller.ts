@@ -13,6 +13,7 @@ import {
   ApiBadRequestResponse,
   ApiForbiddenResponse,
   ApiGoneResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTooManyRequestsResponse,
@@ -24,6 +25,10 @@ import {
   type ConfirmationLink,
   confirmationLinkSchema,
 } from '@retrovia/shared/schemas/confirm-email';
+import type {
+  ForgotPassword,
+  NewPassword,
+} from '@retrovia/shared/schemas/new-password';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import type { CookieOptions, Request, Response } from 'express';
 import { AuthService } from '../auth/auth.service.js';
@@ -34,7 +39,11 @@ import { AccountsService, SIGN_UP_PROOF_MS } from './accounts.service.js';
 import { ConfirmedEmailResponse } from './confirmed-email.response.js';
 import { Language } from './language.decorator.js';
 import { SignUpOpenGuard } from './sign-up-open.guard.js';
-import { signUpSchema } from './sign-up.schema.js';
+import {
+  forgotPasswordSchema,
+  newPasswordSchema,
+  signUpSchema,
+} from './account.schemas.js';
 
 // Each of these requests can send an email. Refused ones count too.
 const EMAILS_PER_ADDRESS = { address: { limit: 10, ttl: hours(1) } };
@@ -151,5 +160,54 @@ export class AccountsController {
     @Language() locale: Locale,
   ): Promise<void> {
     return this.accounts.sendConfirmationLink(token, locale);
+  }
+
+  @Public()
+  @UseGuards(LimitGuard)
+  @Throttle(EMAILS_PER_ADDRESS)
+  @Post('password-link')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({ summary: 'Send a link to choose a new password' })
+  @ApiAcceptedResponse({
+    description:
+      'If the email has an account, a link is on its way, and the previous one stops working. An account that was not confirmed gets the link to confirm it. The answer is the same when the email has no account, and then no email is sent.',
+  })
+  @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
+  @ApiForbiddenResponse({ description: 'The request came from another site.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'The email is not valid.',
+    type: ValidationErrorResponse,
+  })
+  @ApiTooManyRequestsResponse({ description: TOO_MANY })
+  sendPasswordLink(
+    @Body({ schema: forgotPasswordSchema }) { email }: ForgotPassword,
+    @Language() locale: Locale,
+  ): void {
+    this.accounts.forgotPassword(email, locale);
+  }
+
+  @Public()
+  @Post('password')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Set a new password with the link in the email' })
+  @ApiNoContentResponse({
+    description:
+      'The new password works, and every session of the account ended. Nobody is signed in by this, and an email says it happened.',
+  })
+  @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
+  @ApiGoneResponse({
+    description:
+      'The link expired, was used or was replaced by a newer one. The password stays the same.',
+  })
+  @ApiForbiddenResponse({ description: 'The request came from another site.' })
+  @ApiUnprocessableEntityResponse({
+    description: 'The password breaks a rule or is one of the most used.',
+    type: ValidationErrorResponse,
+  })
+  setPassword(
+    @Body({ schema: newPasswordSchema }) body: NewPassword,
+    @Language() locale: Locale,
+  ): Promise<void> {
+    return this.accounts.setPassword(body, locale);
   }
 }

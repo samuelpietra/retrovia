@@ -5,7 +5,16 @@ import { isAPIError } from 'better-auth/api';
 import { createCookieGetter, parseCookies } from 'better-auth/cookies';
 import { fromNodeHeaders } from 'better-auth/node';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { BETTER_AUTH, type BetterAuth } from './better-auth.js';
+import type { User } from '../generated/prisma/client.js';
+import {
+  BETTER_AUTH,
+  type BetterAuth,
+  PASSWORD_LINK,
+  passwordLink,
+} from './better-auth.js';
+
+// The name Better Auth gives to signing in with a password.
+export const PASSWORD_PROVIDER = 'credential';
 
 /** The person who is signed in and the session of this browser. */
 export interface SignedIn {
@@ -28,11 +37,19 @@ export class AuthService {
   ) {}
 
   async signIn(body: SignIn): Promise<SignInResult> {
+    const passwordHash = await this.findPasswordHash(body.email);
     try {
-      const { headers } = await this.auth.api.signInEmail({
+      const { headers, response } = await this.auth.api.signInEmail({
         body,
         returnHeaders: true,
       });
+      // The password changed while this one was being checked.
+      if (passwordHash !== (await this.findPasswordHash(body.email))) {
+        await this.prisma.session.deleteMany({
+          where: { token: response.token },
+        });
+        return { outcome: 'wrong' };
+      }
       return { outcome: 'signedIn', cookies: headers.getSetCookie() };
     } catch (error) {
       if (!isAPIError(error)) throw error;
@@ -101,6 +118,61 @@ export class AuthService {
       returnHeaders: true,
     });
     return answer.headers.getSetCookie();
+  }
+
+  /** Gives the token of a link that sets a new password. It replaces the last one. */
+  async createPasswordToken({ id, email }: User): Promise<string> {
+    await this.deletePasswordLinks(id);
+    const store: { token?: string } = {};
+    await passwordLink.run(store, () =>
+      this.auth.api.requestPasswordReset({ body: { email } }),
+    );
+    if (!store.token) throw new Error('Better Auth gave no token');
+    return store.token;
+  }
+
+  /** Gives the account, if the token still worked. Then, call `endAccess`. */
+  async setPassword(
+    token: string,
+    newPassword: string,
+  ): Promise<string | null> {
+    try {
+      const store: { accountId?: string } = {};
+      await passwordLink.run(store, () =>
+        this.auth.api.resetPassword({ body: { token, newPassword } }),
+      );
+      return store.accountId ?? null;
+    } catch (error) {
+      if (
+        isAPIError(error) &&
+        error.statusCode === Number(HttpStatus.BAD_REQUEST)
+      ) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Better Auth ends the sessions before the new password is there. Someone who
+   * was signing in with the old one at that moment would stay in.
+   */
+  async endAccess(accountId: string): Promise<void> {
+    await this.prisma.session.deleteMany({ where: { userId: accountId } });
+    await this.deletePasswordLinks(accountId);
+  }
+
+  private async deletePasswordLinks(accountId: string): Promise<void> {
+    await this.prisma.verification.deleteMany({
+      where: { value: accountId, identifier: { startsWith: PASSWORD_LINK } },
+    });
+  }
+
+  private async findPasswordHash(email: string): Promise<string | null> {
+    const account = await this.prisma.account.findFirst({
+      where: { providerId: PASSWORD_PROVIDER, user: { email } },
+    });
+    return account && account.password;
   }
 
   /** The name and the protection follow the ones of the session's cookie. */
