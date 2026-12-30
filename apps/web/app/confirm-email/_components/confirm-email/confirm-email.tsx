@@ -8,7 +8,7 @@ import { EmailSign } from '@/components/email-sign';
 import { Gantry } from '@/components/gantry';
 import { Highway } from '@/components/highway';
 import { RoadSign } from '@/components/road-sign';
-import { SendConfirmationLink } from '@/components/send-confirmation-link';
+import { SendConfirmationLink } from '../send-confirmation-link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
@@ -87,7 +87,7 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
         {expired ? (
           <>
             <p>{t('expired.text')}</p>
-            <SendConfirmationLink token={token} sentText={t('expired.sent')} />
+            <SendConfirmationLink token={token} />
           </>
         ) : (
           <>

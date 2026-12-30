@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 import { CONFIRMATION_LINK_HOURS } from '@retrovia/shared/schemas/confirm-email';
 import { Button } from '@/components/ui/button';
-import { EmailAddress } from '../../../_components/email-address';
+import { EmailAddress } from '../email-address';
 
 type CheckEmailProps = { email: string; onChangeEmail: () => void };
 

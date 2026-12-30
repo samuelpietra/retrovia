@@ -11,10 +11,11 @@ import SignInPage from '../page';
 const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
-const LINK_TOKEN = 'a-random-code';
-const answers = vi.fn<(method: string, path: string) => unknown>();
+const WRONG =
+  'Wrong email or password. Just signed up? Confirm with the link in your email.';
+const answers = vi.fn<(method: string) => unknown>();
 const request = vi.fn((path: string, init?: RequestInit) =>
-  Promise.resolve(answers(init?.method ?? 'GET', path) as Response),
+  Promise.resolve(answers(init?.method ?? 'GET') as Response),
 );
 
 let signedIn: boolean;
@@ -28,10 +29,7 @@ beforeEach(() => {
   router.replace.mockReset();
   request.mockClear();
   getQueryClient().clear();
-  answers.mockImplementation((method, path) => {
-    if (path === '/api/accounts/confirmation-link') {
-      return new Response(null, { status: 202 });
-    }
+  answers.mockImplementation((method) => {
     if (method === 'POST') return signInAnswer();
     if (oldSession) return oldSession;
     return signedIn
@@ -66,8 +64,8 @@ async function signIn(secret = 'short') {
   await userEvent.click(signInButton());
 }
 
-function refuse(status: number, body?: object) {
-  signInAnswer = () => Response.json(body ?? null, { status });
+function refuse(status: number) {
+  signInAnswer = () => Response.json(null, { status });
 }
 
 test('signs in, and forgets the data of whoever was here before', async () => {
@@ -115,17 +113,18 @@ test('a wrong password says one thing, without pointing to a field', async () =>
   refuse(HttpStatus.UNAUTHORIZED);
   await signIn();
 
-  expect(await screen.findByText('Wrong email or password')).toBeDefined();
+  expect(await screen.findByText(WRONG)).toBeDefined();
   expect(document.querySelector('[aria-invalid="true"]')).toBeNull();
   await vi.waitFor(() => expect(document.activeElement).toBe(password()));
   expect(email().value).toBe('ana@example.com');
   expect(router.replace).not.toHaveBeenCalled();
 
   await userEvent.type(password(), 'er');
-  expect(screen.queryByText('Wrong email or password')).toBeNull();
+  expect(screen.queryByText(WRONG)).toBeNull();
 });
 
 test.each([
+  [HttpStatus.FORBIDDEN, "Your account can't do this."],
   [HttpStatus.TOO_MANY_REQUESTS, 'Too many tries. Wait a minute'],
   [
     HttpStatus.INTERNAL_SERVER_ERROR,
@@ -153,7 +152,7 @@ test('two submits in the same instant send one request', async () => {
   await vi.waitFor(() => expect(posts()).toHaveLength(1));
 
   response.resolve(new Response(null, { status: HttpStatus.UNAUTHORIZED }));
-  await screen.findByText('Wrong email or password');
+  await screen.findByText(WRONG);
   expect(posts()).toHaveLength(1);
 });
 
@@ -190,40 +189,6 @@ test('a late answer about the old session waits for the new one', async () => {
 
   response.resolve(new Response(null, { status: HttpStatus.NO_CONTENT }));
   await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
-});
-
-test('an account that is not confirmed can ask for another link', async () => {
-  refuse(HttpStatus.FORBIDDEN, { linkToken: LINK_TOKEN });
-  await signIn();
-
-  const title = await screen.findByRole('heading', { name: 'Confirm email' });
-  expect(document.activeElement).toBe(title);
-  expect(document.body.textContent).toContain(
-    'Confirmation pending' + 'ana@example.com',
-  );
-
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Send another link' }),
-  );
-  expect(await screen.findByText('Link sent')).toBeDefined();
-  expect(posts()[1]).toMatchObject([
-    '/api/accounts/confirmation-link',
-    { body: JSON.stringify({ token: LINK_TOKEN }) },
-  ]);
-
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Use another account' }),
-  );
-  expect(document.activeElement).toBe(email());
-  expect(email().value).toBe('ana@example.com');
-  expect(password().value).toBe('');
-});
-
-test('a request the API took for another site is not an unconfirmed account', async () => {
-  refuse(HttpStatus.FORBIDDEN, { statusCode: 403 });
-  await signIn();
-
-  expect(await screen.findByText("Your account can't do this.")).toBeDefined();
 });
 
 test('speaks Portuguese', async () => {

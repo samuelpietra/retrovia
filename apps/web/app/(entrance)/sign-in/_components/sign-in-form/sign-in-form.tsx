@@ -12,7 +12,6 @@ import { HttpStatus } from '@/lib/api/http-status';
 
 type SignInFormProps = {
   defaultEmail: string;
-  focusEmail: boolean;
   saving: boolean;
   error: unknown;
   onEdit: (email: string) => void;
@@ -21,7 +20,6 @@ type SignInFormProps = {
 
 export function SignInForm({
   defaultEmail,
-  focusEmail,
   saving,
   error,
   onEdit,
@@ -58,7 +56,6 @@ export function SignInForm({
     <AccountForm
       form={form}
       defaultEmail={defaultEmail}
-      focusEmail={focusEmail}
       saving={saving}
       submitText={t('title')}
       savingText={t('saving')}

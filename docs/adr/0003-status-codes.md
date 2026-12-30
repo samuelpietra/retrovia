@@ -18,7 +18,7 @@ Each route uses the most precise code for each outcome, and its docs list all of
 | `204` | It worked, and there is nothing to send back                 | Signing out, deleting a fill-up         |
 | `400` | The API can't read the request                               | Malformed JSON                          |
 | `401` | The person is not signed in                                  | An ended session                        |
-| `403` | The API knows who it is and refuses                          | Signing in before confirming the email  |
+| `403` | The API understood and refuses                               | Signing up while it is closed           |
 | `404` | It doesn't exist, or belongs to someone else                 | Another person's vehicle                |
 | `409` | The request is fine, but clashes with what is already stored | Two changes to the same record at once  |
 | `410` | It existed, and doesn't work anymore                         | An expired link to confirm the email    |
@@ -30,6 +30,7 @@ Each route uses the most precise code for each outcome, and its docs list all of
 
 - **`500` is never chosen.** It means a bug.
 - **Someone else's data answers `404`, not `403`**, because a `403` would confirm that it exists.
+- **Signing in before confirming the email answers `401`, as a wrong password does.** Anyone can sign up with someone else's email and a password of their own, so a different answer would tell who already has an account. OWASP asks for [one answer for every failure](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#authentication-and-error-messages). With the right password, the email gets a new link.
 - **Sign-up and password reset give the same `202` to any address**, so nobody can find out who has an account. [ADR 5](0005-accounts.md) has the details.
 - **A new code enters the table with the first route that needs it.** The list is a guide, not a goal.
 
