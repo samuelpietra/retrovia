@@ -22,6 +22,7 @@ The link:
 - **It works for 24 hours**, and a new link replaces the previous one. An old one confirms nothing, but still asks for another, so its hash stays in the database for the 7 days of #37.
 - **Opening it activates nothing by itself.** The page it opens has to send a `POST`, because [mail scanners open links](https://learn.microsoft.com/en-us/defender-office-365/safe-links-about) before the person does.
 - **Opening it again gives the same answer as the first time.** People click twice, and the account is active either way.
+- **Its token leaves the address as soon as the page opens.** The browser would keep it in the history, and could tell it to the next site. The server moves it to a cookie that no script reads, that only this page gets and that lasts 10 minutes, then sends the browser to the same page without it. [Django does the same](https://github.com/django/django/blob/main/django/contrib/auth/views.py) with its session. Every page also sends `Referrer-Policy: no-referrer`, as [OWASP asks](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html) for the link that resets a password (#41).
 - **Signing up again before confirming replaces the password too**, so nobody can hold someone else's address. The password and the link change together: a link never activates a password from another sign-up.
 
 The language comes from `Accept-Language`, the header HTTP has for it.
