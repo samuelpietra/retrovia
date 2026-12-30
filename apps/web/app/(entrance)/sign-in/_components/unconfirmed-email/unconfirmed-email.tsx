@@ -6,13 +6,13 @@ import { EmailAddress } from '../../../_components/email-address';
 
 type UnconfirmedEmailProps = {
   email: string;
-  accountId: string;
+  linkToken: string;
   onLeave: () => void;
 };
 
 export function UnconfirmedEmail({
   email,
-  accountId,
+  linkToken,
   onLeave,
 }: UnconfirmedEmailProps) {
   const t = useTranslations('signIn.unconfirmed');
@@ -23,7 +23,7 @@ export function UnconfirmedEmail({
       <p>{t('before')}</p>
       <EmailAddress email={email} />
       <p>{t('after')}</p>
-      <SendConfirmationLink accountId={accountId} sentText={t('sent')} />
+      <SendConfirmationLink token={linkToken} sentText={t('sent')} />
       <Button
         variant="quiet"
         className="mt-2 underline"

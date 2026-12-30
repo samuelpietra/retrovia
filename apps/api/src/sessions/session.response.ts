@@ -14,9 +14,8 @@ export class UnconfirmedEmailResponse {
   message!: string;
 
   @ApiPropertyOptional({
-    format: 'uuid',
     description:
-      'To ask for another link. Missing when the request came from another site.',
+      'A random code to ask for another link. Missing when the request came from another site.',
   })
-  accountId?: string;
+  linkToken?: string;
 }

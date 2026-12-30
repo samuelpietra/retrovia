@@ -74,9 +74,10 @@ model Session {
 /// It has no relation to the user, so deleting one has to delete these too.
 model Verification {
   id         String   @id @default(uuid(7)) @db.Uuid
-  /// What is being proved, and by whom.
+  /// What is being proved. A link has the hash of its token here, to be found by it.
   identifier String
-  /// The hash of the token. Someone who reads the database can't rebuild the link or the cookie.
+  /// The account of a link, or the hash of the proof of a sign-up.
+  /// Someone who reads the database can't rebuild the link or the cookie.
   value      String
   expiresAt  DateTime
   createdAt  DateTime @default(now())

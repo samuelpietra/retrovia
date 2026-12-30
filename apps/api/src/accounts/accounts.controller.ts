@@ -20,10 +20,8 @@ import {
 } from '@nestjs/swagger';
 import type { Locale } from '@retrovia/shared';
 import {
-  type ConfirmEmail,
-  confirmEmailSchema,
-  type NewConfirmationLink,
-  newConfirmationLinkSchema,
+  type ConfirmationLink,
+  confirmationLinkSchema,
 } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { createCookieGetter, parseCookies } from 'better-auth/cookies';
@@ -99,19 +97,21 @@ export class AccountsController {
   })
   @ApiForbiddenResponse({ description: 'The request came from another site.' })
   @ApiUnprocessableEntityResponse({
-    description: 'The values are not from a link.',
+    description: 'The value is not from a link.',
     type: ValidationErrorResponse,
   })
   async confirmEmail(
-    @Body({ schema: confirmEmailSchema }) body: ConfirmEmail,
+    @Body({ schema: confirmationLinkSchema }) { token }: ConfirmationLink,
     @Req() { headers }: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<ConfirmedEmailResponse> {
     const { name, options } = this.cookie;
     const proof = parseCookies(headers.cookie ?? '').get(name);
-    const session = await this.accounts.confirmEmail(body, proof);
+    const { accountId, session } = await this.accounts.confirmEmail(
+      token,
+      proof,
+    );
     if (session.length === 0) {
-      const { accountId } = body;
       return { signedIn: await this.accounts.isSignedIn(accountId, headers) };
     }
 
@@ -126,19 +126,18 @@ export class AccountsController {
   @ApiOperation({ summary: 'Send another link to confirm the email' })
   @ApiAcceptedResponse({
     description:
-      'A new link is on its way, and the previous one stops working. The answer is the same when the account is already confirmed or does not exist, and then no email is sent.',
+      'A new link is on its way, and the previous one stops working. It takes the token of any earlier link, expired or not. The answer is the same when the account is already confirmed or the token is unknown, and then no email is sent.',
   })
   @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
   @ApiForbiddenResponse({ description: 'The request came from another site.' })
   @ApiUnprocessableEntityResponse({
-    description: 'The account is not a valid id.',
+    description: 'The value is not from a link.',
     type: ValidationErrorResponse,
   })
   sendConfirmationLink(
-    @Body({ schema: newConfirmationLinkSchema })
-    { accountId }: NewConfirmationLink,
+    @Body({ schema: confirmationLinkSchema }) { token }: ConfirmationLink,
     @Language() locale: Locale,
   ): Promise<void> {
-    return this.accounts.sendConfirmationLink(accountId, locale);
+    return this.accounts.sendConfirmationLink(token, locale);
   }
 }

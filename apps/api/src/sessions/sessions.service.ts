@@ -9,6 +9,7 @@ import type { SignIn } from '@retrovia/shared/schemas/sign-in';
 import { isAPIError } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { IncomingHttpHeaders } from 'node:http';
+import { AccountsService } from '../accounts/accounts.service.js';
 import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { UnconfirmedEmailResponse } from './session.response.js';
@@ -18,6 +19,7 @@ export class SessionsService {
   constructor(
     @Inject(BETTER_AUTH) private readonly auth: BetterAuth,
     private readonly prisma: PrismaService,
+    private readonly accounts: AccountsService,
   ) {}
 
   /** Gives the cookies of the new session. */
@@ -62,7 +64,7 @@ export class SessionsService {
     return new ForbiddenException({
       statusCode: HttpStatus.FORBIDDEN,
       message: 'The email is not confirmed',
-      accountId: id,
+      linkToken: await this.accounts.createExpiredLink(id),
     } satisfies UnconfirmedEmailResponse);
   }
 }

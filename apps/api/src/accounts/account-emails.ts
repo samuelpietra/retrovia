@@ -14,10 +14,10 @@ export class AccountEmails {
   private readonly signInPage = new URL('/sign-in', requireEnv('WEB_URL'));
   private readonly confirmPage = new URL('/confirm-email', this.signInPage);
 
-  writeConfirmation(locale: Locale, accountId: string, token: string): Email {
+  writeConfirmation(locale: Locale, token: string): Email {
     const { note, ...others } = texts[locale].confirmEmail;
     const link = new URL(this.confirmPage);
-    link.search = new URLSearchParams({ account: accountId, token }).toString();
+    link.search = new URLSearchParams({ token }).toString();
     return writeEmail(
       locale,
       {
