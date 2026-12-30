@@ -39,3 +39,15 @@ test('the email goes along to the other screen, and the password does not', asyn
   );
   expect(screen.getByLabelText<HTMLInputElement>('Password').value).toBe('');
 });
+
+test('an email that is not valid still says so on the other screen', async () => {
+  const { rerender } = await renderWithIntl(await inLayout('signIn'));
+  await userEvent.type(screen.getByLabelText('Email'), 'ana@');
+  await userEvent.tab();
+  expect(await screen.findByText('Invalid email')).toBeDefined();
+
+  rerender(await withIntl(await inLayout('signUp')));
+
+  await screen.findByRole('heading', { name: 'Sign up' });
+  expect(await screen.findByText('Invalid email')).toBeDefined();
+});
