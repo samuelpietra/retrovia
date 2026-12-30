@@ -31,8 +31,8 @@ export class AccountsService implements OnApplicationShutdown {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly email: EmailService,
-    private readonly emails: AccountEmails,
+    private readonly emailService: EmailService,
+    private readonly accountEmails: AccountEmails,
   ) {}
 
   // By now, every request that was in progress has its answer.
@@ -57,7 +57,10 @@ export class AccountsService implements OnApplicationShutdown {
 
     this.runAfterAnswer(account.id, () =>
       account.emailConfirmedAt
-        ? this.email.send(email, this.emails.writeAlreadyRegistered(locale))
+        ? this.emailService.send(
+            email,
+            this.accountEmails.writeAlreadyRegistered(locale),
+          )
         : this.sendNewLink(account, locale, passwordHash),
     );
   }
@@ -127,9 +130,9 @@ export class AccountsService implements OnApplicationShutdown {
       return true;
     });
     if (isPending) {
-      await this.email.send(
+      await this.emailService.send(
         email,
-        this.emails.writeConfirmation(locale, accountId, token),
+        this.accountEmails.writeConfirmation(locale, accountId, token),
       );
     }
   }
