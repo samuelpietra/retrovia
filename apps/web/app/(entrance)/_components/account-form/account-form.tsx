@@ -88,7 +88,7 @@ export function AccountForm({
       </Button>
       <div role="alert" className="pt-3 text-small font-semibold">
         {error && !form.refusedField && !wrongField && (
-          <p className="text-danger">{error}</p>
+          <p className="text-balance text-danger">{error}</p>
         )}
       </div>
     </form>
