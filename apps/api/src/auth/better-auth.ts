@@ -27,22 +27,16 @@ function getSecret(webUrl: string) {
 }
 
 // The name Better Auth gives to a link that sets a new password.
-const PASSWORD_LINK = 'reset-password';
+const LIBRARY_NAME = 'reset-password';
+// It also looks for a link by its own name and what was sent, without the hash.
+// With that name here, the hash in the database would work as the token.
+export const PASSWORD_LINK = 'password-link:';
 
 /** The library gives these to functions, and this takes them to who asked. */
 export const passwordLink = new AsyncLocalStorage<{
   token?: string;
   accountId?: string;
 }>();
-
-export async function deletePasswordLinks(
-  prisma: PrismaService,
-  accountId: string,
-): Promise<void> {
-  await prisma.verification.deleteMany({
-    where: { value: accountId, identifier: { startsWith: PASSWORD_LINK } },
-  });
-}
 
 /** Only our controllers call it. Its own routes are not open. */
 export function createBetterAuth(prisma: PrismaService) {
@@ -67,10 +61,10 @@ export function createBetterAuth(prisma: PrismaService) {
         default: 'plain',
         overrides: {
           // Someone who reads the database can't rebuild the link.
-          [PASSWORD_LINK]: {
+          [LIBRARY_NAME]: {
             hash: (key) =>
               Promise.resolve(
-                `${PASSWORD_LINK}:${createHash('sha256').update(key).digest('base64url')}`,
+                `${PASSWORD_LINK}${createHash('sha256').update(key).digest('base64url')}`,
               ),
           },
         },
@@ -88,10 +82,9 @@ export function createBetterAuth(prisma: PrismaService) {
         Object.assign(passwordLink.getStore() ?? {}, { token });
         return Promise.resolve();
       },
-      // Any other link that was sent stops working too.
       onPasswordReset: ({ user }) => {
         Object.assign(passwordLink.getStore() ?? {}, { accountId: user.id });
-        return deletePasswordLinks(prisma, user.id);
+        return Promise.resolve();
       },
       password: {
         hash: hashPassword,

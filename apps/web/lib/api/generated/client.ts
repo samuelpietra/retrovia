@@ -82,12 +82,18 @@ export type SignUpBody = {
 };
 
 export type ConfirmEmailBody = {
-  /** @maxLength 100 */
+  /**
+   * @maxLength 100
+   * @pattern ^[\w-]*$
+   */
   token: string;
 };
 
 export type SendConfirmationLinkBody = {
-  /** @maxLength 100 */
+  /**
+   * @maxLength 100
+   * @pattern ^[\w-]*$
+   */
   token: string;
 };
 
@@ -100,7 +106,10 @@ export type SendPasswordLinkBody = {
 };
 
 export type SetPasswordBody = {
-  /** @maxLength 100 */
+  /**
+   * @maxLength 100
+   * @pattern ^[\w-]*$
+   */
   token: string;
   /**
    * 12 to 128 letters without accents, digits and symbols. The most used passwords are refused.

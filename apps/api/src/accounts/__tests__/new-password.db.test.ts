@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
+import { setTimeout } from 'node:timers/promises';
 import { HttpStatus, type INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import { PASSWORD_LINK_MINUTES } from '@retrovia/shared/schemas/new-password';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createTestDatabase } from '../../__fixtures__/database/databases.js';
@@ -233,6 +235,60 @@ test('the database has no token of a link', async () => {
   const stored = await app.get(PrismaService).verification.findMany();
   expect(stored.length).toBeGreaterThan(0);
   expect(JSON.stringify(stored)).not.toContain(token);
+  // Someone who reads the database can't use what is there either.
+  for (const { identifier } of stored) {
+    for (const guess of [identifier, identifier.split(':')[1] ?? '']) {
+      expect((await setPassword(guess)).status).not.toBe(HttpStatus.NO_CONTENT);
+    }
+  }
+  expect((await signIn(OLD)).status).toBe(HttpStatus.NO_CONTENT);
+});
+
+test('nobody stays in by signing in with the old password while it changes', async () => {
+  await createActiveAccount();
+  for (let count = 1; count <= 3; count++) {
+    const [oldPassword, newPassword] = count % 2 ? [OLD, NEW] : [NEW, OLD];
+    await forget();
+    const { token } = await readNewest(2 * count);
+
+    const change = setPassword(token, newPassword);
+    const tries = await Promise.all(
+      Array.from({ length: 4 }, async (_, index) => {
+        await setTimeout(index * 8);
+        return signIn(oldPassword);
+      }),
+    );
+    expect((await change).status).toBe(HttpStatus.NO_CONTENT);
+    await readNewest(2 * count + 1);
+
+    for (const { cookie } of tries) {
+      expect((await send('/session', undefined, cookie)).status).toBe(
+        HttpStatus.UNAUTHORIZED,
+      );
+    }
+    // The limit of tries for one email starts again.
+    app
+      .get<{ storage: Map<string, unknown> }>(ThrottlerStorage)
+      .storage.clear();
+  }
+});
+
+test('a token with characters that no link has is refused', async () => {
+  expect((await setPassword('a\u0000b')).status).toBe(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+  );
+});
+
+test('the person is told about the change even when ending the sessions fails', async () => {
+  await createActiveAccount();
+  await forget();
+  const { token } = await readNewest(2);
+  vi.spyOn(app.get(PrismaService).session, 'deleteMany').mockRejectedValueOnce(
+    new Error('The database is down'),
+  );
+
+  await setPassword(token);
+  expect((await readNewest(3)).subject).toBe('Your password was changed');
 });
 
 function getToken({ token }: { token: string }) {

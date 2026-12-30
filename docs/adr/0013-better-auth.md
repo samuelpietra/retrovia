@@ -61,7 +61,9 @@ Leaving it later is possible: the accounts and the hashes are in our database, i
 - **The session has no IP address and no browser.** The library can keep both, and nothing in Retrovia needs them.
 - **Only `apps/api/src/auth` knows the library**, and the lint refuses it anywhere else. The rest of the API asks `AuthService` to sign in, start or end a session and say who is signed in. The rules of Retrovia would stay if the library left.
 
-- **The library creates, expires and spends the link that sets a new password**, and ends every session. The database has the token's hash, a newer link replaces the last one, and setting the password doesn't sign in, as [OWASP asks](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). An account that waits for its confirmation gets that link instead.
+- **The library creates, expires and spends the link that sets a new password**, and ends every session. The database has the token's hash, a newer link replaces the last one unless both are asked for at the same moment, and setting the password doesn't sign in, as [OWASP asks](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). An account that waits for its confirmation gets that link instead.
+
+- **Two things around the new password are ours.** The library ends the sessions before the new password is there, so someone signing in with the old one at that moment would stay in: signing in checks again that the password is the same, and setting a new one ends the sessions again. The library also looks for a link by what was sent, without the hash, so the stored name is one that it never looks for. A second review found and proved both.
 
 ## When to look again
 

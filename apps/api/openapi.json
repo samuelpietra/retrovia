@@ -80,7 +80,8 @@
                 "properties": {
                   "token": {
                     "type": "string",
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "^[\\w-]*$"
                   }
                 },
                 "required": [
@@ -141,7 +142,8 @@
                 "properties": {
                   "token": {
                     "type": "string",
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "^[\\w-]*$"
                   }
                 },
                 "required": [
@@ -252,7 +254,8 @@
                 "properties": {
                   "token": {
                     "type": "string",
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "pattern": "^[\\w-]*$"
                   },
                   "password": {
                     "type": "string",

@@ -9,15 +9,13 @@ import type { Locale } from '@retrovia/shared';
 import { CONFIRMATION_LINK_HOURS } from '@retrovia/shared/schemas/confirm-email';
 import type { NewPassword } from '@retrovia/shared/schemas/new-password';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
-import { AuthService } from '../auth/auth.service.js';
+import { AuthService, PASSWORD_PROVIDER } from '../auth/auth.service.js';
 import { EmailService } from '../email/email.service.js';
 import type { Prisma, User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AccountEmails } from './account-emails.js';
 import { hashPassword } from './password/hash-password.js';
 
-// The name Better Auth gives to signing in with a password.
-const PASSWORD_PROVIDER = 'credential';
 const TOKEN_BYTES = 32;
 const CONFIRMATION_LINK_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
 // Longer than one link, because a new one can replace it. An account that is
@@ -145,6 +143,7 @@ export class AccountsService implements OnApplicationShutdown {
           this.accountEmails.writePasswordChanged(locale),
         ),
     );
+    await this.auth.endAccess(accountId);
   }
 
   /** Gives the cookies of a session too, if this is the browser that signed up. */
