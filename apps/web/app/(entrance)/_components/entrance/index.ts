@@ -1,1 +1,1 @@
-export { EntranceProvider, useEntrance } from './entrance';
+export { type Screen, EntranceProvider, useEntrance } from './entrance';

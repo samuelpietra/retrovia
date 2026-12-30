@@ -10,7 +10,7 @@ import {
 } from 'react';
 
 /** The two screens that lead to each other. */
-type Screen = 'signIn' | 'signUp';
+export type Screen = 'signIn' | 'signUp';
 
 type Entrance = {
   email: string;
