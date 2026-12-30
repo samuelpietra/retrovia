@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createTestDatabase } from '../../__fixtures__/database/databases.js';
 import { getEmails } from '../../__fixtures__/inbox.js';
 import { AppModule } from '../../app.module.js';
+import { BETTER_AUTH, type BetterAuth } from '../../auth/better-auth.js';
 import { AccountsService } from '../accounts.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { hashPassword } from '../password/hash-password.js';
@@ -380,6 +381,18 @@ test('a link that was replaced can still ask for another', async () => {
   const first = await getNewestLink(1);
   await askForNewLink(first);
   await getNewestLink(2);
+  await askForNewLink(first);
+
+  expect((await confirm(await getNewestLink(3))).status).toBe(HttpStatus.OK);
+});
+
+test('a link that was replaced can still ask for another after Better Auth looks for a code', async () => {
+  await signUp();
+  const first = await getNewestLink(1);
+  await askForNewLink(first);
+  await getNewestLink(2);
+  const { internalAdapter } = await app.get<BetterAuth>(BETTER_AUTH).$context;
+  await internalAdapter.findVerificationValue('any');
   await askForNewLink(first);
 
   expect((await confirm(await getNewestLink(3))).status).toBe(HttpStatus.OK);
