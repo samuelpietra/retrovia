@@ -39,8 +39,11 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 
 Moving to another of these screens is a drive: the signs go over the car, and the next one grows from the end of the road. Going back plays it in reverse. Only the signs and the dashes move, for a second and a half at most, and they stop together. A sign that waits its turn is invisible, not small.
 
-The kind of sign says what the screen is about: a guide sign to go somewhere, and an orange diamond, used for what is temporary, to confirm the email. Red and white signs are orders, so they would look like the person did something wrong.
+The kind of sign says what the screen is about: a guide sign to go somewhere, and an orange one for what is temporary: a diamond to confirm the email, and a board over a barricade when a screen can't open. Red and white signs are orders, so they would look like the person did something wrong.
 
+The error page is the only one that brings the highway to someone who is signed in. It is rare and takes the place of the whole screen.
+
+- A sign on two posts has both on the grass, never on the asphalt. The road widens as it comes down, so check where each post ends, on a phone too.
 - The scene is measured from the middle of the road, so a wider window only shows more landscape. It has one drawing for phones and one from 760 px.
 - From 2400 px wide and 1250 px tall, all of it is 50% larger. On a 3440 px monitor, the form grows from 380 to 570 px.
 - The `on-asphalt` class gives the generic components their colors on the road. The asphalt is dark enough for a light red to be read on it, at 4.5:1 or more. The main action is yellow.
@@ -55,7 +58,7 @@ The kind of sign says what the screen is about: a guide sign to go somewhere, an
 - Gradients, glows, shadows, glass, cards inside cards.
 - Small capitals above titles, decorative numbering, badges without a real state, sparkle icons.
 - Red for anything other than an error, something overdue, signing out or deleting.
-- Drawn cars, road textures or more street elements than the ones above. The highway stays outside, on the signed-out screens.
+- Drawn cars, road textures or more street elements than the ones above. The highway stays outside, on the signed-out screens and the error page.
 - A subtitle that repeats what the screen already shows.
 
 ## Tokens
@@ -99,6 +102,17 @@ A request takes time, and nobody should be able to act twice in the meantime.
 - **Filling in a form.** The button stays grey and disabled until every required field is right, so each error has to show up when the person leaves the field. A text field can have a clear button, turned on with `onClear`. Tab skips it.
 - **Saving a form.** Everything that can be tapped is off: the fields, the text buttons and the way out. The button turns grey, shows a spinner and says what is happening. It keeps the focus.
 - **Loading a whole screen.** Not decided yet.
+
+## When something breaks
+
+The error page only takes over when nothing is left to show: the code of the screen broke, or the data the whole screen depends on didn't come. It has one text for every cause.
+
+- **A form that wasn't sent** stays open, with what the person typed and the answer next to the button.
+- **A part that didn't load** leaves the rest of the screen in place. How that part says so is decided on the first screen that has one.
+
+| Error page                           | Error page, dark theme, on a computer                        |
+| ------------------------------------ | ------------------------------------------------------------ |
+| ![Error page](docs/design/error.png) | ![Error page on a computer](docs/design/error-wide-dark.png) |
 
 ## Confirming
 
