@@ -1,11 +1,13 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import { Gantry } from '@/components/gantry';
 import type { Screen } from '../entrance';
 
+const SIGN_IN = { to: 'signIn', href: '/sign-in' } as const;
 const EXITS = {
   signIn: { to: 'signUp', href: '/sign-up' },
-  signUp: { to: 'signIn', href: '/sign-in' },
+  signUp: SIGN_IN,
+  forgotPassword: SIGN_IN,
 } as const;
 
 type EntranceSignProps = {
@@ -13,8 +15,7 @@ type EntranceSignProps = {
   titleRef?: Ref<HTMLHeadingElement>;
 };
 
-/** Both screens draw both signs, because the car drives from one to the other. */
-export function EntranceSign({ name, titleRef }: EntranceSignProps) {
+function EntranceSign({ name, titleRef }: EntranceSignProps) {
   const t = useTranslations();
   const { to, href } = EXITS[name];
 
@@ -26,3 +27,15 @@ export function EntranceSign({ name, titleRef }: EntranceSignProps) {
     />
   );
 }
+
+/** Each screen draws the sign of the others too, because the car drives between them. */
+export const entranceSigns: Record<
+  Screen,
+  (title?: Ref<HTMLHeadingElement>) => ReactNode
+> = {
+  signIn: (title) => <EntranceSign name="signIn" titleRef={title} />,
+  signUp: (title) => <EntranceSign name="signUp" titleRef={title} />,
+  forgotPassword: (title) => (
+    <EntranceSign name="forgotPassword" titleRef={title} />
+  ),
+};

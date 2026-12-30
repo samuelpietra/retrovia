@@ -6,45 +6,48 @@ import {
   type FormEvent,
 } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { SignIn, signInSchema } from '@retrovia/shared/schemas/sign-in';
-import type { SignUp, signUpSchema } from '@retrovia/shared/schemas/sign-up';
+import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { useForm } from 'react-hook-form';
+import type { ZodMiniType } from 'zod/mini';
 import { getFieldErrorCodes } from '@/lib/api/field-errors';
 
-type Account = SignUp & SignIn;
+type Account = SignUp;
 type FieldName = keyof Account;
 
 const FIELDS: FieldName[] = ['email', 'password'];
 
-type AccountFormOptions = {
-  schema: typeof signUpSchema | typeof signInSchema;
+type AccountFormOptions<Values extends Partial<Account>> = {
+  /** Has the fields that this form shows. */
+  schema: ZodMiniType<Values, Values>;
   /** The text for an error code, from the form's own check or from the API. */
   errorText: (field: FieldName, value: unknown, code?: string) => string;
   defaultEmail: string;
   apiError: unknown;
   onEdit: (email: string) => void;
-  onSubmit: (account: Account) => void;
+  onSubmit: (account: Values) => void;
 };
+
+export type AccountFormState = ReturnType<typeof useAccountForm>;
 
 /**
  * An error shows up when the person leaves the field, and follows each key
  * until it is fixed. The API's own errors land on the same fields.
  */
-export function useAccountForm({
+export function useAccountForm<Values extends Partial<Account>>({
   schema,
   errorText,
   defaultEmail,
   apiError,
   onEdit,
   onSubmit,
-}: AccountFormOptions) {
+}: AccountFormOptions<Values>) {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const form = useForm<Account>({
     // Without defaults, the form keeps what was typed before the page was ready.
     defaultValues: defaultEmail ? { email: defaultEmail } : undefined,
     reValidateMode: 'onSubmit',
     resolver: zodResolver(
-      schema,
+      schema as ZodMiniType<Account, Account>,
       {
         error: ({ path, input, code }) =>
           errorText(path?.[0] as FieldName, input, code),
@@ -81,7 +84,7 @@ export function useAccountForm({
     void form.handleSubmit((account) => {
       // Enter leaves the focus on a field that is about to be disabled.
       button?.focus();
-      onSubmit(account);
+      onSubmit(account as Partial<Account> as Values);
     })(event);
   }
 

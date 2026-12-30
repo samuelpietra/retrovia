@@ -3,12 +3,15 @@ import { signInSchema, type SignIn } from '@retrovia/shared/schemas/sign-in';
 import { useTranslations } from 'next-intl';
 import {
   AccountForm,
+  EmailField,
+  PasswordField,
   useAccountForm,
   useEmailErrorText,
 } from '../../../_components/account-form';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
 import { ApiError } from '@/lib/api/api-error';
 import { HttpStatus } from '@/lib/api/http-status';
+import { ForgotPasswordLink } from '../forgot-password-link';
 
 type SignInFormProps = {
   defaultEmail: string;
@@ -55,11 +58,17 @@ export function SignInForm({
   return (
     <AccountForm
       form={form}
-      defaultEmail={defaultEmail}
       saving={saving}
       submitText={t('title')}
       savingText={t('saving')}
       error={getErrorText()}
-    />
+    >
+      <EmailField form={form} defaultValue={defaultEmail} />
+      <PasswordField
+        form={form}
+        autoComplete="current-password"
+        aside={<ForgotPasswordLink blocked={saving} />}
+      />
+    </AccountForm>
   );
 }

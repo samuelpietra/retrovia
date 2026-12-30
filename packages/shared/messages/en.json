@@ -18,6 +18,24 @@
     "emailMissing": "Enter your email",
     "emailInvalid": "Invalid email"
   },
+  "choosePassword": {
+    "hint": "At least {min} characters",
+    "missing": "Choose a password",
+    "notPlain": "No spaces or accents",
+    "short": "At least {min} characters",
+    "long": "At most {max} characters",
+    "common": "This password is too common",
+    "tip": {
+      "open": "Tip",
+      "title": "Password tip",
+      "description": "Avoid short and obvious passwords. Here is a suggestion:",
+      "use": "Use this one",
+      "close": "Close"
+    }
+  },
+  "checkEmail": {
+    "change": "Change the email"
+  },
   "signIn": {
     "title": "Sign in",
     "saving": "Signing in",
@@ -28,29 +46,37 @@
   },
   "signUp": {
     "title": "Sign up",
-    "passwordHint": "At least {min} characters",
     "saving": "Signing up",
     "closed": "Sign-up is closed for now.",
-    "errors": {
-      "passwordMissing": "Choose a password",
-      "passwordNotPlain": "No spaces or accents",
-      "passwordShort": "At least {min} characters",
-      "passwordLong": "At most {max} characters",
-      "passwordCommon": "This password is too common"
-    },
-    "tip": {
-      "open": "Tip",
-      "title": "Password tip",
-      "description": "Avoid short and obvious passwords. Here is a suggestion:",
-      "use": "Use this one",
-      "close": "Close"
-    },
     "sent": {
       "title": "Confirm email",
       "to": "Email sent to",
-      "next": "Activate your account within {hours} hours. If it already exists, the email has sign-in instructions.",
-      "change": "Change the email"
+      "next": "Activate your account within {hours} hours. If it already exists, the email has sign-in instructions."
     }
+  },
+  "forgotPassword": {
+    "title": "Forgot password",
+    "submit": "Send link",
+    "saving": "Sending",
+    "sent": {
+      "title": "Check your email",
+      "to": "If the account exists, the link went to",
+      "next": "It works once, for {minutes} minutes."
+    }
+  },
+  "newPassword": {
+    "title": "New password",
+    "submit": "Change password",
+    "saving": "Changing",
+    "changed": {
+      "title": "Password changed",
+      "text": "Every device was signed out."
+    },
+    "newLink": "Ask for another link"
+  },
+  "linkExpired": {
+    "title": "Link expired",
+    "text": "Use the latest link or ask for another."
   },
   "confirmEmail": {
     "waiting": "Confirming",
@@ -59,12 +85,8 @@
       "title": "Email confirmed",
       "text": "Your account is ready."
     },
-    "expired": {
-      "title": "Link expired",
-      "text": "Use the latest link or ask for another.",
-      "sent": "Email sent. Open the new link."
-    },
-    "newLink": "Send another link"
+    "newLink": "Send another link",
+    "sent": "Email sent. Open the new link."
   },
   "errorPage": {
     "title": "Something went wrong",

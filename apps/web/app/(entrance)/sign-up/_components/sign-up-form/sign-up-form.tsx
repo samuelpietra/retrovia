@@ -1,15 +1,16 @@
 import { useTranslations } from 'next-intl';
+import { signUpSchema, type SignUp } from '@retrovia/shared/schemas/sign-up';
 import {
-  PASSWORD_MIN_LENGTH,
-  signUpSchema,
-  type SignUp,
-} from '@retrovia/shared/schemas/sign-up';
-import { AccountForm, useAccountForm } from '../../../_components/account-form';
+  AccountForm,
+  EmailField,
+  NewPasswordField,
+  useAccountForm,
+  useEmailErrorText,
+  useNewPasswordErrorText,
+} from '../../../_components/account-form';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
 import { ApiError } from '@/lib/api/api-error';
 import { HttpStatus } from '@/lib/api/http-status';
-import { PasswordTip } from '../password-tip';
-import { useSignUpErrorText } from './use-sign-up-error-text';
 
 type SignUpFormProps = {
   defaultEmail: string;
@@ -30,9 +31,14 @@ export function SignUpForm({
 }: SignUpFormProps) {
   const t = useTranslations('signUp');
   const apiErrorText = useApiErrorText();
+  const emailErrorText = useEmailErrorText();
+  const passwordErrorText = useNewPasswordErrorText();
   const form = useAccountForm({
     schema: signUpSchema,
-    errorText: useSignUpErrorText(),
+    errorText: (field, value, code) =>
+      field === 'email'
+        ? emailErrorText(value, code)
+        : passwordErrorText(value, code),
     defaultEmail,
     apiError: error,
     onEdit,
@@ -49,17 +55,17 @@ export function SignUpForm({
   return (
     <AccountForm
       form={form}
-      defaultEmail={defaultEmail}
-      focusEmail={focusEmail}
-      newPassword
-      passwordHint={t('passwordHint', { min: PASSWORD_MIN_LENGTH })}
-      passwordAside={
-        <PasswordTip onUse={form.fillPassword} onUsed={form.focusPassword} />
-      }
       saving={saving}
       submitText={t('title')}
       savingText={t('saving')}
       error={getErrorText()}
-    />
+    >
+      <EmailField
+        form={form}
+        defaultValue={defaultEmail}
+        focused={focusEmail}
+      />
+      <NewPasswordField form={form} />
+    </AccountForm>
   );
 }

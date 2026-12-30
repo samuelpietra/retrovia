@@ -30,7 +30,7 @@ export function Gantry({ title, titleRef, exit }: GantryProps) {
     <>
       <Structure drawing={PHONE} className="gantry:hidden" />
       <Structure drawing={DESKTOP} className="hidden gantry:block" />
-      <div className="absolute start-0 top-12 -ms-39.5 flex w-79 items-start gap-3.5 gantry:top-16 gantry:-ms-79 gantry:w-158 gantry:gap-10">
+      <div className="absolute start-0 top-12 -ms-39.5 flex w-79 items-start gap-3.5 gantry:top-16 gantry:-ms-79 gantry:w-158 gantry:gap-6">
         <div className={cn(plate, 'h-33 flex-1 bg-sign-guide gantry:h-41')}>
           <div className={border}>
             <h1
@@ -52,7 +52,7 @@ export function Gantry({ title, titleRef, exit }: GantryProps) {
             href={exit.href}
             className={cn(
               plate,
-              'outline-on-sky mt-4.5 h-24 min-w-27 bg-sign-exit gantry:mt-5 gantry:h-31 gantry:min-w-55',
+              'outline-on-sky mt-4.5 h-24 min-w-27 bg-sign-exit gantry:mt-5 gantry:h-31 gantry:min-w-fit gantry:basis-55',
             )}
           >
             <span className={border}>
