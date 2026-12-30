@@ -104,6 +104,16 @@ A request takes time, and nobody should be able to act twice in the meantime.
 
 Anything that deletes or cannot be undone asks first, in a dialog. The dialog says what will be lost, the button repeats the action, and focus starts on the way out.
 
+There are two dialogs, because the web has two. The W3C keeps a role of its own, [`alertdialog`](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/), for a modal that interrupts and asks for an answer, so a screen reader can announce it differently. Radix follows the same split, and so do we:
+
+|                 | `Dialog`                                             | `AlertDialog`             |
+| --------------- | ---------------------------------------------------- | ------------------------- |
+| For             | Content the person can leave, such as a password tip | An answer before going on |
+| A click outside | Closes it                                            | Does nothing              |
+| Focus starts on | The first control                                    | The way out               |
+
+Underneath, Radix builds the second on the first. A ready-made confirmation, with its title and buttons, only becomes a component when a second screen asks the same way.
+
 ## Motion
 
 Little and short, and only to answer what the person did. A dialog takes under 300 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record. The lane dashes move while a sign-up is on its way.
