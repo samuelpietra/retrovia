@@ -1,8 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
-import type { IncomingHttpHeaders } from 'node:http';
 import {
   GoneException,
-  Inject,
   Injectable,
   Logger,
   type OnApplicationShutdown,
@@ -10,8 +8,7 @@ import {
 import type { Locale } from '@retrovia/shared';
 import { CONFIRMATION_LINK_HOURS } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
-import { fromNodeHeaders } from 'better-auth/node';
-import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
+import { AuthService } from '../auth/auth.service.js';
 import { EmailService } from '../email/email.service.js';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -54,7 +51,7 @@ export class AccountsService implements OnApplicationShutdown {
   private readonly unfinished = new Set<Promise<void>>();
 
   constructor(
-    @Inject(BETTER_AUTH) private readonly auth: BetterAuth,
+    private readonly auth: AuthService,
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
     private readonly accountEmails: AccountEmails,
@@ -153,22 +150,7 @@ export class AccountsService implements OnApplicationShutdown {
     });
     if (!signedUpHere) return { accountId, session: [] };
 
-    const { headers } = await this.auth.api.startSession({
-      body: { userId: accountId },
-      returnHeaders: true,
-    });
-    return { accountId, session: headers.getSetCookie() };
-  }
-
-  async isSignedIn(
-    accountId: string,
-    headers: IncomingHttpHeaders,
-  ): Promise<boolean> {
-    const current = await this.auth.api.getSession({
-      headers: fromNodeHeaders(headers),
-      query: { disableRefresh: true },
-    });
-    return current?.user.id === accountId;
+    return { accountId, session: await this.auth.startSession(accountId) };
   }
 
   /** Finds an expired or replaced link too, because it can ask for another. */

@@ -23,6 +23,23 @@ export default defineConfig([
     extends: [tseslint.configs.disableTypeChecked],
   },
   {
+    files: ['apps/api/src/**'],
+    ignores: ['apps/api/src/auth/**'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)(@?better-auth(/|$)|better-auth\\.js$)',
+              message: 'Only src/auth knows Better Auth. Use AuthService.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/web/**'],
     extends: [nextVitals],
     settings: { next: { rootDir: 'apps/web' } },

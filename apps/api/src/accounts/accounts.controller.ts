@@ -3,7 +3,6 @@ import {
   Controller,
   HttpCode,
   HttpStatus,
-  Inject,
   Post,
   Req,
   Res,
@@ -24,9 +23,8 @@ import {
   confirmationLinkSchema,
 } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
-import { createCookieGetter, parseCookies } from 'better-auth/cookies';
 import type { CookieOptions, Request, Response } from 'express';
-import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
+import { AuthService } from '../auth/auth.service.js';
 import { Public } from '../auth/public.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
 import { AccountsService, SIGN_UP_PROOF_MS } from './accounts.service.js';
@@ -42,10 +40,9 @@ export class AccountsController {
 
   constructor(
     private readonly accounts: AccountsService,
-    @Inject(BETTER_AUTH) auth: BetterAuth,
+    private readonly auth: AuthService,
   ) {
-    const { name, attributes } = createCookieGetter(auth.options)('sign_up');
-    const { secure } = attributes;
+    const { name, secure } = auth.describeCookie('sign_up');
     this.cookie = {
       name,
       options: { httpOnly: true, sameSite: 'lax', path: '/', secure },
@@ -106,13 +103,14 @@ export class AccountsController {
     @Res({ passthrough: true }) response: Response,
   ): Promise<ConfirmedEmailResponse> {
     const { name, options } = this.cookie;
-    const proof = parseCookies(headers.cookie ?? '').get(name);
+    const proof = this.auth.readCookie(headers, name);
     const { accountId, session } = await this.accounts.confirmEmail(
       token,
       proof,
     );
     if (session.length === 0) {
-      return { signedIn: await this.accounts.isSignedIn(accountId, headers) };
+      const current = await this.auth.getSession(headers);
+      return { signedIn: current?.accountId === accountId };
     }
 
     response.append('Set-Cookie', session);
