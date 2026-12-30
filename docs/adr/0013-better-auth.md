@@ -1,0 +1,57 @@
+# 13. Sign in with Better Auth, on our own routes and database
+
+2026-12-30
+
+## Context
+
+#8 is the first issue that needs a session. The first choice was [express-session](https://github.com/expressjs/session) with a small store of our own, and it was almost ready when the owner asked why a complete library had been left out.
+
+The answer didn't hold. The choice had been made by looking only at #8, while a code that expires (#82), passkeys (#83) and Google (#84) were already in the backlog, each asking for one more library. The other reason was the number of security advisories of Better Auth, and that number says little by itself:
+
+| Package                                                          | Advisories | Critical |
+| ---------------------------------------------------------------- | ---------- | -------- |
+| [Next.js](https://github.com/vercel/next.js), already in use     | 84         | 7        |
+| [Better Auth](https://github.com/better-auth/better-auth)        | 27         | 3        |
+| [Auth.js](https://github.com/nextauthjs/next-auth) (`next-auth`) | 14         | 3        |
+| express-session                                                  | 0          | 0        |
+
+They were counted on 2026-12-30 in npm's advisory database, over every published version. The version in use, 1.7.32, has none. By their titles, about 19 of the 27 are about extras that Retrovia doesn't turn on, such as signing in by phone. express-session has zero because it only keeps sessions: everything else would be our code, with nobody outside looking for mistakes in it.
+
+## Decision
+
+**[Better Auth](https://better-auth.com) takes care of sessions and of checking the password.** It runs inside our API and stores everything in our PostgreSQL.
+
+- **Only what Retrovia already needs is on.** Passkeys, Google and the code that expires stay in the backlog, each with its own issue and its own yes from the owner.
+- **Our routes call it, and its own routes stay closed.** It has [an API for the server](https://better-auth.com/docs/concepts/api), so a controller calls a function. The status codes, the API docs, the generated client and the screens stay as they are, and a route that nobody asked for is never open. It also needs no adapter for Nest: the one that exists is [maintained by the community](https://better-auth.com/docs/integrations/nestjs).
+- **The tables have its names and columns**: `User`, `Account`, `Session` and `Verification`. It checks them, and refuses to work when one is missing. `Account` there is a way to sign in, such as a password, while the screens and the API still say "account" for the person's.
+- **The password keeps its Argon2id hash** from [ADR 5](0005-accounts.md), in place of the scrypt that comes with the library.
+- **A session ends after 30 days without use**, and using the app renews it at most once a day. The library does both with two settings. There is no limit for someone who keeps using it.
+- **Every session of a person can end at once.** Tested with more than one browser in the same account: signing out everywhere and resetting the password ended every session on the next request. Changing the password can do the same or keep the one in use. This was the owner's condition for the change.
+
+Signing up and confirming the email stay as our code, on the new tables, because the library is weaker in two points of [ADR 12](0012-email.md):
+
+- When someone signs up again before confirming, it keeps the first password. With ours, the newest one wins, so a stranger who signs up first with someone's address doesn't hold it.
+- Its link confirms the email as soon as it is opened, by a person or by a mail scanner, and a new link doesn't cancel the previous one.
+
+### Who uses it
+
+[Rallly](https://github.com/lukevella/rallly), [Formbricks](https://github.com/formbricks/formbricks), [Dokploy](https://github.com/Dokploy/dokploy) and [Novu](https://github.com/novuhq/novu) have it in their `package.json`. Novu is the closest to this repository, with an API in NestJS. It has around [20 million downloads a week](https://socket.dev/npm/package/better-auth), and its team [joined Vercel](https://better-auth.com/blog/better-auth-joins-vercel) in July 2026.
+
+### What the change costs
+
+Before it, the accounts were 947 of the 6,860 lines of the project, tests included. The tables change and so do the lines that read and write them. No screen, text, email or address changes. Nobody has a real account yet, so nobody has to sign in again.
+
+Leaving it later is possible: the accounts and the hashes are in our database, in an open format, and only the API knows the library. What would be lost are the open sessions.
+
+## Alternatives
+
+- **express-session with our own store.** It does what #8 asks with fewer packages: Better Auth brings 16 others. Each new way to sign in would need its own library and its own glue, in the part of the app where a mistake costs the most. Changing after people have accounts would cost much more than now.
+- **Auth.js.** With an email and a password it [only works with JWT](https://github.com/nextauthjs/next-auth/blob/main/packages/core/src/providers/credentials.ts), so a session couldn't be ended from the server. It is now maintained by the Better Auth team, who [recommend Better Auth for new projects](https://better-auth.com/blog/authjs-joins-better-auth).
+- **`@nestjs/authentication`.** It is the official package, but its first stable version is from December 2026. The same reason kept `@nestjs/mail` out.
+- **A service, such as [Clerk](https://clerk.com/pricing).** Its free plan covers 50,000 people, but passkeys, a second factor and sessions longer than 7 days cost $25 a month. The accounts would live on someone else's servers.
+
+## Consequences
+
+- **It moves fast.** From November 24 to December 23 there were five versions with fixes. Dependabot brings them every week, and they can't wait.
+- A choice that lasts now starts by reading every open issue on the same subject, backlog included, and says what leaving it would cost. The rule is in [AGENTS.md](../../AGENTS.md).
+- The limit of tries for each email is ours, because the library counts tries only on its own routes, and by IP address.
