@@ -127,10 +127,24 @@ export class AccountsService implements OnApplicationShutdown {
     );
   }
 
-  async setPassword({ token, password }: NewPassword): Promise<void> {
-    if (!(await this.auth.setPassword(token, password))) {
+  async setPassword(
+    { token, password }: NewPassword,
+    locale: Locale,
+  ): Promise<void> {
+    const accountId = await this.auth.setPassword(token, password);
+    if (!accountId) {
       throw new GoneException('The link expired, was used or was replaced');
     }
+
+    // So the person notices when it was someone else.
+    this.runAfterAnswer(
+      this.prisma.user.findUnique({ where: { id: accountId } }),
+      ({ email }) =>
+        this.emailService.send(
+          email,
+          this.accountEmails.writePasswordChanged(locale),
+        ),
+    );
   }
 
   /** Gives the cookies of a session too, if this is the browser that signed up. */

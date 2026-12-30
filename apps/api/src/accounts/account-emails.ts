@@ -22,6 +22,11 @@ export class AccountEmails {
   private readonly confirmPage = new URL('/confirm-email', this.signInPage);
   private readonly newPasswordPage = new URL('/new-password', this.signInPage);
 
+  private readonly forgotPasswordPage = new URL(
+    '/forgot-password',
+    this.signInPage,
+  );
+
   writeConfirmation(locale: Locale, token: string): Email {
     const { note, ...others } = texts[locale].confirmEmail;
     return writeEmail(
@@ -43,6 +48,15 @@ export class AccountEmails {
         note: note.replace('{minutes}', String(PASSWORD_LINK_MINUTES)),
       },
       addToken(this.newPasswordPage, token),
+    );
+  }
+
+  /** The button leads someone who didn't do it to take the account back. */
+  writePasswordChanged(locale: Locale): Email {
+    return writeEmail(
+      locale,
+      texts[locale].passwordChanged,
+      this.forgotPasswordPage,
     );
   }
 

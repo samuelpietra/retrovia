@@ -274,7 +274,7 @@
         },
         "responses": {
           "204": {
-            "description": "The new password works, and every session of the account ended. Nobody is signed in by this."
+            "description": "The new password works, and every session of the account ended. Nobody is signed in by this, and an email says it happened."
           },
           "400": {
             "description": "The body is not valid JSON."

@@ -29,8 +29,11 @@ function getSecret(webUrl: string) {
 // The name Better Auth gives to a link that sets a new password.
 const PASSWORD_LINK = 'reset-password';
 
-/** The library gives the token to a function, and this takes it to who asked. */
-export const newToken = new AsyncLocalStorage<{ token?: string }>();
+/** The library gives these to functions, and this takes them to who asked. */
+export const passwordLink = new AsyncLocalStorage<{
+  token?: string;
+  accountId?: string;
+}>();
 
 export async function deletePasswordLinks(
   prisma: PrismaService,
@@ -82,11 +85,14 @@ export function createBetterAuth(prisma: PrismaService) {
       resetPasswordTokenExpiresIn: PASSWORD_LINK_MINUTES * 60,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: ({ token }) => {
-        Object.assign(newToken.getStore() ?? {}, { token });
+        Object.assign(passwordLink.getStore() ?? {}, { token });
         return Promise.resolve();
       },
       // Any other link that was sent stops working too.
-      onPasswordReset: ({ user }) => deletePasswordLinks(prisma, user.id),
+      onPasswordReset: ({ user }) => {
+        Object.assign(passwordLink.getStore() ?? {}, { accountId: user.id });
+        return deletePasswordLinks(prisma, user.id);
+      },
       password: {
         hash: hashPassword,
         verify: ({ hash, password }) => checkPassword(password, hash),

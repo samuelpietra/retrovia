@@ -10,7 +10,7 @@ import {
   BETTER_AUTH,
   type BetterAuth,
   deletePasswordLinks,
-  newToken,
+  passwordLink,
 } from './better-auth.js';
 
 /** The person who is signed in and the session of this browser. */
@@ -113,24 +113,30 @@ export class AuthService {
   async createPasswordToken({ id, email }: User): Promise<string> {
     await deletePasswordLinks(this.prisma, id);
     const store: { token?: string } = {};
-    await newToken.run(store, () =>
+    await passwordLink.run(store, () =>
       this.auth.api.requestPasswordReset({ body: { email } }),
     );
     if (!store.token) throw new Error('Better Auth gave no token');
     return store.token;
   }
 
-  /** Ends every session of the account too. Says if the token still worked. */
-  async setPassword(token: string, newPassword: string): Promise<boolean> {
+  /** Ends every session of the account too. Gives it, if the token still worked. */
+  async setPassword(
+    token: string,
+    newPassword: string,
+  ): Promise<string | null> {
     try {
-      await this.auth.api.resetPassword({ body: { token, newPassword } });
-      return true;
+      const store: { accountId?: string } = {};
+      await passwordLink.run(store, () =>
+        this.auth.api.resetPassword({ body: { token, newPassword } }),
+      );
+      return store.accountId ?? null;
     } catch (error) {
       if (
         isAPIError(error) &&
         error.statusCode === Number(HttpStatus.BAD_REQUEST)
       ) {
-        return false;
+        return null;
       }
       throw error;
     }

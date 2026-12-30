@@ -108,6 +108,11 @@ test('the link sets a new password once, and ends every session', async () => {
   );
   expect((await signIn(OLD)).status).toBe(HttpStatus.UNAUTHORIZED);
   expect((await signIn(NEW)).status).toBe(HttpStatus.NO_CONTENT);
+  expect(await readNewest(3)).toEqual({
+    subject: 'Your password was changed',
+    page: '/forgot-password',
+    token: '',
+  });
 
   expect((await setPassword(token, 'another-long-password')).status).toBe(
     HttpStatus.GONE,
@@ -126,6 +131,8 @@ test('an expired link changes nothing', async () => {
   });
   expect((await setPassword(token)).status).toBe(HttpStatus.GONE);
   expect((await signIn(OLD)).status).toBe(HttpStatus.NO_CONTENT);
+  await app.close();
+  expect(await getEmails(email)).toHaveLength(2);
 });
 
 test('only the newest link works', async () => {

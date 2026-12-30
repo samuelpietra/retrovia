@@ -192,7 +192,7 @@ export class AccountsController {
   @ApiOperation({ summary: 'Set a new password with the link in the email' })
   @ApiNoContentResponse({
     description:
-      'The new password works, and every session of the account ended. Nobody is signed in by this.',
+      'The new password works, and every session of the account ended. Nobody is signed in by this, and an email says it happened.',
   })
   @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
   @ApiGoneResponse({
@@ -206,7 +206,8 @@ export class AccountsController {
   })
   setPassword(
     @Body({ schema: newPasswordSchema }) body: NewPassword,
+    @Language() locale: Locale,
   ): Promise<void> {
-    return this.accounts.setPassword(body);
+    return this.accounts.setPassword(body, locale);
   }
 }
