@@ -38,7 +38,7 @@ OWASP asks people to [type the new password twice on a reset](https://cheatsheet
 ## Alternatives
 
 - **The `argon2` package.** It does the same work with one more native dependency to keep up to date. Node has [Argon2 built in](https://nodejs.org/api/crypto.html#cryptoargon2algorithm-parameters-callback), and what is left to write is the text that holds the settings, the salt and the hash.
-- **scrypt**, which Nest's authentication package uses. OWASP recommends it only where Argon2id is not available.
+- **scrypt**, which Nest's authentication package and [Better Auth](0013-better-auth.md) use. OWASP recommends it only where Argon2id is not available.
 - **Asking [Have I Been Pwned](https://haveibeenpwned.com/API/v3#PwnedPasswords) about each password.** It knows many more leaked passwords, but sign-up would depend on another service being up.
 - **`409` for a repeated email.** It helps someone who forgot they signed up, and tells everyone else too.
 - **Hashing or encrypting the password in the browser.** The hash would become the password: whoever copies it can sign in with it. The API also couldn't check the length or the list of common passwords. HTTPS already encrypts the whole request, and OWASP and NIST ask for an encrypted connection. Production requires it (#6).
