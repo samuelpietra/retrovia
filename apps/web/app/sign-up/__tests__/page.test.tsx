@@ -48,7 +48,7 @@ test('sends the account and says which inbox to open', async () => {
   expect(screen.queryByRole('link')).toBeNull();
   expect(document.activeElement).toBe(title);
   expect(document.body.textContent).toContain(
-    'We sent an email to' + 'ana@example.com',
+    'Email sent to' + 'ana@example.com',
   );
   expect(request).toHaveBeenCalledOnce();
   expect(request.mock.calls[0]).toMatchObject([

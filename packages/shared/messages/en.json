@@ -37,8 +37,8 @@
     },
     "sent": {
       "title": "Confirm email",
-      "to": "We sent an email to",
-      "next": "Open the link within 24 hours to activate your account. If this address already has one, the email says how to sign in.",
+      "to": "Email sent to",
+      "next": "Activate your account within 24 hours. If it already exists, the email has sign-in instructions.",
       "change": "Change the email"
     }
   },

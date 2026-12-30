@@ -37,8 +37,8 @@
     },
     "sent": {
       "title": "Confirmar e-mail",
-      "to": "Mandamos um e-mail pra",
-      "next": "Abra o link em até 24 horas pra ativar a conta. Se este endereço já tiver uma, a mensagem diz como entrar.",
+      "to": "E-mail enviado para",
+      "next": "Ative sua conta em até 24 horas. Caso o usuário já exista, haverá instruções de login.",
       "change": "Corrigir o e-mail"
     }
   },
