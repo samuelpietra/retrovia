@@ -5,18 +5,39 @@ import { WEB_URL } from '../environment.ts';
 
 const ATTACKER = 'http://attacker.example';
 
-function collectErrors(page: Page) {
+function collectPolicyErrors(page: Page) {
   const errors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') {
+    if (message.text().includes('Content Security Policy')) {
       errors.push(message.text());
     }
   });
   return errors;
 }
 
+test('every page sends the policy, with a new code each time, and follows it', async ({
+  page,
+}) => {
+  const errors = collectPolicyErrors(page);
+  const codes = new Set<string>();
+  // Next looks for an image in the last one, and shows a page when there is none.
+  const paths = ['/', '/', '/sign-up', '/nowhere', '/_next/image/nowhere'];
+  for (const path of paths) {
+    const response = await page.goto(path);
+    const policy = response?.headers()['content-security-policy'];
+    codes.add(/'nonce-([^']+)'/.exec(policy ?? '')?.[1] ?? 'none');
+  }
+  expect(codes).not.toContain('none');
+  expect(codes.size).toBe(paths.length);
+
+  await page.goto('/sign-up');
+  await page.getByRole('button', { name: 'Tip' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('a script that is not part of Retrovia never runs', async ({ page }) => {
-  const errors = collectErrors(page);
+  const errors = collectPolicyErrors(page);
   await page.route(`${ATTACKER}/**`, (route) =>
     route.fulfill({
       contentType: 'text/javascript',
@@ -64,27 +85,26 @@ test('a text never runs as code', async ({ page }) => {
 });
 
 test('a page sends nothing to an unknown address', async ({ page }) => {
-  let received = false;
+  let received = 0;
   await page.route(`${ATTACKER}/**`, (route) => {
-    received = true;
+    received += 1;
     return route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' } });
   });
   await page.goto('/sign-up');
 
-  const answer = page.evaluate(
-    (address) =>
-      fetch(address)
-        .then(() => 'sent')
-        .catch(() => 'blocked'),
-    ATTACKER,
-  );
-
-  expect(await answer).toBe('blocked');
-  expect(received).toBe(false);
+  await page.evaluate(async (address) => {
+    await fetch(address).catch(() => undefined);
+    await new Promise((resolve) => {
+      const image = new Image();
+      image.onload = image.onerror = resolve;
+      image.src = `${address}/pixel.png`;
+    });
+  }, ATTACKER);
+  expect(received).toBe(0);
 });
 
 test('another site cannot show Retrovia in a frame', async ({ page }) => {
-  const errors = collectErrors(page);
+  const errors = collectPolicyErrors(page);
   // Chromium stops a made-up site from reaching localhost, so this one is real.
   const site = createServer((_request, response) => {
     response.setHeader('Content-Type', 'text/html');
