@@ -93,6 +93,7 @@ GitHub Actions runs the same nine on every pull request, and a red check blocks 
 | `AGENTS.md`           | How to work here, for a person or an AI                                                       |
 | `CODING_STANDARDS.md` | The rules for code and tests                                                                  |
 | `docs/adr`            | [Technical decisions](docs/adr/README.md) and the reasons for them                            |
+| `docs`                | The [threat model](docs/threat-model.md) of invoices and the public link                      |
 
 ## Test a flow in the browser
 
