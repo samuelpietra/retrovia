@@ -1,9 +1,6 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
-import type { BetterAuth } from './better-auth.js';
-
-/** The person who is signed in and the session of this browser. */
-export type SignedIn = BetterAuth['$Infer']['Session'];
+import type { SignedIn } from './auth.service.js';
 
 declare module 'express-serve-static-core' {
   interface Request {

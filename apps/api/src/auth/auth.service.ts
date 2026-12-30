@@ -1,0 +1,126 @@
+import type { IncomingHttpHeaders } from 'node:http';
+import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import type { SignIn } from '@retrovia/shared/schemas/sign-in';
+import { isAPIError } from 'better-auth/api';
+import { createCookieGetter, parseCookies } from 'better-auth/cookies';
+import { fromNodeHeaders } from 'better-auth/node';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { BETTER_AUTH, type BetterAuth } from './better-auth.js';
+
+/** The person who is signed in and the session of this browser. */
+export interface SignedIn {
+  accountId: string;
+  email: string;
+  sessionToken: string;
+}
+
+type SignInResult =
+  | { outcome: 'signedIn'; cookies: string[] }
+  | { outcome: 'wrong' }
+  | { outcome: 'unconfirmed' };
+
+/** All that the rest of the API knows about sessions. See docs/adr/0013-better-auth.md. */
+@Injectable()
+export class AuthService {
+  constructor(
+    @Inject(BETTER_AUTH) private readonly auth: BetterAuth,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  async signIn(body: SignIn): Promise<SignInResult> {
+    try {
+      const { headers } = await this.auth.api.signInEmail({
+        body,
+        returnHeaders: true,
+      });
+      return { outcome: 'signedIn', cookies: headers.getSetCookie() };
+    } catch (error) {
+      if (!isAPIError(error)) throw error;
+      const status = error.statusCode as HttpStatus;
+      if (status === HttpStatus.FORBIDDEN) return { outcome: 'unconfirmed' };
+      if (status < HttpStatus.INTERNAL_SERVER_ERROR) {
+        return { outcome: 'wrong' };
+      }
+      throw error;
+    }
+  }
+
+  /** Without the password, after another proof of who the person is. */
+  async startSession(accountId: string): Promise<string[]> {
+    const { headers } = await this.auth.api.startSession({
+      body: { userId: accountId },
+      returnHeaders: true,
+    });
+    return headers.getSetCookie();
+  }
+
+  async getSession(headers: IncomingHttpHeaders): Promise<SignedIn | null> {
+    const current = await this.auth.api.getSession({
+      headers: fromNodeHeaders(headers),
+      query: { disableRefresh: true },
+    });
+    return current && toSignedIn(current);
+  }
+
+  /** Once a day, the session is renewed and so is its cookie. */
+  async continueSession(
+    headers: IncomingHttpHeaders,
+  ): Promise<{ signedIn: SignedIn; cookies: string[] } | null> {
+    try {
+      const current = await this.auth.api.getSession({
+        headers: fromNodeHeaders(headers),
+        returnHeaders: true,
+      });
+      return (
+        current.response && {
+          signedIn: toSignedIn(current.response),
+          cookies: current.headers.getSetCookie(),
+        }
+      );
+    } catch (error) {
+      // The session ended while it was being renewed.
+      if (
+        isAPIError(error) &&
+        error.statusCode === Number(HttpStatus.UNAUTHORIZED)
+      ) {
+        return null;
+      }
+      throw error;
+    }
+  }
+
+  /** Gives the cookies that erase the ones of the session. */
+  async signOut(
+    { sessionToken }: SignedIn,
+    headers: IncomingHttpHeaders,
+  ): Promise<string[]> {
+    // Better Auth says it signed out even when the database fails to delete.
+    await this.prisma.session.deleteMany({ where: { token: sessionToken } });
+    const answer = await this.auth.api.signOut({
+      headers: fromNodeHeaders(headers),
+      returnHeaders: true,
+    });
+    return answer.headers.getSetCookie();
+  }
+
+  /** The name and the protection follow the ones of the session's cookie. */
+  describeCookie(cookie: string): { name: string; secure?: boolean } {
+    const { name, attributes } = createCookieGetter(this.auth.options)(cookie);
+    return { name, secure: attributes.secure };
+  }
+
+  readCookie(headers: IncomingHttpHeaders, name: string): string | undefined {
+    return parseCookies(headers.cookie ?? '').get(name);
+  }
+}
+
+function toSignedIn({
+  user,
+  session,
+}: BetterAuth['$Infer']['Session']): SignedIn {
+  return {
+    accountId: user.id,
+    email: user.email,
+    sessionToken: session.token,
+  };
+}
