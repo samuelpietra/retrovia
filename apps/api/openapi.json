@@ -39,7 +39,7 @@
         },
         "responses": {
           "202": {
-            "description": "The sign-up was accepted. The answer is the same when the email already has an account, which stays as it was."
+            "description": "The sign-up was accepted, and an email is on its way. The answer is the same when the email already has an account. A confirmed one stays as it was."
           },
           "400": {
             "description": "The body is not valid JSON."
@@ -59,6 +59,112 @@
           }
         },
         "summary": "Create an account with an email and a password",
+        "tags": [
+          "Accounts"
+        ]
+      }
+    },
+    "/accounts/confirmation": {
+      "post": {
+        "operationId": "confirmEmail",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "token": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "accountId",
+                  "token"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The account is active. It may have been active before."
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "410": {
+            "description": "The link expired, or a newer one replaced it."
+          },
+          "422": {
+            "description": "The values are not from a link.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Activate an account with the link in the email",
+        "tags": [
+          "Accounts"
+        ]
+      }
+    },
+    "/accounts/confirmation-link": {
+      "post": {
+        "operationId": "sendConfirmationLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "accountId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  }
+                },
+                "required": [
+                  "accountId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "A new link is on its way, and the previous one stops working. The answer is the same when the account is already confirmed or does not exist, and then no email is sent."
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "422": {
+            "description": "The account is not a valid id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Send another link to confirm the email",
         "tags": [
           "Accounts"
         ]

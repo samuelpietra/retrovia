@@ -68,16 +68,15 @@ test('stores the account with a hash in place of the password', async () => {
   expect(JSON.stringify(account)).not.toContain(driver.password);
 });
 
-test('a repeated email gets the same answer and changes nothing', async () => {
+test('a repeated email gets the same answer and creates no other account', async () => {
   const firstAnswer = await signUp(driver);
-  const accounts = await getAccounts();
   const repeatedAnswer = await signUp({
     email: 'Driver@Example.com',
     password: 'another-long-password',
   });
 
   expect(repeatedAnswer).toEqual(firstAnswer);
-  expect(await getAccounts()).toEqual(accounts);
+  expect(await getAccounts()).toHaveLength(1);
 });
 
 test('a repeated email waits for the slow hash too, so the time reveals nothing', async () => {
