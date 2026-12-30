@@ -32,7 +32,7 @@ export function LanguageSwitcher() {
   return (
     <Field
       label={t('label')}
-      error={failed && <span role="alert">{t('error')}</span>}
+      error={failed ? <span role="alert">{t('error')}</span> : null}
     >
       <RadioGroup
         value={selected}

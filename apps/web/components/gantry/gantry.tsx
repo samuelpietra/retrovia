@@ -47,7 +47,7 @@ export function Gantry({ title, titleRef, exit }: GantryProps) {
             />
           </div>
         </div>
-        {exit && (
+        {exit ? (
           <Link
             href={exit.href}
             className={cn(
@@ -66,7 +66,7 @@ export function Gantry({ title, titleRef, exit }: GantryProps) {
               />
             </span>
           </Link>
-        )}
+        ) : null}
       </div>
     </>
   );
