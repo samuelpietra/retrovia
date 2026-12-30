@@ -107,11 +107,113 @@ test('an account is inactive until the link in the email is opened', async () =>
 
   const link = await getNewestLink(1);
   expect(await confirm(link)).toEqual({
-    status: HttpStatus.NO_CONTENT,
-    body: '',
+    status: HttpStatus.OK,
+    body: JSON.stringify({ signedIn: false }),
   });
   expect((await getAccount()).emailVerified).toBe(true);
 });
+
+/** What a browser does with the cookies of an answer. */
+function openBrowser() {
+  const cookies = new Map<string, string>();
+  return async (path: string, body?: object, method?: string) => {
+    const response = await fetch(`${await app.getUrl()}${path}`, {
+      method: method ?? (body ? 'POST' : 'GET'),
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: [...cookies].map((cookie) => cookie.join('=')).join('; '),
+      },
+      body: body && JSON.stringify(body),
+    });
+    for (const cookie of response.headers.getSetCookie()) {
+      const [, name = '', value = ''] = /^([^=]+)=([^;]*)/.exec(cookie) ?? [];
+      if (value) cookies.set(name, value);
+      else cookies.delete(name);
+    }
+    return {
+      status: response.status as HttpStatus,
+      body: await response.text(),
+      cookies: [...cookies.keys()],
+    };
+  };
+}
+
+const signedIn = JSON.stringify({ signedIn: true });
+const signedOut = JSON.stringify({ signedIn: false });
+const password = 'green-fox-in-the-garage';
+
+test('the browser that signed up is signed in by the link', async () => {
+  const browser = openBrowser();
+  await browser('/accounts', { email, password });
+  const link = await getNewestLink(1);
+
+  expect(await browser('/accounts/confirmation', link)).toEqual({
+    status: HttpStatus.OK,
+    body: signedIn,
+    cookies: ['__Secure-retrovia.session_token'],
+  });
+  expect((await browser('/session')).body).toBe(JSON.stringify({ email }));
+});
+
+test('opening the link again after signing out does not sign in', async () => {
+  const browser = openBrowser();
+  await browser('/accounts', { email, password });
+  const link = await getNewestLink(1);
+  await browser('/accounts/confirmation', link);
+  await browser('/session', undefined, 'DELETE');
+
+  expect((await browser('/accounts/confirmation', link)).body).toBe(signedOut);
+  expect((await browser('/session')).status).toBe(HttpStatus.UNAUTHORIZED);
+});
+
+test('another browser is not signed in by the link, even if it opens it first', async () => {
+  const signUpBrowser = openBrowser();
+  const otherBrowser = openBrowser();
+  await signUpBrowser('/accounts', { email, password });
+  await otherBrowser('/accounts', { email: `other-${email}`, password });
+  const link = await getNewestLink(1);
+
+  expect((await otherBrowser('/accounts/confirmation', link)).body).toBe(
+    signedOut,
+  );
+  expect((await otherBrowser('/session')).status).toBe(HttpStatus.UNAUTHORIZED);
+  expect((await signUpBrowser('/accounts/confirmation', link)).body).toBe(
+    signedIn,
+  );
+});
+
+test('a browser is not signed in to a password that someone else chose', async () => {
+  const browser = openBrowser();
+  await browser('/accounts', { email, password });
+  await getNewestLink(1);
+  await signUp('another-long-password');
+
+  const link = await getNewestLink(2);
+  expect((await browser('/accounts/confirmation', link)).body).toBe(signedOut);
+});
+
+test('the cookies of a sign-up never tell that the email has an account', async () => {
+  const first = await fetchSignUpCookie();
+  await confirm(await getNewestLink(1));
+  const repeated = await fetchSignUpCookie();
+
+  const hideValue = (cookie: string) =>
+    cookie.replace(/=[\w-]{43};/, '=…;').replace(/Expires=[^;]+/, '');
+  expect(first).toMatch(
+    /^__Secure-retrovia.sign_up=[\w-]{43};.*HttpOnly; Secure/,
+  );
+  expect(hideValue(repeated)).toBe(hideValue(first));
+  expect(repeated).not.toBe(first);
+});
+
+async function fetchSignUpCookie() {
+  const response = await fetch(`${await app.getUrl()}/accounts`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  return response.headers.getSetCookie().join();
+}
 
 test('the database never has the token of the link', async () => {
   await signUp();
@@ -128,7 +230,7 @@ test('opening the link again works like the first time', async () => {
   await confirm(link);
   const account = await getAccount();
 
-  expect((await confirm(link)).status).toBe(HttpStatus.NO_CONTENT);
+  expect((await confirm(link)).status).toBe(HttpStatus.OK);
   expect(await getAccount()).toEqual(account);
 });
 
@@ -138,8 +240,8 @@ test('opening the link twice at the same moment works both times', async () => {
 
   const answers = await Promise.all([confirm(link), confirm(link)]);
   expect(answers.map(({ status }) => status)).toEqual([
-    HttpStatus.NO_CONTENT,
-    HttpStatus.NO_CONTENT,
+    HttpStatus.OK,
+    HttpStatus.OK,
   ]);
 });
 
@@ -156,7 +258,7 @@ test('an expired link activates nothing, and a new one does', async () => {
     HttpStatus.ACCEPTED,
   );
   const link = await getNewestLink(2);
-  expect((await confirm(link)).status).toBe(HttpStatus.NO_CONTENT);
+  expect((await confirm(link)).status).toBe(HttpStatus.OK);
 });
 
 test('a new link cancels the previous one', async () => {
@@ -166,7 +268,7 @@ test('a new link cancels the previous one', async () => {
   const newest = await getNewestLink(2);
 
   expect((await confirm(previous)).status).toBe(HttpStatus.GONE);
-  expect((await confirm(newest)).status).toBe(HttpStatus.NO_CONTENT);
+  expect((await confirm(newest)).status).toBe(HttpStatus.OK);
 });
 
 test('signing up again before confirming replaces the password and the link', async () => {
@@ -180,7 +282,7 @@ test('signing up again before confirming replaces the password and the link', as
   expect((await getAccount()).id).toBe(id);
   expect(await getPasswordHash()).not.toBe(passwordHash);
   expect((await confirm(previous)).status).toBe(HttpStatus.GONE);
-  expect((await confirm(newest)).status).toBe(HttpStatus.NO_CONTENT);
+  expect((await confirm(newest)).status).toBe(HttpStatus.OK);
 });
 
 test('signing up with a confirmed email changes nothing and says so by email', async () => {
@@ -235,7 +337,7 @@ test('accepts the id of the account in uppercase', async () => {
 
   expect(
     (await confirm({ accountId: accountId.toUpperCase(), token })).status,
-  ).toBe(HttpStatus.NO_CONTENT);
+  ).toBe(HttpStatus.OK);
 });
 
 test('an account whose password was not stored gets no link until the next sign-up', async () => {

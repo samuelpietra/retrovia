@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import {
   GoneException,
+  Inject,
   Injectable,
   Logger,
   type OnApplicationShutdown,
@@ -11,16 +12,18 @@ import {
   type ConfirmEmail,
 } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
+import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
 import { EmailService } from '../email/email.service.js';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AccountEmails } from './account-emails.js';
 import { hashPassword } from './password/hash-password.js';
+import { signPassword } from './sign-password.js';
 
 // The name Better Auth gives to signing in with a password.
 const PASSWORD_PROVIDER = 'credential';
 const TOKEN_BYTES = 32;
-const LINK_LIFETIME_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
+export const CONFIRMATION_LINK_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
 
 function getConfirmationKey(accountId: string) {
   return `confirm-email:${accountId.toLowerCase()}`;
@@ -36,6 +39,7 @@ export class AccountsService implements OnApplicationShutdown {
   private readonly unfinished = new Set<Promise<void>>();
 
   constructor(
+    @Inject(BETTER_AUTH) private readonly auth: BetterAuth,
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
     private readonly accountEmails: AccountEmails,
@@ -46,7 +50,8 @@ export class AccountsService implements OnApplicationShutdown {
     await Promise.all(this.unfinished);
   }
 
-  async signUp({ email, password }: SignUp, locale: Locale): Promise<void> {
+  /** Gives the proof, for this browser, of who chose the password. */
+  async signUp({ email, password }: SignUp, locale: Locale): Promise<string> {
     // Before looking for the account: a faster answer would reveal that it exists.
     const passwordHash = await hashPassword(password);
 
@@ -67,6 +72,7 @@ export class AccountsService implements OnApplicationShutdown {
           )
         : this.sendNewLink(user, locale, passwordHash),
     );
+    return signPassword(passwordHash);
   }
 
   async sendConfirmationLink(accountId: string, locale: Locale): Promise<void> {
@@ -79,7 +85,11 @@ export class AccountsService implements OnApplicationShutdown {
     }
   }
 
-  async confirmEmail({ accountId, token }: ConfirmEmail): Promise<void> {
+  /** Gives the cookies of a session, if this is the browser that signed up. */
+  async confirmEmail(
+    { accountId, token }: ConfirmEmail,
+    proof?: string,
+  ): Promise<string[]> {
     await this.prisma.$transaction(async (tx) => {
       // Changing the account first makes a new link for it wait for this one.
       const { count } = await tx.user.updateMany({
@@ -101,6 +111,23 @@ export class AccountsService implements OnApplicationShutdown {
         throw new GoneException('The link expired or was replaced');
       }
     });
+
+    const account = await this.prisma.account.findUnique({
+      where: {
+        providerId_accountId: {
+          providerId: PASSWORD_PROVIDER,
+          accountId: accountId.toLowerCase(),
+        },
+      },
+    });
+    if (!account?.password || proof !== signPassword(account.password)) {
+      return [];
+    }
+    const { headers } = await this.auth.api.startSession({
+      body: { userId: accountId },
+      returnHeaders: true,
+    });
+    return headers.getSetCookie();
   }
 
   /** Does nothing for an account that is already confirmed. */
@@ -135,7 +162,7 @@ export class AccountsService implements OnApplicationShutdown {
         data: {
           identifier,
           value: hashToken(token),
-          expiresAt: new Date(Date.now() + LINK_LIFETIME_MS),
+          expiresAt: new Date(Date.now() + CONFIRMATION_LINK_MS),
         },
       });
       return true;

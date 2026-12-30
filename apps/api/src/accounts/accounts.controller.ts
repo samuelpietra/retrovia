@@ -3,7 +3,10 @@ import {
   Controller,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
+  Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -11,7 +14,7 @@ import {
   ApiBadRequestResponse,
   ApiForbiddenResponse,
   ApiGoneResponse,
-  ApiNoContentResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
@@ -23,16 +26,33 @@ import {
   newConfirmationLinkSchema,
 } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
+import { createCookieGetter, parseCookies } from 'better-auth/cookies';
+import type { CookieOptions, Request, Response } from 'express';
+import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
 import { Public } from '../auth/public.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
-import { AccountsService } from './accounts.service.js';
+import { AccountsService, CONFIRMATION_LINK_MS } from './accounts.service.js';
+import { ConfirmedEmailResponse } from './confirmed-email.response.js';
 import { Language } from './language.decorator.js';
 import { SignUpOpenGuard } from './sign-up-open.guard.js';
 import { signUpSchema } from './sign-up.schema.js';
 
 @Controller('accounts')
 export class AccountsController {
-  constructor(private readonly accounts: AccountsService) {}
+  /** Tells which browser signed up. It looks the same for a repeated email. */
+  private readonly cookie: { name: string; options: CookieOptions };
+
+  constructor(
+    private readonly accounts: AccountsService,
+    @Inject(BETTER_AUTH) auth: BetterAuth,
+  ) {
+    const { name, attributes } = createCookieGetter(auth.options)('sign_up');
+    const { secure } = attributes;
+    this.cookie = {
+      name,
+      options: { httpOnly: true, sameSite: 'lax', path: '/', secure },
+    };
+  }
 
   @Public()
   @UseGuards(SignUpOpenGuard)
@@ -52,19 +72,26 @@ export class AccountsController {
       'The email is not valid, or the password breaks a rule or is one of the most used.',
     type: ValidationErrorResponse,
   })
-  signUp(
+  async signUp(
     @Body({ schema: signUpSchema }) body: SignUp,
     @Language() locale: Locale,
+    @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
-    return this.accounts.signUp(body, locale);
+    const proof = await this.accounts.signUp(body, locale);
+    response.cookie(this.cookie.name, proof, {
+      ...this.cookie.options,
+      maxAge: CONFIRMATION_LINK_MS,
+    });
   }
 
   @Public()
   @Post('confirmation')
-  @HttpCode(HttpStatus.NO_CONTENT)
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Activate an account with the link in the email' })
-  @ApiNoContentResponse({
-    description: 'The account is active. It may have been active before.',
+  @ApiOkResponse({
+    description:
+      'The account is active. It may have been active before. The browser that signed up is signed in too.',
+    type: ConfirmedEmailResponse,
   })
   @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
   @ApiGoneResponse({
@@ -75,10 +102,20 @@ export class AccountsController {
     description: 'The values are not from a link.',
     type: ValidationErrorResponse,
   })
-  confirmEmail(
+  async confirmEmail(
     @Body({ schema: confirmEmailSchema }) body: ConfirmEmail,
-  ): Promise<void> {
-    return this.accounts.confirmEmail(body);
+    @Req() { headers }: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<ConfirmedEmailResponse> {
+    const { name, options } = this.cookie;
+    const proof = parseCookies(headers.cookie ?? '').get(name);
+    const session = await this.accounts.confirmEmail(body, proof);
+    if (session.length === 0) return { signedIn: false };
+
+    response.append('Set-Cookie', session);
+    // After signing out here, the link must not open the account again.
+    response.clearCookie(name, options);
+    return { signedIn: true };
   }
 
   @Public()

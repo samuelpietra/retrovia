@@ -6,7 +6,7 @@ import { requireEnv } from '../config/require-env.js';
  * sign-up for the same address changes the password, so this stops matching.
  */
 export function signPassword(passwordHash: string): string {
-  return createHmac('sha256', requireEnv('SESSION_SECRET'))
+  return createHmac('sha256', requireEnv('BETTER_AUTH_SECRET'))
     .update(`sign-up:${passwordHash}`)
     .digest('base64url');
 }
