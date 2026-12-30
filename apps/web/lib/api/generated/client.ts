@@ -22,19 +22,9 @@ import type {
 
 import { fetchApi } from '../fetch-api';
 import type { ErrorType } from '../fetch-api';
-export interface SignUpDto {
-  email: string;
-  /**
-   * Any characters, spaces included. The most used passwords are refused.
-   * @minLength 12
-   * @maxLength 128
-   */
-  password: string;
-}
-
 export interface FieldError {
   field: string;
-  /** The name of the class-validator rule that failed. */
+  /** What is wrong: the code of the Zod issue, or one of ours, such as `common_password`. */
   code: string;
   message: string;
 }
@@ -66,6 +56,21 @@ export interface HealthResponse {
   status: HealthResponseStatus;
   database: HealthResponseDatabase;
 }
+
+export type SignUpBody = {
+  /**
+   * @maxLength 254
+   * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+   */
+  email: string;
+  /**
+   * 12 to 128 letters without accents, digits and symbols. The most used passwords are refused.
+   * @minLength 12
+   * @maxLength 128
+   * @pattern ^[!-~]*$
+   */
+  password: string;
+};
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
@@ -133,7 +138,7 @@ export const getSignUpUrl = () => {
  * @summary Create an account with an email and a password
  */
 export const signUp = async (
-  signUpDto: SignUpDto,
+  signUpBody: SignUpBody,
   options?: Parameters<typeof fetchApi>[1],
 ): Promise<void> => {
   return fetchApi<void>(getSignUpUrl(), {
@@ -143,7 +148,7 @@ export const signUp = async (
       { 'Content-Type': 'application/json' },
       options?.headers,
     ),
-    body: JSON.stringify(signUpDto),
+    body: JSON.stringify(signUpBody),
   });
 };
 
@@ -190,9 +195,9 @@ export const getSignUpMutationOptions = <
 export type SignUpMutationResult = NonNullable<
   Awaited<ReturnType<typeof signUp>>
 >;
-export type SignUpMutationBody = SignUpDto;
+export type SignUpMutationBody = SignUpBody;
 export type SignUpMutationError = ErrorType<void | ValidationErrorResponse>;
-export type SignUpMutationVariables = { data: SignUpDto };
+export type SignUpMutationVariables = { data: SignUpBody };
 
 /** @summary Create an account with an email and a password */
 export const useSignUp = <

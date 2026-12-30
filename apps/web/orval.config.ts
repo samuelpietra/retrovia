@@ -32,16 +32,6 @@ export default defineConfig({
     './lib/api/generated/client.ts',
     invalidations,
   ),
-  schemas: {
-    input: '../api/openapi.json',
-    output: {
-      target: './lib/api/generated/schemas.ts',
-      client: 'zod',
-      formatter: 'prettier',
-      // A fifth of the size of the full Zod in the browser.
-      override: { zod: { variant: 'mini' } },
-    },
-  },
   sample: generateHooks(
     './lib/api/__fixtures__/sample/openapi.json',
     './lib/api/__fixtures__/sample/generated/client.ts',
