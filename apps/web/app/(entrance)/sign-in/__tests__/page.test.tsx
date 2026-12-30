@@ -125,7 +125,7 @@ test('a wrong password says one thing, without pointing to a field', async () =>
 
 test.each([
   [HttpStatus.FORBIDDEN, "Your account can't do this."],
-  [HttpStatus.TOO_MANY_REQUESTS, 'Too many tries. Wait a minute'],
+  [HttpStatus.TOO_MANY_REQUESTS, 'Too many tries. Try again later'],
   [
     HttpStatus.INTERNAL_SERVER_ERROR,
     'Something broke on our side. Try again in a few minutes.',

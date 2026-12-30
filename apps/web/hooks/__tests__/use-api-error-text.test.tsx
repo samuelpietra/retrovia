@@ -18,7 +18,7 @@ test.each([
   [answered(HttpStatus.FORBIDDEN), "Your account can't do this."],
   [answered(HttpStatus.NOT_FOUND), 'This no longer exists.'],
   [answered(HttpStatus.UNPROCESSABLE_ENTITY), 'Check the highlighted fields.'],
-  [answered(HttpStatus.TOO_MANY_REQUESTS), 'Too many tries. Wait a minute'],
+  [answered(HttpStatus.TOO_MANY_REQUESTS), 'Too many tries. Try again later'],
   [
     answered(HttpStatus.INTERNAL_SERVER_ERROR),
     'Something broke on our side. Try again in a few minutes.',

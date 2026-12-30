@@ -15,8 +15,10 @@ import {
   ApiGoneResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiTooManyRequestsResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
+import { hours, SkipThrottle, Throttle } from '@nestjs/throttler';
 import type { Locale } from '@retrovia/shared';
 import {
   type ConfirmationLink,
@@ -26,6 +28,7 @@ import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import type { CookieOptions, Request, Response } from 'express';
 import { AuthService } from '../auth/auth.service.js';
 import { Public } from '../auth/public.decorator.js';
+import { LimitGuard } from '../security/limits.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
 import { AccountsService, SIGN_UP_PROOF_MS } from './accounts.service.js';
 import { ConfirmedEmailResponse } from './confirmed-email.response.js';
@@ -33,6 +36,12 @@ import { Language } from './language.decorator.js';
 import { SignUpOpenGuard } from './sign-up-open.guard.js';
 import { signUpSchema } from './sign-up.schema.js';
 
+// Each of these requests can send an email. Refused ones count too.
+const EMAILS_PER_ADDRESS = { address: { limit: 10, ttl: hours(1) } };
+const TOO_MANY =
+  'Too many requests from this IP address in an hour. `Retry-After` says how many seconds to wait.';
+
+@SkipThrottle({ email: true })
 @Controller('accounts')
 export class AccountsController {
   /** Tells which browser signed up. It looks the same for a repeated email. */
@@ -50,7 +59,8 @@ export class AccountsController {
   }
 
   @Public()
-  @UseGuards(SignUpOpenGuard)
+  @UseGuards(SignUpOpenGuard, LimitGuard)
+  @Throttle(EMAILS_PER_ADDRESS)
   @Post()
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({ summary: 'Create an account with an email and a password' })
@@ -67,6 +77,7 @@ export class AccountsController {
       'The email is not valid, or the password breaks a rule or is one of the most used.',
     type: ValidationErrorResponse,
   })
+  @ApiTooManyRequestsResponse({ description: TOO_MANY })
   async signUp(
     @Body({ schema: signUpSchema }) body: SignUp,
     @Language() locale: Locale,
@@ -119,6 +130,8 @@ export class AccountsController {
   }
 
   @Public()
+  @UseGuards(LimitGuard)
+  @Throttle(EMAILS_PER_ADDRESS)
   @Post('confirmation-link')
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({ summary: 'Send another link to confirm the email' })
@@ -132,6 +145,7 @@ export class AccountsController {
     description: 'The value is not from a link.',
     type: ValidationErrorResponse,
   })
+  @ApiTooManyRequestsResponse({ description: TOO_MANY })
   sendConfirmationLink(
     @Body({ schema: confirmationLinkSchema }) { token }: ConfirmationLink,
     @Language() locale: Locale,

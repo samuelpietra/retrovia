@@ -76,7 +76,7 @@
     "signedOut": "Sign in to continue.",
     "forbidden": "Your account can't do this.",
     "notFound": "This no longer exists.",
-    "tooMany": "Too many tries. Wait a minute",
+    "tooMany": "Too many tries. Try again later",
     "unknown": "That did not work. Try again."
   }
 }
