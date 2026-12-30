@@ -33,7 +33,7 @@ export function EntranceProvider({ children }: { children: ReactNode }) {
   return <EntranceContext value={entrance}>{children}</EntranceContext>;
 }
 
-/** `cameFrom` is the other screen, when the person tapped its exit. */
+/** `cameFrom` is the other screen, when the person was just there. */
 export function useEntrance(current: Screen) {
   const entrance = use(EntranceContext);
   if (!entrance) throw new Error('EntranceProvider is missing');

@@ -39,21 +39,26 @@ export function SignIn() {
   const [error, setError] = useState<unknown>(null);
   const [accountId, setAccountId] = useState('');
   const [entering, setEntering] = useState(false);
-  const signIn = useSignIn({ mutation: { gcTime: 0 } });
+  const signIn = useSignIn({
+    mutation: {
+      gcTime: 0,
+      // Here, it also runs if the person leaves before the answer. What is
+      // there belongs to whoever used this browser before.
+      onSuccess: () => queryClient.clear(),
+    },
+  });
   const saving = signIn.isPending || entering;
 
   // Already signed in, such as in another tab.
   const { isSuccess: signedIn } = useGetSession();
   useEffect(() => {
-    if (signedIn) router.replace('/');
-  }, [signedIn, router]);
+    if (signedIn && !saving) router.replace('/');
+  }, [signedIn, saving, router]);
 
   const send = useSendPassword(signIn, {
     onSuccess: () => {
       setEntering(true);
       setEmail('');
-      // What is there belongs to whoever used this browser before.
-      queryClient.clear();
       router.replace('/');
     },
     onError: (error) => {

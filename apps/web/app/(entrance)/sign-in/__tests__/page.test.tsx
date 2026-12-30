@@ -1,5 +1,5 @@
 import type { Locale } from '@retrovia/shared';
-import { screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import { HttpStatus } from '@/lib/api/http-status';
@@ -18,10 +18,12 @@ const request = vi.fn((path: string, init?: RequestInit) =>
 );
 
 let signedIn: boolean;
+let oldSession: Promise<Response> | undefined;
 let signInAnswer: () => Response | Promise<Response>;
 
 beforeEach(() => {
   signedIn = false;
+  oldSession = undefined;
   signInAnswer = () => new Response(null, { status: HttpStatus.NO_CONTENT });
   router.replace.mockReset();
   request.mockClear();
@@ -31,6 +33,7 @@ beforeEach(() => {
       return new Response(null, { status: 202 });
     }
     if (method === 'POST') return signInAnswer();
+    if (oldSession) return oldSession;
     return signedIn
       ? Response.json({ email: 'ana@example.com' })
       : new Response(null, { status: HttpStatus.UNAUTHORIZED });
@@ -138,12 +141,55 @@ test.each([
 test('two submits in the same instant send one request', async () => {
   const response = Promise.withResolvers<Response>();
   signInAnswer = () => response.promise;
-  await signIn();
-  await userEvent.click(screen.getByRole('button', { name: 'Signing in' }));
+  await open();
+  await userEvent.type(email(), 'ana@example.com');
+  await userEvent.type(password(), 'short');
+  const form = email().closest('form')!;
+  await act(async () => {
+    fireEvent.submit(form);
+    fireEvent.submit(form);
+    await Promise.resolve();
+  });
+  await vi.waitFor(() => expect(posts()).toHaveLength(1));
 
-  expect(posts()).toHaveLength(1);
   response.resolve(new Response(null, { status: HttpStatus.UNAUTHORIZED }));
   await screen.findByText('Wrong email or password');
+  expect(posts()).toHaveLength(1);
+});
+
+test('someone who leaves before the answer keeps nothing of who was here before', async () => {
+  const response = Promise.withResolvers<Response>();
+  signInAnswer = () => response.promise;
+  getQueryClient().setQueryData(['cars'], ['the car of someone else']);
+  await signIn();
+  cleanup();
+
+  response.resolve(new Response(null, { status: HttpStatus.NO_CONTENT }));
+  await vi.waitFor(() =>
+    expect(getQueryClient().getQueryData(['cars'])).toBeUndefined(),
+  );
+});
+
+test('a late answer about the old session waits for the new one', async () => {
+  const session = Promise.withResolvers<Response>();
+  const response = Promise.withResolvers<Response>();
+  oldSession = session.promise;
+  signInAnswer = () => response.promise;
+  await signIn();
+  await act(async () => {
+    session.resolve(Response.json({ email: 'bia@example.com' }));
+    await vi.waitFor(() =>
+      expect(getQueryClient().getQueryCache().getAll()[0]?.state.status).toBe(
+        'success',
+      ),
+    );
+    // React Query tells the screen in the next turn.
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+  expect(router.replace).not.toHaveBeenCalled();
+
+  response.resolve(new Response(null, { status: HttpStatus.NO_CONTENT }));
+  await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
 });
 
 test('an account that is not confirmed can ask for another link', async () => {
