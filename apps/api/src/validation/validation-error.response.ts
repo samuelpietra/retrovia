@@ -6,12 +6,13 @@ export class FieldError {
   field!: string;
 
   @ApiProperty({
-    description: 'The name of the class-validator rule that failed.',
-    example: 'isString',
+    description:
+      'What is wrong: the code of the Zod issue, or one of ours, such as `common_password`.',
+    example: 'invalid_type',
   })
   code!: string;
 
-  @ApiProperty({ example: 'city must be a string' })
+  @ApiProperty({ example: 'Invalid input: expected string, received number' })
   message!: string;
 }
 

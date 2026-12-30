@@ -6,32 +6,27 @@ import {
   Post,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { Type } from 'class-transformer';
-import { IsInt, IsString, ValidateNested } from 'class-validator';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import * as zod from 'zod/mini';
 import { AppModule } from '../../app.module.js';
 import { Public } from '../../auth/public.decorator.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 
-class ShopDto {
-  @IsString()
-  city!: string;
-}
-
-class SampleDto {
-  @IsInt()
-  odometer!: number;
-
-  @ValidateNested()
-  @Type(() => ShopDto)
-  shop!: ShopDto;
-}
+const sampleSchema = zod.strictObject({
+  odometer: zod.int(),
+  shop: zod.strictObject({ city: zod.string() }),
+});
 
 @Public()
 @Controller('sample')
 class SampleController {
   @Post()
-  create(@Body() body: SampleDto) {
+  create(@Body({ schema: sampleSchema }) body: zod.infer<typeof sampleSchema>) {
+    return body;
+  }
+
+  @Post('unchecked')
+  createUnchecked(@Body() body: unknown) {
     return body;
   }
 }
@@ -59,8 +54,8 @@ function postSample(body: unknown) {
   return postJson(JSON.stringify(body));
 }
 
-async function postJson(body: string) {
-  const response = await fetch(`${await app.getUrl()}/sample`, {
+async function postJson(body: string, path = '/sample') {
+  const response = await fetch(`${await app.getUrl()}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body,
@@ -89,8 +84,8 @@ test('answers 422 with the field and its error code when a type is wrong', async
       errors: [
         {
           field: 'odometer',
-          code: 'isInt',
-          message: 'odometer must be an integer number',
+          code: 'invalid_type',
+          message: 'Invalid input: expected number, received string',
         },
       ],
     },
@@ -109,15 +104,30 @@ test('points to a nested field by its full path', async () => {
 
   expect(await postSample(sample)).toMatchObject({
     status: HttpStatus.UNPROCESSABLE_ENTITY,
-    body: { errors: [{ field: 'shop.city', code: 'isString' }] },
+    body: { errors: [{ field: 'shop.city', code: 'invalid_type' }] },
   });
 });
 
-test('refuses a field the endpoint does not know', async () => {
-  const sample = { odometer: 42000, shop: { city: 'Curitiba' }, isAdmin: true };
+test('refuses every field the endpoint does not know', async () => {
+  const sample = {
+    odometer: 42000,
+    shop: { city: 'Curitiba', isOpen: true },
+    isAdmin: true,
+  };
 
   expect(await postSample(sample)).toMatchObject({
     status: HttpStatus.UNPROCESSABLE_ENTITY,
-    body: { errors: [{ field: 'isAdmin', code: 'whitelistValidation' }] },
+    body: {
+      errors: [
+        { field: 'shop.isOpen', code: 'unrecognized_keys' },
+        { field: 'isAdmin', code: 'unrecognized_keys' },
+      ],
+    },
   });
+});
+
+test('never runs an endpoint that forgot to say what it accepts', async () => {
+  const { status } = await postJson('{"isAdmin":true}', '/sample/unchecked');
+
+  expect(status).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
 });
