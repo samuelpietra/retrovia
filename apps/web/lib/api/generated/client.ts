@@ -62,13 +62,6 @@ export interface HealthResponse {
   database: HealthResponseDatabase;
 }
 
-export interface UnconfirmedEmailResponse {
-  statusCode: number;
-  message: string;
-  /** A random code to ask for another link. Missing when the request came from another site. */
-  linkToken?: string;
-}
-
 export interface SessionResponse {
   email: string;
 }
@@ -630,7 +623,7 @@ export const signIn = async (
 export const getSignInMutationKey = () => ['signIn'] as const;
 
 export const getSignInMutationOptions = <
-  TError = ErrorType<void | UnconfirmedEmailResponse | ValidationErrorResponse>,
+  TError = ErrorType<void | ValidationErrorResponse>,
   TContext = unknown,
 >(options?: {
   mutation?: UseMutationOptions<
@@ -671,14 +664,12 @@ export type SignInMutationResult = NonNullable<
   Awaited<ReturnType<typeof signIn>>
 >;
 export type SignInMutationBody = SignInBody;
-export type SignInMutationError = ErrorType<
-  void | UnconfirmedEmailResponse | ValidationErrorResponse
->;
+export type SignInMutationError = ErrorType<void | ValidationErrorResponse>;
 export type SignInMutationVariables = { data: SignInBody };
 
 /** @summary Sign in with an email and a password */
 export const useSignIn = <
-  TError = ErrorType<void | UnconfirmedEmailResponse | ValidationErrorResponse>,
+  TError = ErrorType<void | ValidationErrorResponse>,
   TContext = unknown,
 >(
   options?: {

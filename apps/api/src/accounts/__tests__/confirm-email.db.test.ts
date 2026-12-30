@@ -9,7 +9,6 @@ import { createTestDatabase } from '../../__fixtures__/database/databases.js';
 import { getEmails } from '../../__fixtures__/inbox.js';
 import { AppModule } from '../../app.module.js';
 import { BETTER_AUTH, type BetterAuth } from '../../auth/better-auth.js';
-import { AccountsService } from '../accounts.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { hashPassword } from '../password/hash-password.js';
 
@@ -398,20 +397,43 @@ test('a link that was replaced can still ask for another after Better Auth looks
   expect((await confirm(await getNewestLink(3))).status).toBe(HttpStatus.OK);
 });
 
-test('signing in before confirming gives a code that asks for a link and confirms nothing', async () => {
+test('signing in before confirming sends another link, in the language of the screen', async () => {
   await signUp();
   await getNewestLink(1);
-  const { body } = await post('/session', { email, password });
-  const { linkToken: token } = JSON.parse(body) as { linkToken: string };
+  await post('/session', { email, password }, 'pt-BR');
 
-  // Not even on a server whose clock is behind.
-  vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(Date.now() - HOUR_MS);
-  expect((await confirm({ token })).status).toBe(HttpStatus.GONE);
-  vi.useRealTimers();
+  const [newest] = await waitForEmails(2);
+  expect(newest?.Subject).toBe('Confirme seu e-mail');
   expect((await getAccount()).emailVerified).toBe(false);
-  await askForNewLink({ token });
   expect((await confirm(await getNewestLink(2))).status).toBe(HttpStatus.OK);
+});
+
+test('a wrong password before confirming sends nothing and keeps the link', async () => {
+  await signUp();
+  const link = await getNewestLink(1);
+  await post('/session', { email, password: 'wrong' });
+
+  expect((await confirm(link)).status).toBe(HttpStatus.OK);
+  await waitForEmails(1);
+});
+
+test('signing up with an email and trying to sign in never tells if it had an account', async () => {
+  await signUp();
+  await confirm(await getNewestLink(1));
+  const answers = [];
+  for (const address of [email, `new-${email}`]) {
+    const account = { email: address, password: 'purple-cow-on-the-highway' };
+    await post('/accounts', account);
+    await vi.waitFor(async () =>
+      expect((await getEmails(address)).length).toBeGreaterThan(
+        address === email ? 1 : 0,
+      ),
+    );
+    answers.push(await post('/session', account));
+  }
+
+  expect(answers[0]?.status).toBe(HttpStatus.UNAUTHORIZED);
+  expect(answers[1]).toEqual(answers[0]);
 });
 
 test('no answer has the id of the account', async () => {
@@ -419,13 +441,15 @@ test('no answer has the id of the account', async () => {
   const { id } = await getAccount();
   const link = await getNewestLink(1);
   answers.push(await post('/session', { email, password }));
+  await getNewestLink(2);
   answers.push(await askForNewLink(link));
+  const newest = await getNewestLink(3);
   answers.push(await confirm(link));
-  answers.push(await confirm(await getNewestLink(2)));
+  answers.push(await confirm(newest));
 
   expect(answers.map(({ status }) => status)).toEqual([
     HttpStatus.ACCEPTED,
-    HttpStatus.FORBIDDEN,
+    HttpStatus.UNAUTHORIZED,
     HttpStatus.ACCEPTED,
     HttpStatus.GONE,
     HttpStatus.OK,
@@ -442,11 +466,12 @@ test('refuses the link of an account that was deleted', async () => {
 });
 
 test('an account whose password was not stored gets no link until the next sign-up', async () => {
-  const { id } = await app.get(PrismaService).user.create({ data: { email } });
-  const token = await app.get(AccountsService).createExpiredLink(id);
-  await askForNewLink({ token });
   await signUp();
-  await confirm(await getNewestLink(1));
+  const link = await getNewestLink(1);
+  await app.get(PrismaService).account.deleteMany();
+  await askForNewLink(link);
+  await signUp();
+  await confirm(await getNewestLink(2));
 
   expect((await getAccount()).emailVerified).toBe(true);
   expect(await getPasswordHash()).toMatch(/^\$argon2id\$/);

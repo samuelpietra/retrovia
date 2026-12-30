@@ -80,7 +80,7 @@ export class AccountsService implements OnApplicationShutdown {
       this.logger.log(`Repeated sign-up for account ${user.id}`);
     }
 
-    this.runAfterAnswer(user.id, () =>
+    this.runAfterAnswer(user, () =>
       user.emailVerified
         ? this.emailService.send(
             email,
@@ -100,21 +100,17 @@ export class AccountsService implements OnApplicationShutdown {
         where: { id: link.value, accounts: { some: {} } },
       }));
     if (user) {
-      this.runAfterAnswer(user.id, () => this.sendNewLink(user, locale));
+      this.runAfterAnswer(user, () => this.sendNewLink(user, locale));
     }
   }
 
-  /** Gives a token that confirms nothing, and only asks for another link. */
-  async createExpiredLink(accountId: string): Promise<string> {
-    const token = createToken();
-    await this.prisma.verification.create({
-      data: {
-        identifier: getLinkKey(token),
-        value: accountId,
-        expiresAt: EXPIRED,
-      },
-    });
-    return token;
+  /** For someone who gave the right password before confirming the email. */
+  remindToConfirm(email: string, locale: Locale): void {
+    this.runAfterAnswer(
+      // Prisma only looks for it when it is awaited.
+      this.prisma.user.findUniqueOrThrow({ where: { email } }),
+      (user) => this.sendNewLink(user, locale),
+    );
   }
 
   /** Gives the cookies of a session too, if this is the browser that signed up. */
@@ -240,16 +236,31 @@ export class AccountsService implements OnApplicationShutdown {
   }
 
   /** Only an existing account has this work, so waiting for it would reveal the account. */
-  private runAfterAnswer(accountId: string, work: () => Promise<void>): void {
-    const run = Promise.resolve()
-      .then(work)
-      .catch((error: Error & { code?: string }) => {
-        // The message of the error can have the address.
-        this.logger.error(
-          `No email for account ${accountId}: ${error.code ?? error.name}`,
-        );
-      })
-      .finally(() => this.unfinished.delete(run));
+  private runAfterAnswer(
+    account: User | Promise<User>,
+    work: (user: User) => Promise<void>,
+  ): void {
+    const run = this.runAndLog(account, work).finally(() =>
+      this.unfinished.delete(run),
+    );
     this.unfinished.add(run);
+  }
+
+  private async runAndLog(
+    account: User | Promise<User>,
+    work: (user: User) => Promise<void>,
+  ): Promise<void> {
+    let accountId: string | undefined;
+    try {
+      const user = await account;
+      accountId = user.id;
+      await work(user);
+    } catch (reason) {
+      const error = reason as Error & { code?: string };
+      // The message of the error can have the address.
+      this.logger.error(
+        `No email for account ${accountId}: ${error.code ?? error.name}`,
+      );
+    }
   }
 }

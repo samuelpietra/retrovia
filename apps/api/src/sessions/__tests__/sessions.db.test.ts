@@ -190,18 +190,16 @@ test('a wrong password gets the same answer for every address', async () => {
 
 test('the right password does not open an unconfirmed account', async () => {
   const address = 'unconfirmed@example.com';
-  const accountId = await createAccount(address, false);
+  await createAccount(address, false);
 
   const { status, body, setCookie } = await signIn({
     email: address,
     password,
   });
 
-  expect(status).toBe(HttpStatus.FORBIDDEN);
-  expect(JSON.parse(body)).toMatchObject({
-    linkToken: expect.stringMatching(/^[\w-]{43}$/) as string,
-  });
-  expect(body).not.toContain(accountId);
+  const wrong = await signIn({ email: address, password: 'wrong' });
+  expect(status).toBe(HttpStatus.UNAUTHORIZED);
+  expect(body).toBe(wrong.body);
   expect(setCookie).toBe('');
   expect(await prisma.session.count()).toBe(0);
 });
