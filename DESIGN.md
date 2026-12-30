@@ -63,7 +63,7 @@ The error page is the only one that brings the highway to someone who is signed 
 
 ## Tokens
 
-They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weights, radii, shadows and animations are removed, so a class outside the system does nothing.
+They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weights, radii, shadows and animations are removed, so a class outside the system does nothing. Lint refuses what could still get around them: a color or a size written by hand, a z-index off the scale, `transition-all`, gradients and `h-screen`.
 
 - **Color.** Each token holds its light and dark value. The theme follows the device. Text has at least 4.5:1 contrast.
 - **Type.** [Overpass](https://github.com/RedHatOfficial/Overpass), drawn from the lettering of US highway signs. Section titles are larger than the items under them. Amounts and the odometer are the largest text on the page.

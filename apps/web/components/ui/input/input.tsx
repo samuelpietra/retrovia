@@ -45,7 +45,7 @@ export function Input({
         {...useFieldControl()}
         {...props}
       />
-      {onClear && (
+      {onClear ? (
         <button
           type="button"
           aria-label={clearLabel}
@@ -64,7 +64,7 @@ export function Input({
         >
           <Icon path={mdiCloseCircle} className="size-5" />
         </button>
-      )}
+      ) : null}
     </span>
   );
 }

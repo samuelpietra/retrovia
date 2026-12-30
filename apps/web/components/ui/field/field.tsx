@@ -50,25 +50,27 @@ export function Field({
             className="block pt-optical text-small font-bold"
           >
             {label}{' '}
-            {note && <span className="font-medium text-muted">{note}</span>}
+            {note ? (
+              <span className="font-medium text-muted">{note}</span>
+            ) : null}
           </label>
           {children}
         </div>
         <div className="flex items-start justify-between gap-3">
           <div>
-            {error && (
+            {error ? (
               <p
                 id={errorId}
                 className="mt-2 text-small font-semibold text-danger"
               >
                 {error}
               </p>
-            )}
-            {hint && (
+            ) : null}
+            {hint ? (
               <p id={hintId} className="mt-2 text-hint text-muted">
                 {hint}
               </p>
-            )}
+            ) : null}
           </div>
           {aside}
         </div>

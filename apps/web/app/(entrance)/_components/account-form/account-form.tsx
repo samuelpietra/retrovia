@@ -38,9 +38,9 @@ export function AccountForm({
         {saving ? savingText : submitText}
       </Button>
       <div role="alert" className="pt-3 text-small font-semibold">
-        {error && !form.refusedField && !wrongField && (
+        {error && !form.refusedField && !wrongField ? (
           <p className="text-balance text-danger">{error}</p>
-        )}
+        ) : null}
       </div>
     </form>
   );

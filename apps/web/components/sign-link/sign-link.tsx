@@ -15,9 +15,9 @@ export function SignLink({
       className={cn('inline-flex min-h-touch items-center', className)}
       {...props}
     >
-      {back && (
+      {back ? (
         <Icon path={mdiChevronLeft} className="-ms-2 size-6 rtl:-scale-x-100" />
-      )}
+      ) : null}
       <span className="pt-optical">{children}</span>
     </Link>
   );
