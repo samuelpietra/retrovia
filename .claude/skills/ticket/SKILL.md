@@ -13,15 +13,16 @@ Without a number, take an open issue whose blockers are all closed, `priority:fi
 
 1. Read the issue, the decisions it touches and the code it changes. If the issue no longer matches the code, correct it and say what changed.
 2. Look for a decision that belongs to the owner, listed in `AGENTS.md`. Ask it now, and carry on with whatever doesn't depend on it.
-3. A new screen starts as a drawing the owner can open. No code until it is approved.
+3. A screen with a new look, or the first of its kind, starts as a drawing the owner can open. No code until it is approved. One made only of approved parts goes straight to code.
+4. For a new behavior, find a real product that already does it, see how, and put the link in the issue. An issue you write is born with that link.
 
 ## The change
 
-4. Write the test that fails, and see it fail for the right reason.
-5. Make it pass with the simplest code that works. Fix the cause of a problem, not where it shows up.
-6. Commit in small steps that tell the story in order, each with a Conventional Commits title. No giant commit that does everything. Screens and API go in separate pull requests.
-7. Run what the change touches, from "Check your changes" in the README. A new flow also runs `npm run proof`. The whole list runs on GitHub.
-8. For a screen, follow the `ui-review` skill.
+5. Write the test that fails, and see it fail for the right reason.
+6. Make it pass with the simplest code that works. Fix the cause of a problem, not where it shows up.
+7. Commit in small steps that tell the story in order, each with a Conventional Commits title. No giant commit that does everything. Screens and API go in separate pull requests.
+8. Run what the change touches, from "Check your changes" in the README. A new flow also runs `npm run proof`. The whole list runs on GitHub.
+9. For a screen, follow the `ui-review` skill.
 
 ## Before showing it
 

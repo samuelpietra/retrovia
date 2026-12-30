@@ -13,24 +13,36 @@ Retrovia is a car logbook: NestJS and PostgreSQL behind a Next.js app. This file
 | An issue, start to end   | The `ticket` skill, in `.claude/skills`            |
 | Several issues, alone    | The `autopilot` skill                              |
 
-## What the owner decides
+## Never without the owner's yes
 
-The AI writes the code, and the owner makes these decisions. Look for them when the issue is written, or before its first line of code, so nothing stops halfway. Bring options, a recommendation and its source, then wait for the answer:
+Not even alone, with every check green:
 
-- how a new screen looks, always from a drawing first;
-- anything about signing in, passwords or who can see what;
-- the database schema;
-- a public page;
-- a new dependency, or anything that costs money;
-- opening sign-up to the public.
+1. **Merge into `main`, or deploy.** The AI merges into `develop` when every check is green. The rest is the owner's ([ADR 10](docs/adr/0010-develop-branch.md)).
+2. **Delete or rewrite people's data**, in a migration too.
+3. **Loosen security or privacy**: signing in, passwords, sessions, who can see what.
+4. **Weaken a test, the lint or CI to make it pass.** An old test only changes when the issue changes what it checks, and the pull request says so.
+5. **Change these rules**, the protections on GitHub or how many commits `develop` can hold.
+6. **Spend money, create an account, use a real key or add a dependency.**
+7. **Decide what the product is**: a screen with a new look, the database schema, a public page, opening sign-up to the public, removing something that exists.
 
-**The AI merges into `develop` when every check is green. Merging into `main` waits for the owner's yes, and deploying is done by the owner** ([ADR 10](docs/adr/0010-develop-branch.md)).
+**A screen made only of approved parts doesn't wait.** It goes to `develop`, and the owner judges it by the screenshots in the pull request. The first screen of a kind, such as a list or a form to edit, starts from a drawing.
+
+Look for these decisions when the issue is written, or before its first line of code, so nothing stops halfway. Bring options, a recommendation and its source, then wait for the answer.
 
 Everything else is yours, and needs no question: choose the simplest option that works, do it and write the choice and its reason in the pull request.
 
-Before any choice that lasts, yours or the owner's, look up what established products and libraries do. Bring real cases with links, and the reason behind each. When they disagree, say so and show the sides.
+## Before a choice that lasts
 
-Read every open issue on the same subject too, backlog included, so the choice fits what comes next. Say what leaving it later would cost. [ADR 13](docs/adr/0013-better-auth.md) shows what happens without this.
+**Start from the ready, mature solution. Writing our own is what needs a reason.** This goes for what you choose and for what you recommend:
+
+- Look up what established products and libraries do. Bring real cases with links, and the reason behind each. When they disagree, say so and show the sides.
+- Compare the options by who uses them, their age, their open issues **in proportion to their users**, how much of our backlog they solve, their weight, and what leaving them would cost once there are customers.
+- A number of open issues or a few more kilobytes never rule one out alone. Being popular doesn't approve one alone either: check that it is still maintained.
+- Read every open issue on the same subject, backlog included, so the choice fits what comes next.
+- When changing later would sign people out or touch their data, decide before the code.
+- What takes a few lines doesn't need a package.
+
+[ADR 13](docs/adr/0013-better-auth.md) shows what happens without this.
 
 ## Always
 
