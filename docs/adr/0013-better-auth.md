@@ -54,4 +54,6 @@ Leaving it later is possible: the accounts and the hashes are in our database, i
 
 - **It moves fast.** From November 24 to December 23 there were five versions with fixes. Dependabot brings them every week, and they can't wait.
 - A choice that lasts now starts by reading every open issue on the same subject, backlog included, and says what leaving it would cost. The rule is in [AGENTS.md](../../AGENTS.md).
-- The limit of tries for each email is ours, because the library counts tries only on its own routes, and by IP address.
+- **The limit of tries is [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting)**, because the library only counts tries on its own routes, and by IP address. Here, five tries a minute for each email that is typed, with or without an account. Changing address doesn't help someone who guesses, but anyone can keep a person from signing in for a minute. The count is in memory, so restarting the API clears it.
+- **The cookie has the session's token and a signature**, so someone who reads the database can't use what is there. Running the API needs `BETTER_AUTH_SECRET`, which makes the signature. Changing it signs everyone out.
+- **The session has no IP address and no browser.** The library can keep both, and nothing in Retrovia needs them.
