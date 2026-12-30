@@ -91,9 +91,9 @@ test('uses the suggested password, and shows it', async () => {
   accept();
   await signUp('ana@example.com', 'short');
   await userEvent.click(screen.getByRole('button', { name: 'Tip' }));
-  const use = screen.getByRole('button', { name: 'Use this one' });
-  await vi.waitFor(() => expect(use.matches(':disabled')).toBe(false));
-  await userEvent.click(use);
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Use this one' }),
+  );
 
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(password().value).toMatch(/^([A-Z][a-z]+-){3}\d{2}$/);

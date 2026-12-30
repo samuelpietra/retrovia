@@ -22,18 +22,21 @@ type PasswordTipProps = {
 export function PasswordTip({ onUse, onUsed }: PasswordTipProps) {
   const t = useTranslations('signUp.tip');
   const locale = useLocale();
+  const [open, setOpen] = useState(false);
   const [suggestion, setSuggestion] = useState('');
   const used = useRef(false);
 
-  function suggest(open: boolean) {
-    if (!open) return;
-    used.current = false;
-    setSuggestion('');
-    void suggestPassword(locale).then(setSuggestion);
+  // Waits for the suggestion, so the sheet doesn't change while it opens.
+  async function changeOpen(open: boolean) {
+    if (open) {
+      used.current = false;
+      setSuggestion(await suggestPassword(locale));
+    }
+    setOpen(open);
   }
 
   return (
-    <Dialog onOpenChange={suggest}>
+    <Dialog open={open} onOpenChange={(open) => void changeOpen(open)}>
       <DialogTrigger asChild>
         <Button
           variant="quiet"
@@ -54,16 +57,12 @@ export function PasswordTip({ onUse, onUsed }: PasswordTipProps) {
       >
         <DialogTitle>{t('title')}</DialogTitle>
         <DialogDescription>{t('description')}</DialogDescription>
-        <p
-          aria-live="polite"
-          className="my-4 grid min-h-cta place-items-center rounded-control bg-fill px-3 pt-optical text-center text-control font-heavy"
-        >
+        <p className="my-4 grid min-h-cta place-items-center rounded-control bg-fill px-3 pt-optical text-center text-control font-heavy">
           {suggestion}
         </p>
         <div className="grid grid-cols-2 gap-3">
           <DialogClose asChild>
             <Button
-              disabled={!suggestion}
               onClick={() => {
                 used.current = true;
                 onUse(suggestion);

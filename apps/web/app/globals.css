@@ -106,7 +106,9 @@
   --default-transition-timing-function: var(--ease-settle);
 
   --animate-*: initial;
-  --animate-sheet: sheet 220ms var(--ease-settle);
+  --animate-scrim: scrim 260ms ease-out;
+  --animate-sheet: sheet 260ms var(--ease-settle);
+  --animate-box: box 220ms var(--ease-settle);
   --animate-road: road 340ms linear infinite;
   /* The dashes brake with the sign, so both stop together. */
   --animate-drive: drive 1380ms cubic-bezier(0.3, 0.5, 0.4, 1);
@@ -119,9 +121,19 @@
   --animate-appear: appear 350ms ease-out 1s backwards;
   --animate-spin: spin 900ms linear infinite;
 
+  @keyframes scrim {
+    from {
+      background-color: transparent;
+    }
+  }
   @keyframes sheet {
     from {
-      transform: translateY(4rem);
+      transform: translateY(100%);
+    }
+  }
+  @keyframes box {
+    from {
+      transform: translateY(1rem);
       opacity: 0;
     }
   }
