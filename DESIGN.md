@@ -116,7 +116,7 @@ Underneath, Radix builds the second on the first. A ready-made confirmation, wit
 
 ## Motion
 
-Little and short, and only to answer what the person did. A dialog takes under 300 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record. The lane dashes move while a sign-up is on its way.
+Little and short, and only to answer what the person did. A dialog takes under 300 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record. The lane dashes move once the answer lets the person drive on.
 
 All of it is CSS. [Motion](https://motion.dev) comes in, with an ADR, on the first screen that needs dragging, a list that rearranges itself, or a movement that changes course halfway. With its basic features it adds 41 KB to a page, measured with version 15.0.3.
 

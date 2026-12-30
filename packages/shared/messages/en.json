@@ -39,8 +39,22 @@
     "sent": {
       "title": "Confirm email",
       "to": "Email sent to",
-      "next": "Activate your account within 24 hours. If it already exists, the email has sign-in instructions.",
+      "next": "Activate your account within {hours} hours. If it already exists, the email has sign-in instructions.",
       "change": "Change the email"
+    }
+  },
+  "confirmEmail": {
+    "waiting": "Confirming",
+    "retry": "Try again",
+    "confirmed": {
+      "title": "Email confirmed",
+      "text": "Your account is ready."
+    },
+    "expired": {
+      "title": "Link expired",
+      "text": "Use the latest link or ask for another.",
+      "send": "Send another link",
+      "sent": "Email sent. Open the new link."
     }
   },
   "fieldErrors": {
