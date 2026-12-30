@@ -65,7 +65,7 @@ test('says so when the person is still signed in', async () => {
   signOutStatus = HttpStatus.INTERNAL_SERVER_ERROR;
   await signOut();
 
-  expect(await screen.findByText(/Something broke on our side/)).toBeDefined();
+  expect(await screen.findByText(/Something went wrong/)).toBeDefined();
   expect(router.replace).not.toHaveBeenCalled();
 });
 
