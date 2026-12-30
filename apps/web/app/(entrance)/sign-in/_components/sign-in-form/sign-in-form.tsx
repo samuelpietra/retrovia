@@ -11,6 +11,7 @@ import {
 import { useApiErrorText } from '@/hooks/use-api-error-text';
 import { ApiError } from '@/lib/api/api-error';
 import { HttpStatus } from '@/lib/api/http-status';
+import { ForgotPasswordLink } from '../forgot-password-link';
 
 type SignInFormProps = {
   defaultEmail: string;
@@ -63,7 +64,11 @@ export function SignInForm({
       error={getErrorText()}
     >
       <EmailField form={form} defaultValue={defaultEmail} />
-      <PasswordField form={form} autoComplete="current-password" />
+      <PasswordField
+        form={form}
+        autoComplete="current-password"
+        aside={<ForgotPasswordLink blocked={saving} />}
+      />
     </AccountForm>
   );
 }

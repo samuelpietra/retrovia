@@ -6,8 +6,8 @@ import { CONFIRMATION_LINK_HOURS } from '@retrovia/shared/schemas/confirm-email'
 import { useSendPassword } from '../../../_components/account-form';
 import { CheckEmail } from '../../../_components/check-email';
 import { EmailSign } from '@/components/email-sign';
-import { useEntrance } from '../../../_components/entrance';
-import { EntranceSign } from '../../../_components/entrance-sign';
+import { type Screen, useEntrance } from '../../../_components/entrance';
+import { entranceSigns } from '../../../_components/entrance-sign';
 import { Journey, type Trip } from '../../../_components/journey';
 import { useSignUp } from '@/lib/api/generated/client';
 import { SignUpForm } from '../sign-up-form';
@@ -15,7 +15,7 @@ import { SignUpForm } from '../sign-up-form';
 export function SignUp() {
   const t = useTranslations('signUp.sent');
   const { email, setEmail, cameFrom } = useEntrance('signUp');
-  const [trip, setTrip] = useState<Trip<'signIn' | 'signUp' | 'sent'>>({
+  const [trip, setTrip] = useState<Trip<Screen | 'sent'>>({
     stop: 'signUp',
     from: cameFrom && { stop: cameFrom, motion: 'forward' },
   });
@@ -32,8 +32,7 @@ export function SignUp() {
       trip={trip}
       blocked={signUp.isPending}
       signs={{
-        signIn: () => <EntranceSign name="signIn" />,
-        signUp: (title) => <EntranceSign name="signUp" titleRef={title} />,
+        ...entranceSigns,
         sent: (title) => <EmailSign title={t('title')} titleRef={title} />,
       }}
     >

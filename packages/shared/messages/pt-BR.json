@@ -54,6 +54,30 @@
       "next": "Ative sua conta em até {hours} horas. Caso o usuário já exista, haverá instruções de login."
     }
   },
+  "forgotPassword": {
+    "title": "Esqueci a senha",
+    "submit": "Enviar link",
+    "saving": "Enviando",
+    "sent": {
+      "title": "Confira o e-mail",
+      "to": "Se a conta existir, o link foi para",
+      "next": "Ele vale uma vez, por {minutes} minutos."
+    }
+  },
+  "newPassword": {
+    "title": "Nova senha",
+    "submit": "Trocar senha",
+    "saving": "Trocando",
+    "changed": {
+      "title": "Senha trocada",
+      "text": "Todos os aparelhos saíram da conta."
+    },
+    "newLink": "Pedir outro link"
+  },
+  "linkExpired": {
+    "title": "Link expirado",
+    "text": "Use o link mais recente ou peça outro."
+  },
   "confirmEmail": {
     "waiting": "Confirmando",
     "retry": "Tentar de novo",
@@ -61,12 +85,8 @@
       "title": "E-mail confirmado",
       "text": "Sua conta está pronta."
     },
-    "expired": {
-      "title": "Link expirado",
-      "text": "Use o link mais recente ou peça outro.",
-      "sent": "E-mail enviado. Abra o link novo."
-    },
-    "newLink": "Enviar outro link"
+    "newLink": "Enviar outro link",
+    "sent": "E-mail enviado. Abra o link novo."
   },
   "fieldErrors": {
     "unknown": "Confira este campo."
