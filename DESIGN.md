@@ -10,7 +10,7 @@ The base components are at `/design` when the app is running.
 
 ## Drawings
 
-These screens are approved. The ticket that builds a screen follows its drawing. Any other screen is drawn when its ticket starts.
+These screens are approved. The ticket that builds a screen follows its drawing. A screen with a new look, or the first of its kind, is drawn when its ticket starts. One made only of approved parts isn't.
 
 | Car                                      | Car, dark theme                                     | History                                    | Record                                   |
 | ---------------------------------------- | --------------------------------------------------- | ------------------------------------------ | ---------------------------------------- |

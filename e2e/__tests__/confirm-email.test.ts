@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { WEB_URL } from '../environment.ts';
 import { getNewestEmail } from '../inbox.ts';
 import { signUp } from '../sign-up.ts';
 
@@ -16,6 +17,29 @@ test('a person activates the account with the link in the email', async ({
       await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible();
     });
   }
+});
+
+test('the token of the link stays out of the address and of the history', async ({
+  page,
+}) => {
+  const { link } = await getNewestEmail(await signUp(page), 1);
+  const addresses = new Set<string>();
+  page.on('framenavigated', (frame) => addresses.add(frame.url()));
+  const confirmed = page.getByRole('heading', { name: 'Email confirmed' });
+
+  await page.goto(link);
+  await expect(confirmed).toBeVisible();
+  await page.reload();
+  await expect(confirmed).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL('/sign-up');
+  await page.goForward();
+  await expect(confirmed).toBeVisible();
+
+  expect([...addresses]).toEqual([
+    `${WEB_URL}/confirm-email`,
+    `${WEB_URL}/sign-up`,
+  ]);
 });
 
 test('a person with an old link asks for another', async ({ page }) => {
