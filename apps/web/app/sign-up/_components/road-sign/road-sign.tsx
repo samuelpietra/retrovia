@@ -12,15 +12,19 @@ const MOVES = {
   recedes: 'invisible animate-recede',
 };
 
+type Move = keyof typeof MOVES;
+
+const LEAVING: (Move | undefined)[] = ['passes', 'recedes'];
+
 type RoadSignProps = {
-  move?: keyof typeof MOVES;
+  move?: Move;
   blocked?: boolean;
   children: ReactNode;
 };
 
 /** Everything inside is placed from the middle of the road. */
 export function RoadSign({ move, blocked, children }: RoadSignProps) {
-  const leaving = move === 'passes' || move === 'recedes';
+  const leaving = LEAVING.includes(move);
 
   return (
     <div
