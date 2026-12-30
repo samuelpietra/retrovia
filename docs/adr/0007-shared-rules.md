@@ -12,7 +12,8 @@ The API described what it accepts with class-validator, and the form had the sam
 - **The API adds what only it can check** to that schema, such as the 10,000 most used passwords. The list never goes to the browser.
 - **Nest checks with its own `StandardSchemaValidationPipe`**, which takes any library that follows [Standard Schema](https://standardschema.dev). Each route says `@Body({ schema })`. One that forgets it answers `500` instead of letting the body through, which is what Nest does by default.
 - **A field the route doesn't know is refused.** Schemas use `strictObject`.
-- **The error code of a field is the one Zod gives**, such as `too_small`. A rule that Zod doesn't have gets a name of ours, such as `common_password`.
+- **The error code of a field is the one Zod gives**, such as `too_small`. A rule that Zod doesn't have gets a name of ours, such as `common_password`. That name is a constant in `packages/shared`. The screen picks its text by the code, so it never checks a rule again to find out which one failed.
+- **What the API answers is described in Zod too**, starting with the next route that returns data. Swagger already takes these schemas, and the web app keeps getting its types from Orval.
 - **The API's docs come from the same schema**, so Swagger shows the limits and patterns without anyone writing them again.
 
 ## Alternatives
