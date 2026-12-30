@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { SignUp as Account } from '@retrovia/shared/schemas/sign-up';
+import { EmailSign } from '@/components/email-sign';
+import { Gantry } from '@/components/gantry';
+import { Highway } from '@/components/highway';
+import { RoadSign } from '@/components/road-sign';
 import { useSignUp } from '@/lib/api/generated/client';
 import { CheckEmail } from '../check-email';
-import { EmailSign } from '../email-sign';
-import { Gantry } from '../gantry';
-import { Highway } from '../highway';
-import { RoadSign } from '../road-sign';
 import { SignUpForm } from '../sign-up-form';
 
 export function SignUp() {
