@@ -4,9 +4,9 @@ import { redirect } from 'next/navigation';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { HttpStatus } from '@/lib/api/http-status';
 import { getQueryClient } from '@/lib/api/query-client';
-import { getLinkTokenCookie } from '@/lib/security/link-token';
+import { LINK_TOKEN_COOKIE } from '@/lib/security/link-token';
 import { renderWithIntl } from '@/test/render-with-intl';
-import EntranceLayout from '../../../layout';
+import EntranceLayout from '../../layout';
 import NewPasswordPage from '../page';
 
 vi.mock('next/navigation', () => ({
@@ -19,9 +19,7 @@ vi.mock('next/headers', () => ({
   cookies: () =>
     Promise.resolve({
       get: (name: string) =>
-        name === getLinkTokenCookie('this-link') && token
-          ? { value: token }
-          : undefined,
+        name === LINK_TOKEN_COOKIE && token ? { value: token } : undefined,
     }),
 }));
 
@@ -35,12 +33,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-const openPage = (link = 'this-link') =>
-  NewPasswordPage({ params: Promise.resolve({ link: [link] }) });
 const password = () => screen.getByLabelText<HTMLInputElement>('Password');
 
 async function change(secret: string) {
-  await renderWithIntl(<EntranceLayout>{await openPage()}</EntranceLayout>);
+  await renderWithIntl(
+    <EntranceLayout>{await NewPasswordPage()}</EntranceLayout>,
+  );
   await userEvent.type(password(), secret);
   await userEvent.click(
     screen.getByRole('button', { name: 'Change password' }),
@@ -114,14 +112,9 @@ test('shows what only the API can refuse in the password', async () => {
   expect(document.activeElement).toBe(password());
 });
 
-test('never uses the token of another link', async () => {
-  await expect(openPage('another-link')).rejects.toThrow('redirected');
-  expect(redirect).toHaveBeenCalledWith('/forgot-password');
-});
-
 test('without a link, takes the person to ask for one', async () => {
   token = undefined;
 
-  await expect(openPage()).rejects.toThrow('redirected');
+  await expect(NewPasswordPage()).rejects.toThrow('redirected');
   expect(redirect).toHaveBeenCalledWith('/forgot-password');
 });
