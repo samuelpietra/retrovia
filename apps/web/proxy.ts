@@ -15,5 +15,5 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   // The API sends its own policy, and static files don't run anything.
-  matcher: '/((?!api/|_next/static/|_next/image).*)',
+  matcher: '/((?!api/|_next/static/|_next/image$).*)',
 };
