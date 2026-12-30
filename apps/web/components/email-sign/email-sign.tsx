@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 
-type EmailSignProps = { title: string; titleRef: Ref<HTMLHeadingElement> };
+type EmailSignProps = { title: string; titleRef?: Ref<HTMLHeadingElement> };
 
 /** A temporary sign, the kind that asks for attention without a warning. */
 export function EmailSign({ title, titleRef }: EmailSignProps) {

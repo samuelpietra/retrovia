@@ -6,7 +6,14 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getQueryClient } from '@/lib/api/query-client';
 import { HttpStatus } from '@/lib/api/http-status';
 import { renderWithIntl, withIntl } from '@/test/render-with-intl';
+import EntranceLayout from '../../layout';
 import SignUpPage from '../page';
+
+const page = (
+  <EntranceLayout>
+    <SignUpPage />
+  </EntranceLayout>
+);
 
 const request = vi.fn<typeof fetch>();
 
@@ -32,7 +39,7 @@ const password = () => screen.getByLabelText<HTMLInputElement>('Password');
 const sendButton = () => screen.getByRole('button', { name: 'Sign up' });
 
 async function signUp(address: string, secret: string) {
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   if (address) await userEvent.type(email(), address);
   if (secret) await userEvent.type(password(), secret);
   await userEvent.click(screen.getByRole('button', { name: 'Sign up' }));
@@ -76,11 +83,11 @@ test('forgets the password once it is sent', async () => {
 test('keeps what was typed before the page was ready', async () => {
   const container = document.createElement('div');
   document.body.append(container);
-  container.innerHTML = renderToString(await withIntl(<SignUpPage />));
+  container.innerHTML = renderToString(await withIntl(page));
   email().value = 'ana@example.com';
   password().value = 'green-fox-in-the-garage';
 
-  render(await withIntl(<SignUpPage />), { container, hydrate: true });
+  render(await withIntl(page), { container, hydrate: true });
 
   await vi.waitFor(() => expect(sendButton().matches(':disabled')).toBe(false));
   expect(email().value).toBe('ana@example.com');
@@ -106,7 +113,7 @@ test('uses the suggested password, and shows it', async () => {
 
 test('hides the password while it is sent', async () => {
   request.mockReturnValue(new Promise(() => {}));
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.click(screen.getByRole('button', { name: 'Show' }));
   await userEvent.type(email(), 'ana@example.com');
   await userEvent.type(password(), 'green-fox-in-the-garage{Enter}');
@@ -144,7 +151,7 @@ test('sends once while the answer is on its way', async () => {
 
 test('two submits in the same instant send one request', async () => {
   accept();
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.type(email(), 'ana@example.com');
   await userEvent.type(password(), 'green-fox-in-the-garage');
   const form = email().form as HTMLFormElement;
@@ -183,7 +190,7 @@ test.each([
   ['\u{1F697}'.repeat(12), 'No spaces or accents'],
   ['a'.repeat(129), 'At most 128 characters'],
 ])('says what is wrong with the password "%s"', async (secret, text) => {
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.type(password(), secret);
   await userEvent.click(email());
 
@@ -191,7 +198,7 @@ test.each([
 });
 
 test('says what is wrong as soon as the person leaves the field', async () => {
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.type(email(), 'ana@');
   expect(screen.queryByText('Invalid email')).toBeNull();
 
@@ -212,7 +219,7 @@ test.each([
   ['Clear email', email, 'ana@'],
   ['Clear password', password, 'short'],
 ])('%s starts the field over, without an error', async (name, input, text) => {
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.type(input(), text);
   await userEvent.click(screen.getByRole('heading'));
   await vi.waitFor(() =>
@@ -229,7 +236,7 @@ test.each([
 });
 
 test('says nothing about an empty field the person only passed through', async () => {
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.click(email());
   await userEvent.tab();
   await userEvent.click(email());
@@ -239,7 +246,7 @@ test('says nothing about an empty field the person only passed through', async (
 });
 
 test('waits while the person is still on the password, showing it', async () => {
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.type(password(), 'short');
   await userEvent.click(screen.getByRole('button', { name: 'Show' }));
   expect(password().getAttribute('aria-invalid')).not.toBe('true');
@@ -250,7 +257,7 @@ test('waits while the person is still on the password, showing it', async () => 
 });
 
 test('follows the correction, and leaves the other field alone', async () => {
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.type(email(), 'ana@');
   await userEvent.type(password(), 'short');
   await userEvent.click(email());
@@ -329,7 +336,7 @@ test('keeps the focus on the button when Enter sends and no field is wrong', asy
   request.mockResolvedValue(
     new Response(null, { status: HttpStatus.INTERNAL_SERVER_ERROR }),
   );
-  await renderWithIntl(<SignUpPage />);
+  await renderWithIntl(page);
   await userEvent.type(email(), 'ana@example.com');
   await userEvent.type(password(), 'green-fox-in-the-garage{Enter}');
   await vi.waitFor(() =>
@@ -345,7 +352,7 @@ test.each<[Locale, string, string]>([
   ['en', 'Sign up', 'Sign in'],
   ['pt-BR', 'Criar conta', 'Entrar'],
 ])('puts both ways on the signs in %s', async (locale, title, exit) => {
-  await renderWithIntl(<SignUpPage />, locale);
+  await renderWithIntl(page, locale);
 
   expect(screen.getByRole('heading', { name: title })).toBeDefined();
   expect(screen.getByRole('link', { name: exit }).getAttribute('href')).toBe(

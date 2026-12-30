@@ -3,14 +3,18 @@ import { Button } from '@/components/ui/button';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
 import { useSendConfirmationLink } from '@/lib/api/generated/client';
 
-export function ExpiredLink({ accountId }: { accountId: string }) {
-  const t = useTranslations('confirmEmail.expired');
+type SendConfirmationLinkProps = { accountId: string; sentText: string };
+
+export function SendConfirmationLink({
+  accountId,
+  sentText,
+}: SendConfirmationLinkProps) {
+  const t = useTranslations('confirmEmail');
   const apiErrorText = useApiErrorText();
   const { mutate, isPending, isSuccess, error } = useSendConfirmationLink();
 
   return (
     <>
-      <p>{t('text')}</p>
       <Button
         variant="highlight"
         className="mt-6"
@@ -19,10 +23,10 @@ export function ExpiredLink({ accountId }: { accountId: string }) {
         aria-disabled={isPending || isSuccess}
         onClick={() => !isSuccess && mutate({ data: { accountId } })}
       >
-        {t('send')}
+        {t('newLink')}
       </Button>
       <div role="status" className="pt-3">
-        {isSuccess && <p>{t('sent')}</p>}
+        {isSuccess && <p>{sentText}</p>}
         {error && (
           <p className="text-small font-semibold text-danger">
             {apiErrorText(error)}
