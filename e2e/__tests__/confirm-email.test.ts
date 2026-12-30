@@ -50,9 +50,9 @@ test('a person with an old link asks for another', async ({ page }) => {
 
 test('the road stays still until the answer arrives', async ({ page }) => {
   const { link } = await getNewestEmail(await signUp(page), 1);
-  const answer = Promise.withResolvers<void>();
+  let answer = () => {};
   await page.route('**/api/accounts/confirmation', async (route) => {
-    await answer.promise;
+    await new Promise<void>((resolve) => (answer = resolve));
     await route.continue();
   });
   const moving = () =>
@@ -66,7 +66,7 @@ test('the road stays still until the answer arrives', async ({ page }) => {
   await expect(page.getByText('Confirming')).toBeVisible();
   expect(await moving()).toEqual(['spin']);
 
-  answer.resolve();
+  answer();
   await expect.poll(moving).toContain('drive');
 });
 
