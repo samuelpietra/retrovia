@@ -13,8 +13,8 @@ test.each([
   ['@example.com', false],
   ['ana@example', false],
   ['ana@example.c', false],
-  [`ana@${'a'.repeat(246)}.com`, true],
-  [`ana@${'a'.repeat(247)}.com`, false],
+  [`${'a'.repeat(8)}@${'mail.'.repeat(48)}a.com`, true],
+  [`${'a'.repeat(9)}@${'mail.'.repeat(48)}a.com`, false],
 ])('the email %s passes: %s', (email, accepted) => {
   expect(signUpSchema.safeParse({ email, password: PASSWORD }).success).toBe(
     accepted,

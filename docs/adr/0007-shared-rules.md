@@ -23,6 +23,7 @@ The API described what it accepts with class-validator, and the form had the sam
 ## Consequences
 
 - class-validator and class-transformer are gone from the API.
-- The sign-up page still loads 220 KB of JavaScript, measured in Chromium on the production build.
+- The sign-up page still loads 220 KB of JavaScript, the same as before this change, measured in Chromium on the production build.
+- What counts as an email is Zod's rule, with no rules of ours besides the 254 characters. It lets through a few addresses that can't exist, such as one with 65 letters before the `@`, which class-validator refused. They never get past confirming the email. It also refuses a domain whose ending has an accent, such as `.рф`, written `.xn--p1ai`.
 - The schemas use Zod Mini, because the browser loads them ([ADR 6](0006-forms.md)).
 - `packages/shared` can't import from Nest or React.

@@ -30,5 +30,5 @@ Size of each library, minified and compressed, without React. Downloads from npm
 
 ## Consequences
 
-- The sign-up page loads 198 KB of JavaScript instead of 169 KB, measured in Chromium on the production build. The home page stays at 166 KB.
+- The form took the sign-up page from 169 to 198 KB of JavaScript, measured in Chromium on the production build. The home page stays at 166 KB.
 - A rule only the API can check waits for its answer.

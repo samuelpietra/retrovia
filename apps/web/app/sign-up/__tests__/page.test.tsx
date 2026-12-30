@@ -202,7 +202,7 @@ test('says what is wrong as soon as the person leaves the field', async () => {
 
 test('a refusal of the API that the form did not see coming', async () => {
   refuse({ field: 'email', code: 'invalid_format' });
-  await signUp(`${'a'.repeat(65)}@example.com`, 'green-fox-in-the-garage');
+  await signUp('ana@example.com', 'green-fox-in-the-garage');
 
   expect(await screen.findByText('Invalid email')).toBeDefined();
 });
