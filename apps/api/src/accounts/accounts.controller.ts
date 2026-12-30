@@ -44,7 +44,9 @@ export class AccountsController {
       'The sign-up was accepted, and an email is on its way. The answer is the same when the email already has an account. A confirmed one stays as it was.',
   })
   @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
-  @ApiForbiddenResponse({ description: 'Sign-up is closed.' })
+  @ApiForbiddenResponse({
+    description: 'Sign-up is closed, or the request came from another site.',
+  })
   @ApiUnprocessableEntityResponse({
     description:
       'The email is not valid, or the password breaks a rule or is one of the most used.',
@@ -68,6 +70,7 @@ export class AccountsController {
   @ApiGoneResponse({
     description: 'The link expired, or a newer one replaced it.',
   })
+  @ApiForbiddenResponse({ description: 'The request came from another site.' })
   @ApiUnprocessableEntityResponse({
     description: 'The values are not from a link.',
     type: ValidationErrorResponse,
@@ -87,6 +90,7 @@ export class AccountsController {
       'A new link is on its way, and the previous one stops working. The answer is the same when the account is already confirmed or does not exist, and then no email is sent.',
   })
   @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
+  @ApiForbiddenResponse({ description: 'The request came from another site.' })
   @ApiUnprocessableEntityResponse({
     description: 'The account is not a valid id.',
     type: ValidationErrorResponse,

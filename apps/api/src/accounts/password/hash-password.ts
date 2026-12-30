@@ -1,4 +1,4 @@
-import { argon2, randomBytes } from 'node:crypto';
+import { argon2, randomBytes, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
 // The minimum OWASP recommends for Argon2id. See docs/adr/0005-accounts.md.
@@ -26,4 +26,27 @@ export async function hashPassword(password: string): Promise<string> {
     tagLength: HASH_BYTES,
   });
   return `$argon2id$v=19$m=${MEMORY_KIB},t=${PASSES},p=${PARALLELISM}$${toBase64(salt)}$${toBase64(hash)}`;
+}
+
+const STORED_HASH =
+  /^\$argon2id\$v=19\$m=(\d+),t=(\d+),p=(\d+)\$([^$]+)\$([^$]+)$/;
+
+export async function checkPassword(
+  password: string,
+  storedHash: string,
+): Promise<boolean> {
+  const [, memory, passes, parallelism, salt, hash] =
+    STORED_HASH.exec(storedHash) ?? [];
+  if (!salt || !hash) throw new Error('The stored password hash is not valid');
+
+  const expected = Buffer.from(hash, 'base64');
+  const actual = await deriveKey('argon2id', {
+    message: password,
+    nonce: Buffer.from(salt, 'base64'),
+    memory: Number(memory),
+    passes: Number(passes),
+    parallelism: Number(parallelism),
+    tagLength: expected.length,
+  });
+  return timingSafeEqual(actual, expected);
 }
