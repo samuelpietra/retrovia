@@ -1,15 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { getNewestEmail } from '../inbox.ts';
-
-async function signUp(page: Page, email = `bia-${randomUUID()}@example.com`) {
-  await page.goto('/sign-up');
-  await page.locator('input[type=email]').fill(email);
-  await page.locator('input[type=password]').fill('yellow-truck-by-the-lake');
-  await page.locator('button[type=submit]').click();
-  await expect(page.getByText(email)).toBeVisible();
-  return email;
-}
+import { signUp } from '../sign-up.ts';
 
 test('a person activates the account with the link in the email', async ({
   page,
