@@ -13,7 +13,7 @@ Waiting for the owner on every pull request stops the work whenever they are awa
 - **The owner decides what goes to `main`, and it goes in one pull request from `develop`.** An issue that isn't approved is reverted in `develop` first.
 - **That pull request is merged with "Rebase and merge".** It [adds each commit to `main`](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges) on its own, without a merge commit.
 - **`develop` always starts from the latest `main`.** GitHub deletes it when its pull request is merged, and the AI creates it again from `main`. Neither branch ever needs a force push.
-- **At most five issues wait at a time.** Later ones build on earlier ones, so a long line makes one hard to leave out.
+- **`develop` stays at most five commits ahead of `main`.** Later issues build on earlier ones, so a long line makes one hard to leave out. The owner raises the limit as the rounds go well.
 - **It is temporary.** Once there is a deploy to a test environment, the AI merges into `main`, that environment shows it, and the owner decides what goes to production.
 
 ## Alternatives
