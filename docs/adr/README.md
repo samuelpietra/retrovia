@@ -16,3 +16,4 @@ A new one takes the next number and has five parts: the date, Context, Decision,
 - [10. AI merges into develop, the owner into main](0010-develop-branch.md)
 - [11. The browser only runs our own scripts](0011-content-security-policy.md)
 - [12. Confirm the email with a link, and send it with nodemailer](0012-email.md)
+- [13. Sign in with Better Auth, on our own routes and database](0013-better-auth.md)
