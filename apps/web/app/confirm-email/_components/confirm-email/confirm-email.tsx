@@ -57,7 +57,7 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
             </p>
           )}
         </div>
-        {failure !== null && (
+        {failure !== null ? (
           <Button
             variant="highlight"
             className="mt-6"
@@ -66,7 +66,7 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
           >
             {t('retry')}
           </Button>
-        )}
+        ) : null}
       </Highway>
     );
   }

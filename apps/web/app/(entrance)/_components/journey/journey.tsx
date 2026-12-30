@@ -38,11 +38,11 @@ export function Journey<Stop extends string>({
       motion={from?.motion}
       signs={
         <>
-          {from && (
+          {from ? (
             <RoadSign move={forward ? 'passes' : 'recedes'}>
               {signs[from.stop]()}
             </RoadSign>
-          )}
+          ) : null}
           <RoadSign
             move={from && (forward ? 'arrives' : 'returns')}
             blocked={blocked}
