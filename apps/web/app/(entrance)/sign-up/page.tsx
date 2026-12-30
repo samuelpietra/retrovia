@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { brand } from '@retrovia/shared';
 import { getTranslations } from 'next-intl/server';
-import { ApiProvider } from '@/components/api-provider';
 import { SignUp } from './_components/sign-up';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,9 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function SignUpPage() {
-  return (
-    <ApiProvider>
-      <SignUp />
-    </ApiProvider>
-  );
+  return <SignUp />;
 }

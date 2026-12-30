@@ -8,21 +8,21 @@ import { EmailSign } from '@/components/email-sign';
 import { Gantry } from '@/components/gantry';
 import { Highway } from '@/components/highway';
 import { RoadSign } from '@/components/road-sign';
+import { SendConfirmationLink } from '@/components/send-confirmation-link';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
 import { ApiError } from '@/lib/api/api-error';
 import { useConfirmEmail } from '@/lib/api/generated/client';
 import { HttpStatus } from '@/lib/api/http-status';
-import { ExpiredLink } from '../expired-link';
 
 export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
   const t = useTranslations('confirmEmail');
-  const signIn = useTranslations('signUp')('signIn');
+  const signIn = useTranslations('signIn')('title');
   const apiErrorText = useApiErrorText();
   // Stays during a new try, so the button is still there and keeps the focus.
   const [failure, setFailure] = useState<unknown>(null);
-  const { mutate, isPending, isSuccess } = useConfirmEmail({
+  const { mutate, data, isPending, isSuccess } = useConfirmEmail({
     mutation: { onError: setFailure },
   });
   const title = useRef<HTMLHeadingElement>(null);
@@ -85,12 +85,18 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
     >
       <div className="animate-appear">
         {expired ? (
-          <ExpiredLink accountId={accountId} />
+          <>
+            <p>{t('expired.text')}</p>
+            <SendConfirmationLink
+              accountId={accountId}
+              sentText={t('expired.sent')}
+            />
+          </>
         ) : (
           <>
             <p>{t('confirmed.text')}</p>
             <Link
-              href="/sign-in"
+              href={data?.signedIn ? '/' : '/sign-in'}
               className={buttonVariants({
                 variant: 'highlight',
                 className: 'mt-6',

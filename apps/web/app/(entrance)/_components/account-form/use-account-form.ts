@@ -1,41 +1,50 @@
 import {
   useEffect,
   useEffectEvent,
+  useState,
   type FocusEvent,
   type FormEvent,
 } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { signUpSchema, type SignUp } from '@retrovia/shared/schemas/sign-up';
+import type { SignIn, signInSchema } from '@retrovia/shared/schemas/sign-in';
+import type { SignUp, signUpSchema } from '@retrovia/shared/schemas/sign-up';
 import { useForm } from 'react-hook-form';
 import { getFieldErrorCodes } from '@/lib/api/field-errors';
-import { useSignUpErrorText } from './use-sign-up-error-text';
 
-type FieldName = keyof SignUp;
+type Account = SignUp & SignIn;
+type FieldName = keyof Account;
 
 const FIELDS: FieldName[] = ['email', 'password'];
 
-type SignUpFormOptions = {
+type AccountFormOptions = {
+  schema: typeof signUpSchema | typeof signInSchema;
+  /** The text for an error code, from the form's own check or from the API. */
+  errorText: (field: FieldName, value: unknown, code?: string) => string;
   defaultEmail: string;
   apiError: unknown;
-  onSubmit: (account: SignUp) => void;
+  onEdit: (email: string) => void;
+  onSubmit: (account: Account) => void;
 };
 
 /**
  * An error shows up when the person leaves the field, and follows each key
  * until it is fixed. The API's own errors land on the same fields.
  */
-export function useSignUpForm({
+export function useAccountForm({
+  schema,
+  errorText,
   defaultEmail,
   apiError,
+  onEdit,
   onSubmit,
-}: SignUpFormOptions) {
-  const errorText = useSignUpErrorText();
-  const form = useForm<SignUp>({
+}: AccountFormOptions) {
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const form = useForm<Account>({
     // Without defaults, the form keeps what was typed before the page was ready.
     defaultValues: defaultEmail ? { email: defaultEmail } : undefined,
     reValidateMode: 'onSubmit',
     resolver: zodResolver(
-      signUpSchema,
+      schema,
       {
         error: ({ path, input, code }) =>
           errorText(path?.[0] as FieldName, input, code),
@@ -60,6 +69,8 @@ export function useSignUpForm({
     const button = event.currentTarget.querySelector<HTMLButtonElement>(
       'button[type="submit"]',
     );
+    // Out of sight while it is sent, and out of the browser's history of text fields.
+    setPasswordVisible(false);
     void form.handleSubmit((account) => {
       // Enter leaves the focus on a field that is about to be disabled.
       button?.focus();
@@ -72,6 +83,7 @@ export function useSignUpForm({
     register: (name: FieldName) =>
       form.register(name, {
         onChange: () => {
+          onEdit(form.getValues('email'));
           if (errors[name]) void form.trigger(name);
         },
       }),
@@ -82,9 +94,16 @@ export function useSignUpForm({
       if (!stillInside && unchecked) void form.trigger(name);
     },
     submit,
-    clear: (name: FieldName) => form.resetField(name, { defaultValue: '' }),
-    fillPassword: (password: string) =>
-      form.setValue('password', password, { shouldValidate: true }),
+    clear: (name: FieldName) => {
+      form.resetField(name, { defaultValue: '' });
+      onEdit(form.getValues('email'));
+    },
+    passwordVisible,
+    setPasswordVisible,
+    fillPassword: (password: string) => {
+      form.setValue('password', password, { shouldValidate: true });
+      setPasswordVisible(true);
+    },
     focusPassword: () => form.setFocus('password'),
     refusedField: FIELDS.some((name) => getFieldErrorCodes(apiError)[name]),
   };

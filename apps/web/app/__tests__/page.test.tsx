@@ -1,7 +1,10 @@
 import { screen } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { renderWithIntl } from '@/test/render-with-intl';
 import HomePage from '../page';
+
+vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
+vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
 
 test.each([
   ['en', 'Car logbook', 'The road so far.'],

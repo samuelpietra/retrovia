@@ -14,7 +14,7 @@ const TRUSS_DEPTH = 18;
 // Without the empty margin of the icon, the arrow lines up with the text.
 const ARROW_VIEW_BOX = '4 4 16 16';
 
-const plate = 'absolute start-0 rounded-overhead p-1 text-on-solid';
+const plate = 'rounded-overhead p-1 text-on-solid';
 const border =
   'flex h-full flex-col justify-between rounded-control border-2 border-on-solid px-3 pt-3 pb-2 gantry:px-5 gantry:pt-5 gantry:pb-3.5';
 
@@ -30,48 +30,44 @@ export function Gantry({ title, titleRef, exit }: GantryProps) {
     <>
       <Structure drawing={PHONE} className="gantry:hidden" />
       <Structure drawing={DESKTOP} className="hidden gantry:block" />
-      <div
-        className={cn(
-          plate,
-          'top-12 -ms-39.5 h-33 bg-sign-guide gantry:top-16 gantry:-ms-79 gantry:h-41',
-          exit ? 'w-48.5 gantry:w-93' : 'w-79 gantry:w-158',
-        )}
-      >
-        <div className={border}>
-          <h1
-            ref={titleRef}
-            tabIndex={-1}
-            className="text-overhead focus-visible:outline-none font-bold tracking-tight gantry:text-overhead-wide gantry:whitespace-nowrap"
-          >
-            {title}
-          </h1>
-          <Icon
-            path={mdiArrowDownThick}
-            viewBox={ARROW_VIEW_BOX}
-            className="size-7.5 gantry:size-11.5"
-          />
-        </div>
-      </div>
-      {exit && (
-        <Link
-          href={exit.href}
-          className={cn(
-            plate,
-            'outline-on-sky top-16.5 ms-12.5 h-24 w-27 bg-sign-exit gantry:top-21 gantry:ms-24 gantry:h-31 gantry:w-55',
-          )}
-        >
-          <span className={border}>
-            <span className="text-section font-bold gantry:text-exit-wide">
-              {exit.label}
-            </span>
+      <div className="absolute start-0 top-12 -ms-39.5 flex w-79 items-start gap-3.5 gantry:top-16 gantry:-ms-79 gantry:w-158 gantry:gap-10">
+        <div className={cn(plate, 'h-33 flex-1 bg-sign-guide gantry:h-41')}>
+          <div className={border}>
+            <h1
+              ref={titleRef}
+              tabIndex={-1}
+              className="text-overhead focus-visible:outline-none font-bold tracking-tight gantry:text-overhead-wide gantry:whitespace-nowrap"
+            >
+              {title}
+            </h1>
             <Icon
-              path={mdiArrowTopRightThick}
+              path={mdiArrowDownThick}
               viewBox={ARROW_VIEW_BOX}
-              className="size-7.5 gantry:size-10"
+              className="size-7.5 gantry:size-11.5"
             />
-          </span>
-        </Link>
-      )}
+          </div>
+        </div>
+        {exit && (
+          <Link
+            href={exit.href}
+            className={cn(
+              plate,
+              'outline-on-sky mt-4.5 h-24 min-w-27 bg-sign-exit gantry:mt-5 gantry:h-31 gantry:min-w-55',
+            )}
+          >
+            <span className={border}>
+              <span className="text-section font-bold whitespace-nowrap gantry:text-exit-wide">
+                {exit.label}
+              </span>
+              <Icon
+                path={mdiArrowTopRightThick}
+                viewBox={ARROW_VIEW_BOX}
+                className="size-7.5 gantry:size-10"
+              />
+            </span>
+          </Link>
+        )}
+      </div>
     </>
   );
 }
