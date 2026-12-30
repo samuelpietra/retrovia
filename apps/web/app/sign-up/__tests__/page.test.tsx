@@ -178,6 +178,7 @@ test.each([
 test.each([
   ['taillight', 'At least 12 characters'],
   ['green fox in the garage', 'No spaces or accents'],
+  ['green fox', 'No spaces or accents'],
   ['maçã-na-estrada', 'No spaces or accents'],
   ['\u{1F697}'.repeat(12), 'No spaces or accents'],
   ['a'.repeat(129), 'At most 128 characters'],
