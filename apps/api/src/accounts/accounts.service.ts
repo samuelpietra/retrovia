@@ -3,7 +3,7 @@ import {
   GoneException,
   Injectable,
   Logger,
-  type OnModuleDestroy,
+  type OnApplicationShutdown,
 } from '@nestjs/common';
 import type { Locale } from '@retrovia/shared';
 import {
@@ -14,10 +14,7 @@ import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { EmailService } from '../email/email.service.js';
 import type { Account } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import {
-  writeAlreadyRegisteredEmail,
-  writeConfirmationEmail,
-} from './account-emails.js';
+import { AccountEmails } from './account-emails.js';
 import { hashPassword } from './password/hash-password.js';
 
 const TOKEN_BYTES = 32;
@@ -28,16 +25,18 @@ function hashToken(token: string) {
 }
 
 @Injectable()
-export class AccountsService implements OnModuleDestroy {
+export class AccountsService implements OnApplicationShutdown {
   private readonly logger = new Logger(AccountsService.name);
   private readonly unfinished = new Set<Promise<void>>();
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly email: EmailService,
+    private readonly emails: AccountEmails,
   ) {}
 
-  async onModuleDestroy(): Promise<void> {
+  // By now, every request that was in progress has its answer.
+  async onApplicationShutdown(): Promise<void> {
     await Promise.all(this.unfinished);
   }
 
@@ -58,7 +57,7 @@ export class AccountsService implements OnModuleDestroy {
 
     this.runAfterAnswer(account.id, () =>
       account.emailConfirmedAt
-        ? this.email.send(email, writeAlreadyRegisteredEmail(locale))
+        ? this.email.send(email, this.emails.writeAlreadyRegistered(locale))
         : this.sendNewLink(account, locale, passwordHash),
     );
   }
@@ -130,14 +129,15 @@ export class AccountsService implements OnModuleDestroy {
     if (isPending) {
       await this.email.send(
         email,
-        writeConfirmationEmail(locale, accountId, token),
+        this.emails.writeConfirmation(locale, accountId, token),
       );
     }
   }
 
   /** Only an existing account has this work, so waiting for it would reveal the account. */
   private runAfterAnswer(accountId: string, work: () => Promise<void>): void {
-    const run = work()
+    const run = Promise.resolve()
+      .then(work)
       .catch((error: Error & { code?: string }) => {
         // The message of the error can have the address.
         this.logger.error(

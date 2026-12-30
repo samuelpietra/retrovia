@@ -1,4 +1,4 @@
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { requireEnv } from '../config/require-env.js';
 import { PrismaClient } from '../generated/prisma/client.js';
@@ -6,7 +6,10 @@ import { PrismaClient } from '../generated/prisma/client.js';
 const CONNECTION_TIMEOUT_MS = 3000;
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
+export class PrismaService
+  extends PrismaClient
+  implements OnApplicationShutdown
+{
   constructor() {
     super({
       adapter: new PrismaPg({
@@ -17,7 +20,7 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
   }
 
   // No $connect on startup, so a restart survives a database outage.
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await this.$disconnect();
   }
 }
