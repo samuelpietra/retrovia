@@ -209,6 +209,116 @@
           "Health"
         ]
       }
+    },
+    "/session": {
+      "post": {
+        "operationId": "signIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "This browser is signed in."
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "401": {
+            "description": "The email or the password is wrong. The answer is the same when the email has no account."
+          },
+          "403": {
+            "description": "The password is right, but the email was not confirmed yet, or the request came from another site.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnconfirmedEmailResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The email is not valid, or the password is empty.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many tries for this email in a minute."
+          }
+        },
+        "summary": "Sign in with an email and a password",
+        "tags": [
+          "Sessions"
+        ]
+      },
+      "get": {
+        "operationId": "getSession",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The account of this browser.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          }
+        },
+        "summary": "Say who is signed in",
+        "tags": [
+          "Sessions"
+        ]
+      },
+      "delete": {
+        "operationId": "signOut",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "The session no longer exists."
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          }
+        },
+        "summary": "Sign out of this browser",
+        "tags": [
+          "Sessions"
+        ]
+      }
     }
   },
   "info": {
@@ -294,6 +404,41 @@
         "required": [
           "status",
           "database"
+        ]
+      },
+      "UnconfirmedEmailResponse": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 403
+          },
+          "message": {
+            "type": "string",
+            "example": "The email is not confirmed"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "To ask for another link."
+          }
+        },
+        "required": [
+          "statusCode",
+          "message",
+          "accountId"
+        ]
+      },
+      "SessionResponse": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "driver@example.com"
+          }
+        },
+        "required": [
+          "email"
         ]
       }
     }

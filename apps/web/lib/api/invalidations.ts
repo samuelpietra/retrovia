@@ -9,4 +9,6 @@ export const invalidations: MutationInvalidatesConfig = [
     onMutations: ['signUp', 'confirmEmail', 'sendConfirmationLink'],
     invalidates: [],
   },
+  // The screen that signs a person in or out clears the whole cache: another person may be next.
+  { onMutations: ['signIn', 'signOut'], invalidates: [] },
 ];
