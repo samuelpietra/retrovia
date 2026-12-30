@@ -37,6 +37,9 @@ Direct. Say what happened and what to do next, in as few words as that takes.
 - **Never blame the person.** Describe the problem, not who caused it.
 - **Use the words of a repair shop or a gas station.** Service, invoice, fill-up. Never a name from the code.
 - **No exclamation marks, emoji or promises.**
+- **Cut what isn't missed.** If the person still knows what happened and what to do without a sentence, remove it. On a phone, every line takes space.
+- **Don't say what the button says.** No "If it was you, sign in" above a "Sign in" button.
+- **One text for rare cases that end the same way.** An expired link and a replaced one share a screen.
 - **One metaphor.** "The road so far" is the only one. The signs already give the app its personality, so the text can be plain.
 
 ## Two languages
