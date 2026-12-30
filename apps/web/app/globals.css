@@ -7,9 +7,11 @@
   --color-ground: light-dark(#ffffff, #111618);
   --color-ink: light-dark(#14191a, #f1f4f2);
   --color-muted: light-dark(#55605c, #a5b0ac);
+  --color-placeholder: light-dark(#55605c, #a5b0ac);
   --color-rule: light-dark(#dde2e0, #2b3335);
   --color-fill: light-dark(#eef1f0, #1d2426);
   --color-edge: light-dark(#7b8682, #7a8682);
+  --color-disabled: light-dark(#dde2e0, #2b3335);
   --color-scrim: rgb(0 0 0 / 0.5);
   --color-danger: light-dark(#b8191f, #ff8b84);
   --color-danger-solid: light-dark(#b8191f, #c4292e);
@@ -24,6 +26,20 @@
   --color-ticket-service: light-dark(#00704f, #2fc295);
   --color-ticket-fill-up: light-dark(#0b5cb8, #5fa8f5);
   --color-ticket-tow: light-dark(#d06a00, #f39a3d);
+
+  --color-asphalt: light-dark(#3c4144, #1c2022);
+  --color-sky: light-dark(#9fd0ee, #101b33);
+  --color-on-sky: light-dark(#14191a, #ffffff);
+  --color-sun: light-dark(#fff3c4, #e9edf2);
+  --color-hill-far: light-dark(#6fa28a, #16283a);
+  --color-hill-near: light-dark(#3f7a5a, #12241f);
+  --color-gantry: light-dark(#8b9697, #56616a);
+  --color-sign-guide: light-dark(#00704f, #0a5a41);
+  --color-sign-exit: light-dark(#0b5cb8, #164a8c);
+  --color-sign-work: #f08a1d;
+  --color-on-sign-work: #14191a;
+  --color-highlight: #f2b61f;
+  --color-on-highlight: #14191a;
 
   --color-overdue: #b3262b;
   --color-due-soon: #f2b61f;
@@ -52,6 +68,16 @@
   --text-step--line-height: 1.2;
   --text-sign: 2.5rem;
   --text-sign--line-height: 1;
+  --text-overhead: 2.0625rem;
+  --text-overhead--line-height: 1;
+  --text-overhead-wide: 3.5rem;
+  --text-overhead-wide--line-height: 1;
+  --text-plate: 1.3125rem;
+  --text-plate--line-height: 1;
+  --text-plate-wide: 1.75rem;
+  --text-plate-wide--line-height: 1;
+  --text-exit-wide: 2.125rem;
+  --text-exit-wide--line-height: 1.05;
   --text-figure: 2.875rem;
   --text-figure--line-height: 1;
 
@@ -66,9 +92,12 @@
 
   --radius-*: initial;
   --radius-sign: 0.1875rem;
+  --radius-overhead: 0.5rem;
   --radius-control: 0.375rem;
   --radius-sheet: 0.875rem;
   --radius-pill: 999px;
+
+  --breakpoint-gantry: 47.5rem;
 
   --shadow-*: initial;
 
@@ -78,12 +107,77 @@
   --default-transition-timing-function: var(--ease-settle);
 
   --animate-*: initial;
-  --animate-sheet: sheet 220ms var(--ease-settle);
+  --animate-scrim: scrim 260ms ease-out;
+  --animate-sheet: sheet 260ms var(--ease-settle);
+  --animate-box: box 220ms var(--ease-settle);
+  --animate-road: road 340ms linear infinite;
+  /* The dashes brake with the sign, so both stop together. */
+  --animate-drive: drive 1380ms cubic-bezier(0.3, 0.5, 0.4, 1);
+  --animate-back-up: back-up 1250ms cubic-bezier(0.3, 0.3, 0.4, 1);
+  --animate-pass: pass 750ms cubic-bezier(0.6, 0, 0.9, 0.5);
+  --animate-arrive: arrive 950ms cubic-bezier(0.3, 0.5, 0.4, 1) 500ms backwards;
+  --animate-recede: arrive 700ms cubic-bezier(0.6, 0, 0.85, 0.3) reverse;
+  --animate-return: pass 800ms cubic-bezier(0.6, 0, 0.9, 0.5) 450ms reverse
+    backwards;
+  --animate-appear: appear 350ms ease-out 1s backwards;
   --animate-spin: spin 900ms linear infinite;
 
+  @keyframes scrim {
+    from {
+      background-color: transparent;
+    }
+  }
   @keyframes sheet {
     from {
-      transform: translateY(4rem);
+      transform: translateY(100%);
+    }
+  }
+  @keyframes box {
+    from {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+  }
+  @keyframes road {
+    to {
+      transform: translateY(var(--dash-gap));
+    }
+  }
+  @keyframes drive {
+    to {
+      transform: translateY(calc(var(--dash-gap) * 7));
+    }
+  }
+  @keyframes back-up {
+    from {
+      transform: translateY(calc(var(--dash-gap) * 7));
+    }
+  }
+  /* A sign that leaves is invisible, except while it moves. */
+  @keyframes pass {
+    from {
+      visibility: visible;
+    }
+    to {
+      visibility: visible;
+      transform: scale(7);
+    }
+  }
+  @keyframes arrive {
+    from {
+      visibility: visible;
+      transform: scale(0.02);
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    to {
+      visibility: visible;
+    }
+  }
+  @keyframes appear {
+    from {
       opacity: 0;
     }
   }
@@ -99,6 +193,44 @@
   max-width: 40rem;
   margin-inline: auto;
   padding-inline: var(--spacing-gutter);
+}
+
+/* Where the road ends: the same height as the horizon of the scene. */
+@utility origin-horizon {
+  transform-origin: 0 14.625rem;
+  @variant gantry {
+    transform-origin: 0 18.75rem;
+  }
+}
+
+/* The generic components read these tokens, so they suit the road unchanged. */
+@utility on-asphalt {
+  --color-ground: var(--color-asphalt);
+  --color-ink: #ffffff;
+  --color-muted: light-dark(#e6eaea, #b7bfbf);
+  --color-placeholder: light-dark(#b3baba, #8d9797);
+  --color-edge: light-dark(#d5dada, #8d9797);
+  --color-rule: light-dark(#8d9596, #56616a);
+  --color-disabled: light-dark(#5f6769, #3a4246);
+  --color-danger: #ff8b84;
+  background: var(--color-ground);
+  color: var(--color-ink);
+}
+
+/* A sheet opens outside the highway, so it has to grow with it. */
+@utility sheet-on-highway {
+  @media (min-width: 2400px) and (min-height: 1250px) {
+    zoom: 1.5;
+  }
+}
+
+/* On a large monitor the whole drawing grows, if it still fits the height. */
+@utility highway-scale {
+  min-height: 100dvh;
+  @media (min-width: 2400px) and (min-height: 1250px) {
+    zoom: 1.5;
+    min-height: calc(100dvh / 1.5);
+  }
 }
 
 @layer base {
@@ -128,6 +260,10 @@
 
   button:not(:disabled):not([aria-disabled='true']) {
     cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
   }
 }
 

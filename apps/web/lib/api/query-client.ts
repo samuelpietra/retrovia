@@ -17,6 +17,8 @@ export function createQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: { staleTime: FRESH_FOR_MS, retry: shouldRetry },
+      // Offline, an action fails at once instead of waiting to be sent later.
+      mutations: { networkMode: 'always' },
     },
   });
 }

@@ -9,6 +9,8 @@ type FieldProps = {
   note?: ReactNode;
   hint?: ReactNode;
   error?: ReactNode;
+  /** Sits at the end of the line of the hint and the error. */
+  aside?: ReactNode;
   layout?: 'stacked' | 'inline';
   className?: string;
   children: ReactNode;
@@ -19,6 +21,7 @@ export function Field({
   note,
   hint,
   error,
+  aside,
   layout = 'stacked',
   className,
   children,
@@ -51,16 +54,24 @@ export function Field({
           </label>
           {children}
         </div>
-        {error && (
-          <p id={errorId} className="mt-2 text-small font-semibold text-danger">
-            {error}
-          </p>
-        )}
-        {hint && (
-          <p id={hintId} className="mt-2 text-hint text-muted">
-            {hint}
-          </p>
-        )}
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            {error && (
+              <p
+                id={errorId}
+                className="mt-2 text-small font-semibold text-danger"
+              >
+                {error}
+              </p>
+            )}
+            {hint && (
+              <p id={hintId} className="mt-2 text-hint text-muted">
+                {hint}
+              </p>
+            )}
+          </div>
+          {aside}
+        </div>
       </div>
     </FieldContext>
   );

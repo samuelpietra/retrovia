@@ -7,6 +7,42 @@
     "label": "Language",
     "error": "The language did not change. Try again."
   },
+  "signUp": {
+    "title": "Sign up",
+    "signIn": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "emailPlaceholder": "name@example.com",
+    "clearEmail": "Clear email",
+    "clearPassword": "Clear password",
+    "passwordHint": "At least {min} characters",
+    "show": "Show",
+    "hide": "Hide",
+    "saving": "Signing up",
+    "closed": "Sign-up is closed for now.",
+    "errors": {
+      "emailMissing": "Enter your email",
+      "emailInvalid": "Invalid email",
+      "passwordMissing": "Choose a password",
+      "passwordNotPlain": "No spaces or accents",
+      "passwordShort": "At least {min} characters",
+      "passwordLong": "At most {max} characters",
+      "passwordCommon": "This password is too common"
+    },
+    "tip": {
+      "open": "Tip",
+      "title": "Password tip",
+      "description": "Avoid short and obvious passwords. Here is a suggestion:",
+      "use": "Use this one",
+      "close": "Close"
+    },
+    "sent": {
+      "title": "Confirm email",
+      "to": "Email sent to",
+      "next": "Activate your account within 24 hours. If it already exists, the email has sign-in instructions.",
+      "change": "Change the email"
+    }
+  },
   "fieldErrors": {
     "isInt": "Enter a whole number.",
     "isNotEmpty": "Fill in this field.",

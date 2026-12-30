@@ -24,7 +24,11 @@ export default defineConfig({
       name: 'api',
       command: 'node dist/main.js',
       cwd: join(APP_DIR, 'apps/api'),
-      env: { PORT: String(API_PORT), DATABASE_URL: getDatabaseUrl(DATABASE) },
+      env: {
+        PORT: String(API_PORT),
+        DATABASE_URL: getDatabaseUrl(DATABASE),
+        SIGN_UP_OPEN: 'true',
+      },
       url: `${API_URL}/health`,
     },
     {

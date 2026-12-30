@@ -6,16 +6,20 @@ import { cn } from '@/lib/utils';
 import { Spinner } from '../spinner';
 
 const buttonVariants = cva(
-  'inline-flex items-center gap-2 rounded-control transition-colors disabled:opacity-50',
+  'inline-flex items-center gap-2 rounded-control outline-ink transition-colors disabled:text-muted disabled:no-underline',
   {
     variants: {
       variant: {
         primary:
-          'min-h-cta w-full justify-center bg-ink px-4 text-center text-control font-bold text-ground hover:bg-ink/85',
+          'min-h-cta w-full justify-center bg-ink px-4 text-center text-control font-bold text-ground hover:bg-ink/85 disabled:bg-disabled',
+        highlight:
+          'min-h-cta w-full justify-center bg-highlight px-4 text-center text-control font-heavy text-on-highlight hover:bg-highlight/85 disabled:bg-disabled',
+        outline:
+          'min-h-cta w-full justify-center border-2 border-ink px-4 text-center text-control font-bold hover:bg-fill disabled:border-disabled disabled:bg-transparent',
         secondary:
-          'min-h-touch justify-center bg-fill px-4 text-center text-body font-semibold hover:bg-rule',
+          'min-h-touch justify-center bg-fill px-4 text-center text-body font-semibold hover:bg-rule disabled:bg-disabled',
         danger:
-          'min-h-cta w-full justify-center bg-danger-solid px-4 text-center text-control font-bold text-on-solid hover:bg-danger-solid/85',
+          'min-h-cta w-full justify-center bg-danger-solid px-4 text-center text-control font-bold text-on-solid hover:bg-danger-solid/85 disabled:bg-disabled',
         quiet:
           'min-h-touch text-start text-body font-semibold underline-offset-4 hover:underline',
         'quiet-danger':
