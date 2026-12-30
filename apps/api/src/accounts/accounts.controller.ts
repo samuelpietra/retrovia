@@ -31,15 +31,11 @@ import type { CookieOptions, Request, Response } from 'express';
 import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
 import { Public } from '../auth/public.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
-import { AccountsService } from './accounts.service.js';
+import { AccountsService, SIGN_UP_PROOF_MS } from './accounts.service.js';
 import { ConfirmedEmailResponse } from './confirmed-email.response.js';
 import { Language } from './language.decorator.js';
 import { SignUpOpenGuard } from './sign-up-open.guard.js';
 import { signUpSchema } from './sign-up.schema.js';
-
-// Longer than one link, because a new one can replace it. An account that is
-// never confirmed will be deleted by then (#37).
-const SIGN_UP_COOKIE_MS = 7 * 24 * 60 * 60 * 1000;
 
 @Controller('accounts')
 export class AccountsController {
@@ -84,7 +80,7 @@ export class AccountsController {
     const proof = await this.accounts.signUp(body, locale);
     response.cookie(this.cookie.name, proof, {
       ...this.cookie.options,
-      maxAge: SIGN_UP_COOKIE_MS,
+      maxAge: SIGN_UP_PROOF_MS,
     });
   }
 

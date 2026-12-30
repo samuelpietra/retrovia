@@ -185,7 +185,10 @@ test('another browser is not signed in by the link, even if it opens it first', 
   const signUpBrowser = openBrowser();
   const otherBrowser = openBrowser();
   await signUpBrowser('/accounts', { email, password });
-  await otherBrowser('/accounts', { email: `other-${email}`, password });
+  await otherBrowser('/accounts', {
+    email: `${randomUUID()}@example.com`,
+    password,
+  });
   const link = await getNewestLink(1);
 
   expect((await otherBrowser('/accounts/confirmation', link)).body).toBe(
@@ -231,13 +234,34 @@ async function fetchSignUpCookie() {
   return response.headers.getSetCookie().join();
 }
 
-test('the database never has the token of the link', async () => {
-  await signUp();
+test('the database never has the token of the link or the proof of the sign-up', async () => {
+  const cookie = await fetchSignUpCookie();
   const { token } = await getNewestLink(1);
+  const proof = /=([\w-]{43});/.exec(cookie)?.[1];
 
-  const stored = await app.get(PrismaService).verification.findMany();
-  expect(stored).toHaveLength(1);
-  expect(JSON.stringify(stored)).not.toContain(token);
+  const stored = JSON.stringify(
+    await app.get(PrismaService).verification.findMany(),
+  );
+  expect(stored).toContain('sign-up:');
+  expect(stored).not.toContain(token);
+  expect(stored).not.toContain(proof);
+});
+
+test('nothing is left to prove after the account is active', async () => {
+  await signUp();
+  await confirm(await getNewestLink(1));
+
+  expect(await app.get(PrismaService).verification.count()).toBe(0);
+});
+
+test('the browser that signed up enters with a new link too', async () => {
+  const browser = openBrowser();
+  await browser('/accounts', { email, password });
+  const { accountId } = await getNewestLink(1);
+  await askForNewLink(accountId);
+
+  const link = await getNewestLink(2);
+  expect((await browser('/accounts/confirmation', link)).body).toBe(signedIn);
 });
 
 test('opening the link again works like the first time', async () => {
