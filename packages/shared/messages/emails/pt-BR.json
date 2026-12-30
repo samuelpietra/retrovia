@@ -1,0 +1,14 @@
+{
+  "confirmEmail": {
+    "subject": "Confirme seu e-mail",
+    "body": "Confirme seu e-mail para ativar a conta",
+    "action": "Confirmar e-mail",
+    "note": "O link vale por {hours} horas. Se não foi você, ignore este e-mail."
+  },
+  "alreadyRegistered": {
+    "subject": "Você já tem uma conta",
+    "body": "Alguém tentou criar uma conta com este e-mail, mas ela já existe.",
+    "action": "Entrar",
+    "note": "Se não foi você, desconsidere."
+  }
+}

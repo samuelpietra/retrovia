@@ -5,5 +5,8 @@ import type { MutationInvalidatesConfig } from 'orval';
  * even when nothing gets outdated: `{ onMutations: ['signOut'], invalidates: [] }`.
  */
 export const invalidations: MutationInvalidatesConfig = [
-  { onMutations: ['signUp'], invalidates: [] },
+  {
+    onMutations: ['signUp', 'confirmEmail', 'sendConfirmationLink'],
+    invalidates: [],
+  },
 ];

@@ -8,10 +8,24 @@ datasource db {
 }
 
 model Account {
-  id           String   @id @default(uuid(7)) @db.Uuid
+  id               String    @id @default(uuid(7)) @db.Uuid
   /// Always in lowercase, so one address can't have two accounts.
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  email            String    @unique
+  passwordHash     String
+  /// Empty until the person opens the link in the email. The account is inactive until then.
+  emailConfirmedAt DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  emailConfirmation EmailConfirmation?
+}
+
+/// The link sent to an account that is not confirmed yet. A new link replaces it.
+model EmailConfirmation {
+  accountId String   @id @db.Uuid
+  /// The link has the token. Someone who reads the database can't rebuild it.
+  tokenHash String
+  expiresAt DateTime
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
 }

@@ -1,15 +1,46 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { createHash, randomBytes } from 'node:crypto';
+import {
+  GoneException,
+  Injectable,
+  Logger,
+  type OnApplicationShutdown,
+} from '@nestjs/common';
+import type { Locale } from '@retrovia/shared';
+import {
+  CONFIRMATION_LINK_HOURS,
+  type ConfirmEmail,
+} from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
+import { EmailService } from '../email/email.service.js';
+import type { Account } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { AccountEmails } from './account-emails.js';
 import { hashPassword } from './password/hash-password.js';
 
+const TOKEN_BYTES = 32;
+const LINK_LIFETIME_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
+
+function hashToken(token: string) {
+  return createHash('sha256').update(token).digest('base64url');
+}
+
 @Injectable()
-export class AccountsService {
+export class AccountsService implements OnApplicationShutdown {
   private readonly logger = new Logger(AccountsService.name);
+  private readonly unfinished = new Set<Promise<void>>();
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly email: EmailService,
+    private readonly emails: AccountEmails,
+  ) {}
 
-  async signUp({ email, password }: SignUp): Promise<void> {
+  // By now, every request that was in progress has its answer.
+  async onApplicationShutdown(): Promise<void> {
+    await Promise.all(this.unfinished);
+  }
+
+  async signUp({ email, password }: SignUp, locale: Locale): Promise<void> {
     // Before looking for the account: a faster answer would reveal that it exists.
     const passwordHash = await hashPassword(password);
 
@@ -17,16 +48,103 @@ export class AccountsService {
       data: { email, passwordHash },
       skipDuplicates: true,
     });
+    const account = await this.prisma.account.findUniqueOrThrow({
+      where: { email },
+    });
     if (count === 0) {
-      await this.logRepeatedSignUp(email);
+      this.logger.log(`Repeated sign-up for account ${account.id}`);
+    }
+
+    this.runAfterAnswer(account.id, () =>
+      account.emailConfirmedAt
+        ? this.email.send(email, this.emails.writeAlreadyRegistered(locale))
+        : this.sendNewLink(account, locale, passwordHash),
+    );
+  }
+
+  async sendConfirmationLink(accountId: string, locale: Locale): Promise<void> {
+    const account = await this.prisma.account.findUnique({
+      where: { id: accountId },
+    });
+    if (account) {
+      this.runAfterAnswer(accountId, () => this.sendNewLink(account, locale));
     }
   }
 
-  private async logRepeatedSignUp(email: string): Promise<void> {
-    const account = await this.prisma.account.findUnique({
-      where: { email },
-      select: { id: true },
+  async confirmEmail({ accountId, token }: ConfirmEmail): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      // Changing the account first makes a new link for it wait for this one.
+      const { count } = await tx.account.updateMany({
+        where: { id: accountId, emailConfirmedAt: null },
+        data: { emailConfirmedAt: new Date() },
+      });
+      if (
+        count === 0 &&
+        (await tx.account.count({ where: { id: accountId } }))
+      ) {
+        return;
+      }
+
+      const link = await tx.emailConfirmation.deleteMany({
+        where: {
+          accountId,
+          tokenHash: hashToken(token),
+          expiresAt: { gt: new Date() },
+        },
+      });
+      if (link.count === 0) {
+        throw new GoneException('The link expired or was replaced');
+      }
     });
-    this.logger.log(`Repeated sign-up for account ${account?.id}`);
+  }
+
+  /** Does nothing for an account that is already confirmed. */
+  private async sendNewLink(
+    { id: accountId, email }: Account,
+    locale: Locale,
+    passwordHash?: string,
+  ): Promise<void> {
+    const token = randomBytes(TOKEN_BYTES).toString('base64url');
+    const link = {
+      tokenHash: hashToken(token),
+      expiresAt: new Date(Date.now() + LINK_LIFETIME_MS),
+    };
+
+    // The password and the link change together, so a link never activates
+    // the password of another sign-up.
+    const isPending = await this.prisma.$transaction(async (tx) => {
+      const { count } = await tx.account.updateMany({
+        where: { id: accountId, emailConfirmedAt: null },
+        data: { passwordHash },
+      });
+      if (count === 0) return false;
+
+      await tx.emailConfirmation.upsert({
+        where: { accountId },
+        create: { accountId, ...link },
+        update: link,
+      });
+      return true;
+    });
+    if (isPending) {
+      await this.email.send(
+        email,
+        this.emails.writeConfirmation(locale, accountId, token),
+      );
+    }
+  }
+
+  /** Only an existing account has this work, so waiting for it would reveal the account. */
+  private runAfterAnswer(accountId: string, work: () => Promise<void>): void {
+    const run = Promise.resolve()
+      .then(work)
+      .catch((error: Error & { code?: string }) => {
+        // The message of the error can have the address.
+        this.logger.error(
+          `No email for account ${accountId}: ${error.code ?? error.name}`,
+        );
+      })
+      .finally(() => this.unfinished.delete(run));
+    this.unfinished.add(run);
   }
 }

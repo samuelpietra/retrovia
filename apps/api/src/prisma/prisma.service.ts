@@ -1,29 +1,26 @@
-import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { requireEnv } from '../config/require-env.js';
 import { PrismaClient } from '../generated/prisma/client.js';
 
 const CONNECTION_TIMEOUT_MS = 3000;
 
 @Injectable()
-export class PrismaService extends PrismaClient implements OnModuleDestroy {
+export class PrismaService
+  extends PrismaClient
+  implements OnApplicationShutdown
+{
   constructor() {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) {
-      throw new Error(
-        'DATABASE_URL is not set. Copy apps/api/.env.example to apps/api/.env.',
-      );
-    }
-
     super({
       adapter: new PrismaPg({
-        connectionString,
+        connectionString: requireEnv('DATABASE_URL'),
         connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
       }),
     });
   }
 
   // No $connect on startup, so a restart survives a database outage.
-  async onModuleDestroy(): Promise<void> {
+  async onApplicationShutdown(): Promise<void> {
     await this.$disconnect();
   }
 }

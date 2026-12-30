@@ -72,6 +72,18 @@ export type SignUpBody = {
   password: string;
 };
 
+export type ConfirmEmailBody = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  accountId: string;
+  /** @maxLength 100 */
+  token: string;
+};
+
+export type SendConfirmationLinkBody = {
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  accountId: string;
+};
+
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 const getHeaders = (
@@ -221,6 +233,200 @@ export const useSignUp = <
   TContext
 > => {
   return useMutation(getSignUpMutationOptions(options), queryClient);
+};
+
+export const getConfirmEmailUrl = () => {
+  return `/accounts/confirmation`;
+};
+
+/**
+ * @summary Activate an account with the link in the email
+ */
+export const confirmEmail = async (
+  confirmEmailBody: ConfirmEmailBody,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<void> => {
+  return fetchApi<void>(getConfirmEmailUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(confirmEmailBody),
+  });
+};
+
+export const getConfirmEmailMutationKey = () => ['confirmEmail'] as const;
+
+export const getConfirmEmailMutationOptions = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof confirmEmail>>,
+    TError,
+    ConfirmEmailMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof confirmEmail>>,
+  TError,
+  ConfirmEmailMutationVariables,
+  TContext
+> => {
+  const mutationKey = getConfirmEmailMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof confirmEmail>>,
+    ConfirmEmailMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return confirmEmail(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ConfirmEmailMutationResult = NonNullable<
+  Awaited<ReturnType<typeof confirmEmail>>
+>;
+export type ConfirmEmailMutationBody = ConfirmEmailBody;
+export type ConfirmEmailMutationError =
+  ErrorType<void | ValidationErrorResponse>;
+export type ConfirmEmailMutationVariables = { data: ConfirmEmailBody };
+
+/** @summary Activate an account with the link in the email */
+export const useConfirmEmail = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof confirmEmail>>,
+      TError,
+      ConfirmEmailMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof confirmEmail>>,
+  TError,
+  ConfirmEmailMutationVariables,
+  TContext
+> => {
+  return useMutation(getConfirmEmailMutationOptions(options), queryClient);
+};
+
+export const getSendConfirmationLinkUrl = () => {
+  return `/accounts/confirmation-link`;
+};
+
+/**
+ * @summary Send another link to confirm the email
+ */
+export const sendConfirmationLink = async (
+  sendConfirmationLinkBody: SendConfirmationLinkBody,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<void> => {
+  return fetchApi<void>(getSendConfirmationLinkUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(sendConfirmationLinkBody),
+  });
+};
+
+export const getSendConfirmationLinkMutationKey = () =>
+  ['sendConfirmationLink'] as const;
+
+export const getSendConfirmationLinkMutationOptions = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendConfirmationLink>>,
+    TError,
+    SendConfirmationLinkMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendConfirmationLink>>,
+  TError,
+  SendConfirmationLinkMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSendConfirmationLinkMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendConfirmationLink>>,
+    SendConfirmationLinkMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return sendConfirmationLink(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendConfirmationLinkMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendConfirmationLink>>
+>;
+export type SendConfirmationLinkMutationBody = SendConfirmationLinkBody;
+export type SendConfirmationLinkMutationError =
+  ErrorType<void | ValidationErrorResponse>;
+export type SendConfirmationLinkMutationVariables = {
+  data: SendConfirmationLinkBody;
+};
+
+/** @summary Send another link to confirm the email */
+export const useSendConfirmationLink = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sendConfirmationLink>>,
+      TError,
+      SendConfirmationLinkMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof sendConfirmationLink>>,
+  TError,
+  SendConfirmationLinkMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getSendConfirmationLinkMutationOptions(options),
+    queryClient,
+  );
 };
 
 export const getCheckHealthUrl = () => {

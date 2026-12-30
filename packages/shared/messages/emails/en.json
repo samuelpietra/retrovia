@@ -1,0 +1,14 @@
+{
+  "confirmEmail": {
+    "subject": "Confirm your email",
+    "body": "Confirm your email to activate your account.",
+    "action": "Confirm email",
+    "note": "The link works for {hours} hours. If this was not you, ignore this email."
+  },
+  "alreadyRegistered": {
+    "subject": "You already have an account",
+    "body": "Someone tried to create an account with this email, but it already exists.",
+    "action": "Sign in",
+    "note": "If it was not you, ignore this email."
+  }
+}
