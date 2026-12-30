@@ -9,6 +9,9 @@ import { createTestDatabase } from '../../__fixtures__/database/databases.js';
 import { getEmails } from '../../__fixtures__/inbox.js';
 import { AppModule } from '../../app.module.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { hashPassword } from '../password/hash-password.js';
+
+vi.mock('../password/hash-password.js', { spy: true });
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -250,16 +253,59 @@ async function startSilentServer() {
   };
 }
 
-test('the answer does not wait for the email', async () => {
+test('no answer waits for the email, so the time reveals nothing', async () => {
+  await signUp();
+  await confirm(await getNewestLink(1));
+  const confirmed = email;
+  email = `pending-${email}`;
+  await signUp();
+  const { accountId } = await getNewestLink(1);
   const silentServer = await startSilentServer();
   await app.close();
   vi.stubEnv('SMTP_URL', silentServer.url);
   await startApp();
 
-  expect((await signUp()).status).toBe(HttpStatus.ACCEPTED);
-  expect(await getEmails(email)).toHaveLength(0);
+  for (const address of [`new-${email}`, email, confirmed]) {
+    email = address;
+    expect((await signUp()).status).toBe(HttpStatus.ACCEPTED);
+  }
+  expect((await askForNewLink(accountId)).status).toBe(HttpStatus.ACCEPTED);
   silentServer.close();
 });
+
+test('stopping the API in the middle of a sign-up still sends the email', async () => {
+  vi.mocked(hashPassword).mockClear();
+  const answer = signUp();
+  await vi.waitFor(() => expect(hashPassword).toHaveBeenCalled());
+  await app.close();
+
+  expect((await answer).status).toBe(HttpStatus.ACCEPTED);
+  expect(await getEmails(email)).toHaveLength(1);
+});
+
+test('keeps the password when the new link could not be stored', async () => {
+  await signUp();
+  await getNewestLink(1);
+  const { passwordHash } = await getAccount();
+  await app.get(PrismaService)
+    .$executeRaw`ALTER TABLE "EmailConfirmation" ADD CHECK (false) NOT VALID`;
+  const onError = vi.spyOn(Logger.prototype, 'error');
+
+  await signUp('another-long-password');
+  await vi.waitFor(() => expect(onError).toHaveBeenCalled());
+  expect((await getAccount()).passwordHash).toBe(passwordHash);
+});
+
+test.each([undefined, 'retrovia.example', 'localhost:3000'])(
+  'refuses to start when the address of the web app is %s',
+  async (address) => {
+    vi.stubEnv('WEB_URL', address);
+
+    await expect(
+      Test.createTestingModule({ imports: [AppModule] }).compile(),
+    ).rejects.toThrow();
+  },
+);
 
 test('stopping the API waits for the emails that are on their way', async () => {
   await signUp();
