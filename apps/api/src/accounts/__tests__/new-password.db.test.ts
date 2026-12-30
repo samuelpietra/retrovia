@@ -1,8 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { setTimeout } from 'node:timers/promises';
 import { HttpStatus, type INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ThrottlerStorage } from '@nestjs/throttler';
 import { PASSWORD_LINK_MINUTES } from '@retrovia/shared/schemas/new-password';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createTestDatabase } from '../../__fixtures__/database/databases.js';
@@ -244,33 +242,49 @@ test('the database has no token of a link', async () => {
   expect((await signIn(OLD)).status).toBe(HttpStatus.NO_CONTENT);
 });
 
-test('nobody stays in by signing in with the old password while it changes', async () => {
+test('the old password is refused when it changes while someone signs in with it', async () => {
   await createActiveAccount();
-  for (let count = 1; count <= 3; count++) {
-    const [oldPassword, newPassword] = count % 2 ? [OLD, NEW] : [NEW, OLD];
-    await forget();
-    const { token } = await readNewest(2 * count);
+  await forget();
+  const { token } = await readNewest(2);
 
-    const change = setPassword(token, newPassword);
-    const tries = await Promise.all(
-      Array.from({ length: 4 }, async (_, index) => {
-        await setTimeout(index * 8);
-        return signIn(oldPassword);
-      }),
-    );
-    expect((await change).status).toBe(HttpStatus.NO_CONTENT);
-    await readNewest(2 * count + 1);
+  // The old password was already checked, and the session comes after the change.
+  const { session } = app.get(PrismaService);
+  const create = session.create.bind(session);
+  vi.spyOn(session, 'create').mockImplementationOnce(((data: never) =>
+    setPassword(token).then(() => create(data))) as never);
 
-    for (const { cookie } of tries) {
-      expect((await send('/session', undefined, cookie)).status).toBe(
-        HttpStatus.UNAUTHORIZED,
-      );
-    }
-    // The limit of tries for one email starts again.
-    app
-      .get<{ storage: Map<string, unknown> }>(ThrottlerStorage)
-      .storage.clear();
-  }
+  expect(await signIn(OLD)).toMatchObject({
+    status: HttpStatus.UNAUTHORIZED,
+    cookie: '',
+  });
+  expect(await session.count()).toBe(0);
+});
+
+test('a session that starts just before the password changes ends with it', async () => {
+  await createActiveAccount();
+  await forget();
+  const { token } = await readNewest(2);
+
+  // The change ends the sessions, then waits here to save the new password.
+  const prisma = app.get(PrismaService);
+  const { change, cookie } = await prisma.$transaction(async (transaction) => {
+    await transaction.$queryRaw`SELECT 1 FROM "Account" FOR UPDATE`;
+    const change = setPassword(token);
+    await vi.waitFor(async () => {
+      const waiting = await prisma.$queryRaw`
+          SELECT 1 FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+      expect(waiting).toHaveLength(1);
+    });
+    const { status, cookie } = await signIn(OLD);
+    expect(status).toBe(HttpStatus.NO_CONTENT);
+    return { change, cookie };
+  });
+
+  expect((await change).status).toBe(HttpStatus.NO_CONTENT);
+  expect((await send('/session', undefined, cookie)).status).toBe(
+    HttpStatus.UNAUTHORIZED,
+  );
 });
 
 test('a token with characters that no link has is refused', async () => {
