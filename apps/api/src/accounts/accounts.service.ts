@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { hashPassword } from './password/hash-password.js';
-import type { SignUpDto } from './sign-up.dto.js';
 
 @Injectable()
 export class AccountsService {
@@ -9,7 +9,7 @@ export class AccountsService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  async signUp({ email, password }: SignUpDto): Promise<void> {
+  async signUp({ email, password }: SignUp): Promise<void> {
     // Before looking for the account: a faster answer would reveal that it exists.
     const passwordHash = await hashPassword(password);
 

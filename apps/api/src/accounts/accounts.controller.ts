@@ -13,11 +13,12 @@ import {
   ApiOperation,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
+import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { Public } from '../auth/public.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
 import { AccountsService } from './accounts.service.js';
 import { SignUpOpenGuard } from './sign-up-open.guard.js';
-import { SignUpDto } from './sign-up.dto.js';
+import { signUpSchema } from './sign-up.schema.js';
 
 @Controller('accounts')
 export class AccountsController {
@@ -36,10 +37,10 @@ export class AccountsController {
   @ApiForbiddenResponse({ description: 'Sign-up is closed.' })
   @ApiUnprocessableEntityResponse({
     description:
-      'The email is incomplete, or the password is too short, too long or one of the most used.',
+      'The email is not valid, or the password breaks a rule or is one of the most used.',
     type: ValidationErrorResponse,
   })
-  signUp(@Body() body: SignUpDto): Promise<void> {
+  signUp(@Body({ schema: signUpSchema }) body: SignUp): Promise<void> {
     return this.accounts.signUp(body);
   }
 }
