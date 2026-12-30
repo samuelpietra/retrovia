@@ -250,7 +250,7 @@ export class AccountsService implements OnApplicationShutdown {
     account: User | Promise<User>,
     work: (user: User) => Promise<void>,
   ): Promise<void> {
-    let accountId: string | undefined;
+    let accountId = 'unknown';
     try {
       const user = await account;
       accountId = user.id;
