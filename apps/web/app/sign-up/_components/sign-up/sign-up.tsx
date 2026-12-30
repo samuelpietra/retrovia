@@ -53,7 +53,7 @@ export function SignUp() {
       motion={trip}
       signs={
         <>
-          <RoadSign move={gantryMove}>
+          <RoadSign move={gantryMove} blocked={signUp.isPending}>
             <Gantry
               title={t('title')}
               exit={{ href: '/sign-in', label: t('signIn') }}

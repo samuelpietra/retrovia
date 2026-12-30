@@ -12,17 +12,22 @@ const MOVES = {
   recedes: 'invisible animate-recede',
 };
 
-type RoadSignProps = { move?: keyof typeof MOVES; children: ReactNode };
+type RoadSignProps = {
+  move?: keyof typeof MOVES;
+  /** Nobody takes the exit while an answer is on its way. */
+  blocked?: boolean;
+  children: ReactNode;
+};
 
 /** Everything inside is placed from the middle of the road. */
-export function RoadSign({ move, children }: RoadSignProps) {
+export function RoadSign({ move, blocked, children }: RoadSignProps) {
   const leaving = move === 'passes' || move === 'recedes';
 
   return (
     <div
       // A new element starts its animation from the beginning.
       key={move}
-      inert={leaving}
+      inert={leaving || blocked}
       aria-hidden={leaving}
       className={cn(
         'absolute start-1/2 top-0 origin-horizon',
