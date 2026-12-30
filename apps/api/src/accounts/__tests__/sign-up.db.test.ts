@@ -52,7 +52,7 @@ async function getRefusedCodes(password: string) {
 }
 
 function getAccounts() {
-  return app.get(PrismaService).account.findMany();
+  return app.get(PrismaService).user.findMany({ include: { accounts: true } });
 }
 
 test('stores the account with a hash in place of the password', async () => {
@@ -61,10 +61,18 @@ test('stores the account with a hash in place of the password', async () => {
     body: '',
   });
 
+  // The password is stored after the answer.
+  await app.close();
   const [account, ...others] = await getAccounts();
   expect(others).toEqual([]);
   expect(account?.email).toBe(driver.email);
-  expect(account?.passwordHash).toMatch(/^\$argon2id\$/);
+  expect(account?.accounts).toEqual([
+    expect.objectContaining({
+      providerId: 'credential',
+      accountId: account?.id,
+      password: expect.stringMatching(/^\$argon2id\$/) as string,
+    }),
+  ]);
   expect(JSON.stringify(account)).not.toContain(driver.password);
 });
 
@@ -110,7 +118,7 @@ test('logs a repeated sign-up with the id of the account, never the email', asyn
   expect(lines).not.toContain(driver.email);
 });
 
-test('two sign-ups at the same time create one account', async () => {
+test('two sign-ups at the same time create one account with one password and one link', async () => {
   const answers = await Promise.all([signUp(driver), signUp(driver)]);
 
   expect(answers.map(({ status }) => status)).toEqual([
@@ -118,6 +126,9 @@ test('two sign-ups at the same time create one account', async () => {
     HttpStatus.ACCEPTED,
   ]);
   expect(await getAccounts()).toHaveLength(1);
+  await app.close();
+  expect(await app.get(PrismaService).account.count()).toBe(1);
+  expect(await app.get(PrismaService).verification.count()).toBe(1);
 });
 
 test.each([

@@ -12,13 +12,19 @@ import {
 } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { EmailService } from '../email/email.service.js';
-import type { Account } from '../generated/prisma/client.js';
+import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AccountEmails } from './account-emails.js';
 import { hashPassword } from './password/hash-password.js';
 
+// The name Better Auth gives to signing in with a password.
+const PASSWORD_PROVIDER = 'credential';
 const TOKEN_BYTES = 32;
 const LINK_LIFETIME_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
+
+function getConfirmationKey(accountId: string) {
+  return `confirm-email:${accountId.toLowerCase()}`;
+}
 
 function hashToken(token: string) {
   return createHash('sha256').update(token).digest('base64url');
@@ -44,58 +50,54 @@ export class AccountsService implements OnApplicationShutdown {
     // Before looking for the account: a faster answer would reveal that it exists.
     const passwordHash = await hashPassword(password);
 
-    const { count } = await this.prisma.account.createMany({
-      data: { email, passwordHash },
+    const { count } = await this.prisma.user.createMany({
+      data: { email },
       skipDuplicates: true,
     });
-    const account = await this.prisma.account.findUniqueOrThrow({
-      where: { email },
-    });
+    const user = await this.prisma.user.findUniqueOrThrow({ where: { email } });
     if (count === 0) {
-      this.logger.log(`Repeated sign-up for account ${account.id}`);
+      this.logger.log(`Repeated sign-up for account ${user.id}`);
     }
 
-    this.runAfterAnswer(account.id, () =>
-      account.emailConfirmedAt
+    this.runAfterAnswer(user.id, () =>
+      user.emailVerified
         ? this.emailService.send(
             email,
             this.accountEmails.writeAlreadyRegistered(locale),
           )
-        : this.sendNewLink(account, locale, passwordHash),
+        : this.sendNewLink(user, locale, passwordHash),
     );
   }
 
   async sendConfirmationLink(accountId: string, locale: Locale): Promise<void> {
-    const account = await this.prisma.account.findUnique({
-      where: { id: accountId },
+    // Without a password, the link would activate an account nobody can use.
+    const user = await this.prisma.user.findUnique({
+      where: { id: accountId, accounts: { some: {} } },
     });
-    if (account) {
-      this.runAfterAnswer(accountId, () => this.sendNewLink(account, locale));
+    if (user) {
+      this.runAfterAnswer(accountId, () => this.sendNewLink(user, locale));
     }
   }
 
   async confirmEmail({ accountId, token }: ConfirmEmail): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       // Changing the account first makes a new link for it wait for this one.
-      const { count } = await tx.account.updateMany({
-        where: { id: accountId, emailConfirmedAt: null },
-        data: { emailConfirmedAt: new Date() },
+      const { count } = await tx.user.updateMany({
+        where: { id: accountId, emailVerified: false },
+        data: { emailVerified: true },
       });
-      if (
-        count === 0 &&
-        (await tx.account.count({ where: { id: accountId } }))
-      ) {
-        return;
-      }
+      const wasActive =
+        count === 0 && (await tx.user.count({ where: { id: accountId } })) > 0;
+      if (wasActive) return;
 
-      const link = await tx.emailConfirmation.deleteMany({
+      const link = await tx.verification.deleteMany({
         where: {
-          accountId,
-          tokenHash: hashToken(token),
+          identifier: getConfirmationKey(accountId),
+          value: hashToken(token),
           expiresAt: { gt: new Date() },
         },
       });
-      if (link.count === 0) {
+      if (count === 0 || link.count === 0) {
         throw new GoneException('The link expired or was replaced');
       }
     });
@@ -103,29 +105,38 @@ export class AccountsService implements OnApplicationShutdown {
 
   /** Does nothing for an account that is already confirmed. */
   private async sendNewLink(
-    { id: accountId, email }: Account,
+    { id: accountId, email }: User,
     locale: Locale,
     passwordHash?: string,
   ): Promise<void> {
     const token = randomBytes(TOKEN_BYTES).toString('base64url');
-    const link = {
-      tokenHash: hashToken(token),
-      expiresAt: new Date(Date.now() + LINK_LIFETIME_MS),
-    };
+    const identifier = getConfirmationKey(accountId);
 
     // The password and the link change together, so a link never activates
     // the password of another sign-up.
     const isPending = await this.prisma.$transaction(async (tx) => {
-      const { count } = await tx.account.updateMany({
-        where: { id: accountId, emailConfirmedAt: null },
-        data: { passwordHash },
+      // Changing the user first makes two new links wait for each other.
+      const { count } = await tx.user.updateMany({
+        where: { id: accountId, emailVerified: false },
+        data: { updatedAt: new Date() },
       });
       if (count === 0) return false;
 
-      await tx.emailConfirmation.upsert({
-        where: { accountId },
-        create: { accountId, ...link },
-        update: link,
+      if (passwordHash) {
+        const key = { providerId: PASSWORD_PROVIDER, accountId };
+        await tx.account.upsert({
+          where: { providerId_accountId: key },
+          create: { ...key, userId: accountId, password: passwordHash },
+          update: { password: passwordHash },
+        });
+      }
+      await tx.verification.deleteMany({ where: { identifier } });
+      await tx.verification.create({
+        data: {
+          identifier,
+          value: hashToken(token),
+          expiresAt: new Date(Date.now() + LINK_LIFETIME_MS),
+        },
       });
       return true;
     });
