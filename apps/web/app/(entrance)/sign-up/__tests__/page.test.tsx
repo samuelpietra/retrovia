@@ -299,7 +299,7 @@ test.each([
   [HttpStatus.FORBIDDEN, 'Sign-up is closed for now.'],
   [
     HttpStatus.INTERNAL_SERVER_ERROR,
-    'Something broke on our side. Try again in a few minutes.',
+    'Something went wrong. Try again in a few minutes.',
   ],
 ])(
   'says what happened on a %i and keeps what was typed',

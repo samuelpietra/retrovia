@@ -88,7 +88,7 @@ test('lets the person ask again when the new link was not sent', async () => {
 
   answer(HttpStatus.INTERNAL_SERVER_ERROR);
   await userEvent.click(send);
-  await screen.findByText(/Something broke on our side/);
+  await screen.findByText(/Something went wrong/);
 
   answer(202);
   await userEvent.click(send);
@@ -110,7 +110,7 @@ test('tries again when Retrovia did not answer', async () => {
   response.resolve(
     new Response(null, { status: HttpStatus.INTERNAL_SERVER_ERROR }),
   );
-  await screen.findByText(/Something broke on our side/);
+  await screen.findByText(/Something went wrong/);
   expect(document.activeElement).toBe(retry);
 
   request.mockResolvedValueOnce(Response.json({ signedIn: false }));

@@ -14,6 +14,7 @@ The API and the web app are both in TypeScript, but they talk over HTTP, where t
 - **One list says what each action makes outdated**, `apps/web/lib/api/invalidations.ts`. Generating the client fails when an action is not there, even if the answer is "nothing".
 - **An answer is fresh for one minute.** The [React Query docs](https://tanstack.com/query/v5/docs/framework/react/guides/advanced-ssr) suggest it as a start for Next.js. An action that changes the data doesn't wait for it.
 - **A refused request is not repeated.** React Query tries any failure [three more times](https://tanstack.com/query/v5/docs/framework/react/guides/query-retries). That helps when the API breaks, but a `401` or a `404` would only take seconds longer to show.
+- **A screen that can't exist without an answer asks for it with `throwOnError`**, and the error page takes its place when the API breaks or doesn't answer. It is a function that leaves out what the API refused, such as a `401` or a `404`: waiting doesn't change those. No other query uses it, so a missing part never takes down the rest of the screen.
 - **The browser calls the API at `/api`, on the web app's own address**, and Next.js [passes the request on](https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites). There is no CORS to set up, the session cookie belongs to the site the person sees, and a phone on the same network needs no other address.
 - **The person never reads the API's own error text.** The web app picks a translated text from the status, and from the code of each refused field.
 
