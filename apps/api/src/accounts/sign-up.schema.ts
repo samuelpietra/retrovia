@@ -1,4 +1,5 @@
 import {
+  COMMON_PASSWORD,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   signUpSchema as sharedSchema,
@@ -14,7 +15,7 @@ export const signUpSchema = zod.extend(sharedSchema, {
   password: password.check(
     zod.refine((text) => !isCommonPassword(text), {
       error: 'One of the most used passwords',
-      params: { code: 'common_password' },
+      params: { code: COMMON_PASSWORD },
     }),
     zod.meta({
       description: `${PASSWORD_MIN_LENGTH} to ${PASSWORD_MAX_LENGTH} letters without accents, digits and symbols. The most used passwords are refused.`,

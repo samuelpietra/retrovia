@@ -37,8 +37,8 @@ export function useSignUpForm({
     resolver: zodResolver(
       signUpSchema,
       {
-        error: ({ path, input }) =>
-          errorText[path?.[0] as FieldName](input as string),
+        error: ({ path, input, code }) =>
+          errorText(path?.[0] as FieldName, input, code),
       },
       { raw: true },
     ),
@@ -49,7 +49,7 @@ export function useSignUpForm({
     const codes = getFieldErrorCodes(error);
     const refused = FIELDS.filter((name) => codes[name]);
     for (const name of refused) {
-      const message = errorText[name](form.getValues(name), codes[name]);
+      const message = errorText(name, form.getValues(name), codes[name]);
       form.setError(name, { type: 'api', message });
     }
     if (refused[0]) form.setFocus(refused[0]);
