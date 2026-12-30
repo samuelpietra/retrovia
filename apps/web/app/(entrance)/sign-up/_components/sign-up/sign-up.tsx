@@ -5,15 +5,14 @@ import { useTranslations } from 'next-intl';
 import { useSendPassword } from '../../../_components/account-form';
 import { EmailSign } from '@/components/email-sign';
 import { useEntrance } from '../../../_components/entrance';
-import { Gantry } from '@/components/gantry';
+import { EntranceSign } from '../../../_components/entrance-sign';
 import { Journey, type Trip } from '../../../_components/journey';
 import { useSignUp } from '@/lib/api/generated/client';
 import { CheckEmail } from '../check-email';
 import { SignUpForm } from '../sign-up-form';
 
 export function SignUp() {
-  const t = useTranslations('signUp');
-  const signIn = useTranslations('signIn')('title');
+  const t = useTranslations('signUp.sent');
   const { email, setEmail, cameFrom } = useEntrance('signUp');
   const [trip, setTrip] = useState<Trip<'signIn' | 'signUp' | 'sent'>>({
     stop: 'signUp',
@@ -32,20 +31,9 @@ export function SignUp() {
       trip={trip}
       blocked={signUp.isPending}
       signs={{
-        signIn: () => (
-          <Gantry
-            title={signIn}
-            exit={{ href: '/sign-up', label: t('title') }}
-          />
-        ),
-        signUp: (title) => (
-          <Gantry
-            title={t('title')}
-            titleRef={title}
-            exit={{ href: '/sign-in', label: signIn }}
-          />
-        ),
-        sent: (title) => <EmailSign title={t('sent.title')} titleRef={title} />,
+        signIn: () => <EntranceSign name="signIn" />,
+        signUp: (title) => <EntranceSign name="signUp" titleRef={title} />,
+        sent: (title) => <EmailSign title={t('title')} titleRef={title} />,
       }}
     >
       {trip.stop === 'sent' ? (
