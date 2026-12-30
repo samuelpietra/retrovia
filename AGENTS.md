@@ -30,6 +30,7 @@ Everything else is yours: choose the simplest option that works, do it and write
 ## Always
 
 - **Keep it simple.** Look in the library and in this repository before writing something new. Share code when the second use appears, not before.
+- **One source of truth.** The API, the web app and the database don't import each other, but a rule, a type or a value they share is written once. Changing it in one place has to break every place that depends on it.
 - **Never reveal whether an email has an account**, on the screen, in an answer or in how long it takes. An API log has the account's id, never the email.
 - **Protect the password.** It never shows up in a log, an error, a URL or an answer.
 - **Every text is translated.** None is written inside a component.

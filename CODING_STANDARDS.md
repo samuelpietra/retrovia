@@ -6,12 +6,13 @@ What Prettier, ESLint and TypeScript already check isn't here. Each rule has an 
 
 - **CODE-1. The code explains itself.** A comment is only for a business rule, a number nobody could guess or a reason the code can't show.
 - **CODE-2. One source for each value.** A repeated value gets a name, preferably the one a library already exports, such as `HttpStatus`.
-- **CODE-3. One schema for each rule.** What a request accepts is written in `packages/shared` and used by the form and the API ([ADR 7](docs/adr/0007-shared-rules.md)).
-- **CODE-4. Use what the library has.** A rule of ours comes in only when the library has none.
-- **CODE-5. Generalize on the second use.** The first screen gets the simple version. When a second one needs the same thing, move it and take out what is specific.
-- **CODE-6. A shared hook hides one hard thing.** It doesn't collect options for every screen.
-- **CODE-7. The same word everywhere.** The screen, the code and the database call a thing by the same name.
-- **CODE-8. Business rules are plain functions**, with no Nest, Prisma or React in them.
+- **CODE-3. One schema for each rule.** What a request accepts, its limits and its error codes are written in `packages/shared` and used by the form and the API ([ADR 7](docs/adr/0007-shared-rules.md)).
+- **CODE-4. What can't be shared is checked.** When the database or a text has to repeat a value, such as a list of types or a deadline, a type or a test fails when the two stop matching.
+- **CODE-5. Use what the library has.** A rule of ours comes in only when the library has none.
+- **CODE-6. Generalize on the second use.** The first screen gets the simple version. When a second one needs the same thing, move it and take out what is specific.
+- **CODE-7. A shared hook hides one hard thing.** It doesn't collect options for every screen.
+- **CODE-8. The same word everywhere.** The screen, the code and the database call a thing by the same name.
+- **CODE-9. Business rules are plain functions**, with no Nest, Prisma or React in them.
 
 ## Tests
 
