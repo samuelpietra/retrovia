@@ -21,13 +21,7 @@
   "signIn": {
     "title": "Entrar",
     "saving": "Entrando",
-    "wrong": "E-mail ou senha incorretos",
-    "unconfirmed": {
-      "before": "Confirmação pendente",
-      "after": "Confirme seu cadastro através do link enviado anteriormente.",
-      "sent": "Link enviado",
-      "other": "Entrar com outra conta"
-    }
+    "wrong": "E-mail ou senha incorretos. Cadastro recente? Confirme pelo link no seu e-mail."
   },
   "signOut": {
     "submit": "Sair"

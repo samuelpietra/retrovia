@@ -10,7 +10,7 @@ type AccountFormProps = {
   form: ReturnType<typeof useAccountForm>;
   defaultEmail: string;
   /** For someone who came back to fix it. */
-  focusEmail: boolean;
+  focusEmail?: boolean;
   newPassword?: boolean;
   passwordHint?: string;
   passwordAside?: ReactNode;
