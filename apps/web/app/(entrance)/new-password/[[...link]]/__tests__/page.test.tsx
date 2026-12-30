@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { HttpStatus } from '@/lib/api/http-status';
 import { getQueryClient } from '@/lib/api/query-client';
-import { LINK_TOKEN_COOKIE } from '@/lib/security/link-token';
+import { getLinkTokenCookie } from '@/lib/security/link-token';
 import { renderWithIntl } from '@/test/render-with-intl';
 import EntranceLayout from '../../../layout';
 import NewPasswordPage from '../page';
@@ -19,7 +19,9 @@ vi.mock('next/headers', () => ({
   cookies: () =>
     Promise.resolve({
       get: (name: string) =>
-        name === LINK_TOKEN_COOKIE && token ? { value: token } : undefined,
+        name === getLinkTokenCookie('this-link') && token
+          ? { value: token }
+          : undefined,
     }),
 }));
 
@@ -33,12 +35,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
+const openPage = (link = 'this-link') =>
+  NewPasswordPage({ params: Promise.resolve({ link: [link] }) });
 const password = () => screen.getByLabelText<HTMLInputElement>('Password');
 
 async function change(secret: string) {
-  await renderWithIntl(
-    <EntranceLayout>{await NewPasswordPage()}</EntranceLayout>,
-  );
+  await renderWithIntl(<EntranceLayout>{await openPage()}</EntranceLayout>);
   await userEvent.type(password(), secret);
   await userEvent.click(
     screen.getByRole('button', { name: 'Change password' }),
@@ -82,6 +84,21 @@ test('an expired link leads to another', async () => {
       .getByRole('link', { name: 'Ask for another link' })
       .getAttribute('href'),
   ).toBe('/forgot-password');
+  // The password doesn't stay in memory.
+  await vi.waitFor(() =>
+    expect(getQueryClient().getMutationCache().getAll()).toEqual([]),
+  );
+});
+
+test('an old answer leaves when the password changes', async () => {
+  request.mockResolvedValue(
+    new Response(null, { status: HttpStatus.TOO_MANY_REQUESTS }),
+  );
+  await change('green-fox-in-the-garage');
+  await screen.findByText('Too many tries. Try again later');
+
+  await userEvent.type(password(), 's');
+  expect(screen.queryByText('Too many tries. Try again later')).toBeNull();
 });
 
 test('shows what only the API can refuse in the password', async () => {
@@ -97,9 +114,14 @@ test('shows what only the API can refuse in the password', async () => {
   expect(document.activeElement).toBe(password());
 });
 
+test('never uses the token of another link', async () => {
+  await expect(openPage('another-link')).rejects.toThrow('redirected');
+  expect(redirect).toHaveBeenCalledWith('/forgot-password');
+});
+
 test('without a link, takes the person to ask for one', async () => {
   token = undefined;
 
-  await expect(NewPasswordPage()).rejects.toThrow('redirected');
+  await expect(openPage()).rejects.toThrow('redirected');
   expect(redirect).toHaveBeenCalledWith('/forgot-password');
 });

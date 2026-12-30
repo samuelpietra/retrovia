@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { brand } from '@retrovia/shared';
 import { newPasswordSchema } from '@retrovia/shared/schemas/new-password';
 import { getTranslations } from 'next-intl/server';
-import { LINK_TOKEN_COOKIE } from '@/lib/security/link-token';
+import { getLinkTokenCookie } from '@/lib/security/link-token';
 import { NewPassword } from './_components/new-password';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,9 +12,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${t('title')} · ${brand.name}` };
 }
 
-export default async function NewPasswordPage() {
-  const cookie = (await cookies()).get(LINK_TOKEN_COOKIE)?.value;
-  const token = newPasswordSchema.shape.token.safeParse(cookie);
+type NewPasswordPageProps = { params: Promise<{ link?: string[] }> };
+
+export default async function NewPasswordPage({
+  params,
+}: NewPasswordPageProps) {
+  const { link = [] } = await params;
+  const cookie = (await cookies()).get(getLinkTokenCookie(link.join('/')));
+  const token = newPasswordSchema.shape.token.safeParse(cookie?.value);
   if (!token.success) redirect('/forgot-password');
 
   return <NewPassword token={token.data} />;
