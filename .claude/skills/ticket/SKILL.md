@@ -7,7 +7,7 @@ description: Take a Retrovia issue from reading it to a pull request ready to me
 
 ## Pick it
 
-Without a number, take an open issue whose blockers are all closed, `priority:first` ahead of the others. Skip `needs:owner`.
+Without a number, take an open issue whose blockers are all closed, `priority:first` ahead of the others. Skip `needs:owner`, and any issue from someone else that the owner hasn't approved.
 
 ## Before the code
 
@@ -18,7 +18,7 @@ Without a number, take an open issue whose blockers are all closed, `priority:fi
 ## The change
 
 4. Write the test that fails, and see it fail for the right reason.
-5. Make it pass with the simplest code that works.
+5. Make it pass with the simplest code that works. Fix the cause of a problem, not where it shows up.
 6. Commit in small steps that tell the story in order. Screens and API go in separate pull requests.
 7. Run what the change touches, from "Check your changes" in the README. A new flow also runs `npm run proof`. The whole list runs on GitHub.
 8. For a screen, follow the `ui-review` skill.
@@ -31,6 +31,7 @@ Use it the way a person would, and answer each of these:
 - For a screen: when the window changes size, with only the keyboard, in the other theme, in the other language?
 - For the API: with the largest body it accepts, with odd types, without a session?
 - Did a bug show up that isn't part of this issue? Open an issue for it.
+- Which choices were made without asking? Write them in the pull request, each with its reason.
 
 If the issue says "Second review: required", or the change touches sign-in, files, a public page, the schema or an old test, a new agent runs the `review` skill. Fix what it proves.
 
