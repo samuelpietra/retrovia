@@ -1,0 +1,16 @@
+# Decisions
+
+Each file has one technical decision, the reasons for it and what was left out. They are called ADRs, short for [architecture decision records](https://adr.github.io).
+
+A new one takes the next number and has five parts: the date, Context, Decision, Alternatives and Consequences. Correct a decision in its own file while the idea stands. When another idea replaces it, write a new one and link the two.
+
+- [1. Translate with next-intl and keep the language out of the URL](0001-translations.md)
+- [2. Generate the API client and cache its answers with React Query](0002-api-client.md)
+- [3. Pick the status code that says what happened](0003-status-codes.md)
+- [4. Prove a change with a flow in a real browser](0004-browser-flows.md)
+- [5. Follow OWASP and NIST for passwords and account privacy](0005-accounts.md)
+- [6. Forms check in the browser with React Hook Form and Zod](0006-forms.md)
+- [7. Write each rule once, in Zod, for the screen and the API](0007-shared-rules.md)
+- [8. One TypeScript repository with NestJS, Next.js and PostgreSQL](0008-stack.md)
+- [9. AI writes the code, the owner makes the decisions](0009-working-with-ai.md)
+- [10. AI merges into develop, the owner into main](0010-develop-branch.md)

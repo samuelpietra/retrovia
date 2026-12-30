@@ -56,6 +56,7 @@ This address has no encryption, so use a made-up password on the device.
 
 ```bash
 npm run format:check
+npm run adr:check
 npm run lint
 npm run client:check
 npm run typecheck
@@ -70,19 +71,21 @@ npm run test:e2e
 
 `npm run test:e2e` builds both apps, starts them and uses them in a real browser. It has its own ports and database, so `npm run dev` can stay open: its API restarts once, during the build. [Test a flow in the browser](#test-a-flow-in-the-browser) has the details.
 
-GitHub Actions runs the same seven on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
+GitHub Actions runs the same eight on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
 
 ## Where things live
 
-| Folder            | What it is                                                            |
-| ----------------- | --------------------------------------------------------------------- |
-| `apps/api`        | The API, in NestJS, with Prisma and PostgreSQL                        |
-| `apps/web`        | The web app, in Next.js                                               |
-| `e2e`             | The flows a person goes through, tested in a real browser             |
-| `BRAND.md`        | Who the app is for and how its texts sound                            |
-| `DESIGN.md`       | How the app looks and why                                             |
-| `packages/shared` | What both apps need to agree on: the languages and every text in them |
-| `docs/adr`        | Technical decisions and the reasons for them                          |
+| Folder                | What it is                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `apps/api`            | The API, in NestJS, with Prisma and PostgreSQL                                                |
+| `apps/web`            | The web app, in Next.js                                                                       |
+| `e2e`                 | The flows a person goes through, tested in a real browser                                     |
+| `BRAND.md`            | Who the app is for and how its texts sound                                                    |
+| `DESIGN.md`           | How the app looks and why                                                                     |
+| `packages/shared`     | What both apps need to agree on: the languages, every text in them and the rules of each form |
+| `AGENTS.md`           | How to work here, for a person or an AI                                                       |
+| `CODING_STANDARDS.md` | The rules for code and tests                                                                  |
+| `docs/adr`            | [Technical decisions](docs/adr/README.md) and the reasons for them                            |
 
 ## Test a flow in the browser
 

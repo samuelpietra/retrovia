@@ -26,6 +26,7 @@
     "build": "npm run build --workspaces --if-present",
     "client:generate": "npm run openapi:write --workspace @retrovia/api && npm run client:generate --workspace @retrovia/web",
     "client:check": "npm run client:check --workspace @retrovia/web",
+    "adr:check": "node tools/check-adrs.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prelint": "npm run generate --workspace @retrovia/api",
