@@ -28,6 +28,8 @@ The AI writes the code, and the owner makes these decisions. Look for them when 
 
 Everything else is yours, and needs no question: choose the simplest option that works, do it and write the choice and its reason in the pull request.
 
+Before any choice that lasts, yours or the owner's, look up what established products and libraries do. Bring real cases with links, and the reason behind each. When they disagree, say so and show the sides.
+
 ## Always
 
 - **Do what the issue asks, and only that.** Never remove or change something it doesn't mention. A bug found on the way gets its own issue.
