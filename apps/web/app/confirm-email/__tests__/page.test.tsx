@@ -36,13 +36,17 @@ async function open(searchParams: Record<string, string>) {
   );
 }
 
-test('activates the account and leads to sign in', async () => {
-  answer(HttpStatus.NO_CONTENT);
+test.each([
+  ['the browser that signed up', true, '/'],
+  ['another browser', false, '/sign-in'],
+])('activates the account and leads %s on', async (_, signedIn, next) => {
+  request.mockResolvedValueOnce(Response.json({ signedIn }));
   await open(link);
 
   const title = await screen.findByRole('heading', { name: 'Email confirmed' });
   expect(document.activeElement).toBe(title);
-  expect(screen.getByRole('link', { name: 'Sign in' })).toBeDefined();
+  const button = screen.getByRole('link', { name: 'Sign in' });
+  expect(button.getAttribute('href')).toBe(next);
   expect(request).toHaveBeenCalledOnce();
   expect(request.mock.calls[0]).toMatchObject([
     '/api/accounts/confirmation',
@@ -105,7 +109,7 @@ test('tries again when Retrovia did not answer', async () => {
   await screen.findByText(/Something broke on our side/);
   expect(document.activeElement).toBe(retry);
 
-  answer(HttpStatus.NO_CONTENT);
+  request.mockResolvedValueOnce(Response.json({ signedIn: false }));
   await userEvent.click(retry);
   await screen.findByRole('heading', { name: 'Email confirmed' });
 });
