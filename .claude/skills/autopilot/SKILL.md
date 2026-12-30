@@ -25,7 +25,7 @@ A choice that isn't the owner's never stops the work: take the one you recommend
 
 ## When to stop
 
-- **Five issues wait for the owner.** The more there are, the harder it is to leave one out.
+- **`develop` is five commits ahead of `main`**, counting every one: `git rev-list --count origin/main..origin/develop`. Only the owner raises the limit.
 - **The same problem survived three attempts.** Write what was tried in the issue, add `needs:owner` and take another one.
 - **`develop` is broken.** Revert the last merge first, and look for the cause after.
 - **No issue is ready.**
