@@ -110,7 +110,6 @@
   --animate-scrim: scrim 260ms ease-out;
   --animate-sheet: sheet 260ms var(--ease-settle);
   --animate-box: box 220ms var(--ease-settle);
-  --animate-road: road 340ms linear infinite;
   /* The dashes brake with the sign, so both stop together. */
   --animate-drive: drive 1380ms cubic-bezier(0.3, 0.5, 0.4, 1);
   --animate-back-up: back-up 1250ms cubic-bezier(0.3, 0.3, 0.4, 1);
@@ -136,11 +135,6 @@
     from {
       transform: translateY(1rem);
       opacity: 0;
-    }
-  }
-  @keyframes road {
-    to {
-      transform: translateY(var(--dash-gap));
     }
   }
   @keyframes drive {

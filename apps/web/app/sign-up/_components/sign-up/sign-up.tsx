@@ -20,7 +20,6 @@ export function SignUp() {
   const sending = useRef(false);
   const title = useRef<HTMLHeadingElement>(null);
   const sent = trip === 'forward';
-  const motion = signUp.isPending ? 'waiting' : trip;
   const gantryMove = trip && (sent ? 'passes' : 'returns');
   const emailSignMove = sent ? 'arrives' : 'recedes';
 
@@ -51,7 +50,7 @@ export function SignUp() {
 
   return (
     <Highway
-      motion={motion}
+      motion={trip}
       signs={
         <>
           <RoadSign move={gantryMove}>

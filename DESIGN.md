@@ -35,7 +35,7 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 | Brown | `sign-record`   | One record, or its form    |
 | Grey  | `sign-settings` | Settings                   |
 
-**The highway.** Someone who is signed out is still on the way in, so these screens leave the quiet of the rest of the app. The person drives towards a gantry: the green sign says where they are, the blue one is the exit to the other screen, and the form is on the asphalt. The sun, or the moon in the dark theme, sits at the end of the road, between the posts. The lane dashes move while a request is on its way.
+**The highway.** Someone who is signed out is still on the way in, so these screens leave the quiet of the rest of the app. The person drives towards a gantry: the green sign says where they are, the blue one is the exit to the other screen, and the form is on the asphalt. The sun, or the moon in the dark theme, sits at the end of the road, between the posts. Nothing moves while a request is on its way: the person only drives on when the answer lets them.
 
 Moving to another of these screens is a drive: the signs go over the car, and the next one grows from the end of the road. Going back plays it in reverse. Only the signs and the dashes move, for a second and a half at most, and they stop together. A sign that waits its turn is invisible, not small.
 
