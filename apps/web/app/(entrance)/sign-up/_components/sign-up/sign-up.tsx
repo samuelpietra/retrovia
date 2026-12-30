@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { CONFIRMATION_LINK_HOURS } from '@retrovia/shared/schemas/confirm-email';
 import { useSendPassword } from '../../../_components/account-form';
+import { CheckEmail } from '../../../_components/check-email';
 import { EmailSign } from '@/components/email-sign';
 import { useEntrance } from '../../../_components/entrance';
 import { EntranceSign } from '../../../_components/entrance-sign';
 import { Journey, type Trip } from '../../../_components/journey';
 import { useSignUp } from '@/lib/api/generated/client';
-import { CheckEmail } from '../check-email';
 import { SignUpForm } from '../sign-up-form';
 
 export function SignUp() {
@@ -38,7 +39,9 @@ export function SignUp() {
     >
       {trip.stop === 'sent' ? (
         <CheckEmail
+          sentTo={t('to')}
           email={email}
+          next={t('next', { hours: CONFIRMATION_LINK_HOURS })}
           onChangeEmail={() =>
             setTrip({ stop: 'signUp', from: { stop: 'sent', motion: 'back' } })
           }

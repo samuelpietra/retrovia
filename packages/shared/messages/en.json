@@ -18,6 +18,24 @@
     "emailMissing": "Enter your email",
     "emailInvalid": "Invalid email"
   },
+  "choosePassword": {
+    "hint": "At least {min} characters",
+    "missing": "Choose a password",
+    "notPlain": "No spaces or accents",
+    "short": "At least {min} characters",
+    "long": "At most {max} characters",
+    "common": "This password is too common",
+    "tip": {
+      "open": "Tip",
+      "title": "Password tip",
+      "description": "Avoid short and obvious passwords. Here is a suggestion:",
+      "use": "Use this one",
+      "close": "Close"
+    }
+  },
+  "checkEmail": {
+    "change": "Change the email"
+  },
   "signIn": {
     "title": "Sign in",
     "saving": "Signing in",
@@ -28,28 +46,12 @@
   },
   "signUp": {
     "title": "Sign up",
-    "passwordHint": "At least {min} characters",
     "saving": "Signing up",
     "closed": "Sign-up is closed for now.",
-    "errors": {
-      "passwordMissing": "Choose a password",
-      "passwordNotPlain": "No spaces or accents",
-      "passwordShort": "At least {min} characters",
-      "passwordLong": "At most {max} characters",
-      "passwordCommon": "This password is too common"
-    },
-    "tip": {
-      "open": "Tip",
-      "title": "Password tip",
-      "description": "Avoid short and obvious passwords. Here is a suggestion:",
-      "use": "Use this one",
-      "close": "Close"
-    },
     "sent": {
       "title": "Confirm email",
       "to": "Email sent to",
-      "next": "Activate your account within {hours} hours. If it already exists, the email has sign-in instructions.",
-      "change": "Change the email"
+      "next": "Activate your account within {hours} hours. If it already exists, the email has sign-in instructions."
     }
   },
   "confirmEmail": {

@@ -3,6 +3,8 @@ import { signInSchema, type SignIn } from '@retrovia/shared/schemas/sign-in';
 import { useTranslations } from 'next-intl';
 import {
   AccountForm,
+  EmailField,
+  PasswordField,
   useAccountForm,
   useEmailErrorText,
 } from '../../../_components/account-form';
@@ -55,11 +57,13 @@ export function SignInForm({
   return (
     <AccountForm
       form={form}
-      defaultEmail={defaultEmail}
       saving={saving}
       submitText={t('title')}
       savingText={t('saving')}
       error={getErrorText()}
-    />
+    >
+      <EmailField form={form} defaultValue={defaultEmail} />
+      <PasswordField form={form} autoComplete="current-password" />
+    </AccountForm>
   );
 }

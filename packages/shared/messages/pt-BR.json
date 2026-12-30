@@ -18,6 +18,24 @@
     "emailMissing": "Preencha o e-mail",
     "emailInvalid": "E-mail inválido"
   },
+  "choosePassword": {
+    "hint": "Mínimo de {min} caracteres",
+    "missing": "Escolha uma senha",
+    "notPlain": "Sem espaço nem acento",
+    "short": "Mínimo de {min} caracteres",
+    "long": "Máximo de {max} caracteres",
+    "common": "Senha muito comum",
+    "tip": {
+      "open": "Dica",
+      "title": "Dica de senha",
+      "description": "Evite senhas curtas e óbvias. Segue uma sugestão:",
+      "use": "Usar essa",
+      "close": "Fechar"
+    }
+  },
+  "checkEmail": {
+    "change": "Corrigir o e-mail"
+  },
   "signIn": {
     "title": "Entrar",
     "saving": "Entrando",
@@ -28,28 +46,12 @@
   },
   "signUp": {
     "title": "Criar conta",
-    "passwordHint": "Mínimo de {min} caracteres",
     "saving": "Criando",
     "closed": "O cadastro está fechado por enquanto.",
-    "errors": {
-      "passwordMissing": "Escolha uma senha",
-      "passwordNotPlain": "Sem espaço nem acento",
-      "passwordShort": "Mínimo de {min} caracteres",
-      "passwordLong": "Máximo de {max} caracteres",
-      "passwordCommon": "Senha muito comum"
-    },
-    "tip": {
-      "open": "Dica",
-      "title": "Dica de senha",
-      "description": "Evite senhas curtas e óbvias. Segue uma sugestão:",
-      "use": "Usar essa",
-      "close": "Fechar"
-    },
     "sent": {
       "title": "Confirmar e-mail",
       "to": "E-mail enviado para",
-      "next": "Ative sua conta em até {hours} horas. Caso o usuário já exista, haverá instruções de login.",
-      "change": "Corrigir o e-mail"
+      "next": "Ative sua conta em até {hours} horas. Caso o usuário já exista, haverá instruções de login."
     }
   },
   "confirmEmail": {
