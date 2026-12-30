@@ -1,7 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { buildContentSecurityPolicy } from './lib/security/content-security-policy';
+import { hideLinkToken } from './lib/security/link-token';
 
 export function proxy(request: NextRequest) {
+  const withoutToken = hideLinkToken(request);
+  if (withoutToken) return withoutToken;
+
   const policy = buildContentSecurityPolicy(crypto.randomUUID());
 
   // Next reads the nonce from the request and puts it in its own inline scripts.
