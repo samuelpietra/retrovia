@@ -88,12 +88,18 @@
     "newLink": "Send another link",
     "sent": "Email sent. Open the new link."
   },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "Wait a few minutes and try again",
+    "retry": "Try again",
+    "retrying": "Trying again"
+  },
   "fieldErrors": {
     "unknown": "Check this field."
   },
   "apiErrors": {
     "unreachable": "Retrovia did not answer. Check your connection and try again.",
-    "server": "Something broke on our side. Try again in a few minutes.",
+    "server": "Something went wrong. Try again in a few minutes.",
     "invalid": "Check the highlighted fields.",
     "signedOut": "Sign in to continue.",
     "forbidden": "Your account can't do this.",

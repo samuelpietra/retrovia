@@ -128,7 +128,7 @@ test.each([
   [HttpStatus.TOO_MANY_REQUESTS, 'Too many tries. Try again later'],
   [
     HttpStatus.INTERNAL_SERVER_ERROR,
-    'Something broke on our side. Try again in a few minutes.',
+    'Something went wrong. Try again in a few minutes.',
   ],
 ])('explains a %i', async (status, text) => {
   refuse(status);

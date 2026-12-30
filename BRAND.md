@@ -35,6 +35,7 @@ Direct. Say what happened and what to do next, in as few words as that takes.
 | Sorry to see you go. We can't bring your history back. | This permanently erases your car and its history. It can't be undone.       |
 
 - **Never blame the person.** Describe the problem, not who caused it.
+- **Never take the blame or raise the alarm.** No "problem", "failure", "instability" or "our error". "Something went wrong" is as far as it goes, said once, and then what to do.
 - **Use the words of a repair shop or a gas station.** Service, invoice, fill-up. Never a name from the code.
 - **No exclamation marks, emoji or promises.**
 - **Cut what isn't missed.** If the person still knows what happened and what to do without a sentence, remove it. On a phone, every line takes space.

@@ -88,12 +88,18 @@
     "newLink": "Enviar outro link",
     "sent": "E-mail enviado. Abra o link novo."
   },
+  "errorPage": {
+    "title": "Algo deu errado",
+    "text": "Aguarde alguns minutos e tente novamente",
+    "retry": "Tentar de novo",
+    "retrying": "Tentando de novo"
+  },
   "fieldErrors": {
     "unknown": "Confira este campo."
   },
   "apiErrors": {
     "unreachable": "O Retrovia não respondeu. Confira sua conexão e tente de novo.",
-    "server": "Algo quebrou do nosso lado. Tente de novo em alguns minutos.",
+    "server": "Algo deu errado. Tente de novo em alguns minutos.",
     "invalid": "Confira os campos destacados.",
     "signedOut": "Entre para continuar.",
     "forbidden": "Sua conta não pode fazer isso.",

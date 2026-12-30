@@ -21,11 +21,11 @@ test.each([
   [answered(HttpStatus.TOO_MANY_REQUESTS), 'Too many tries. Try again later'],
   [
     answered(HttpStatus.INTERNAL_SERVER_ERROR),
-    'Something broke on our side. Try again in a few minutes.',
+    'Something went wrong. Try again in a few minutes.',
   ],
   [
     answered(HttpStatus.SERVICE_UNAVAILABLE),
-    'Something broke on our side. Try again in a few minutes.',
+    'Something went wrong. Try again in a few minutes.',
   ],
   [answered(HttpStatus.CONFLICT), 'That did not work. Try again.'],
   [
