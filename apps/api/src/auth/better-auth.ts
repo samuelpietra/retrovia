@@ -39,6 +39,8 @@ export function createBetterAuth(prisma: PrismaService) {
       database: { generateId: false },
       ipAddress: { disableIpTracking: true },
     },
+    // It would delete the expired links, which can still ask for another.
+    verification: { disableCleanup: true },
     session: { expiresIn: 30 * DAY_SECONDS, updateAge: DAY_SECONDS },
     emailAndPassword: {
       enabled: true,
