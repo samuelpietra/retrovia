@@ -255,17 +255,10 @@
             "description": "The body is not valid JSON."
           },
           "401": {
-            "description": "The email or the password is wrong. The answer is the same when the email has no account."
+            "description": "The email or the password is wrong. The answer is the same when the email has no account, or was not confirmed yet. With the right password, a new link to confirm it is on its way."
           },
           "403": {
-            "description": "The password is right, but the email was not confirmed yet, or the request came from another site.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UnconfirmedEmailResponse"
-                }
-              }
-            }
+            "description": "The request came from another site."
           },
           "422": {
             "description": "The email is not valid, or the password is empty.",
@@ -425,27 +418,6 @@
         "required": [
           "status",
           "database"
-        ]
-      },
-      "UnconfirmedEmailResponse": {
-        "type": "object",
-        "properties": {
-          "statusCode": {
-            "type": "number",
-            "example": 403
-          },
-          "message": {
-            "type": "string",
-            "example": "The email is not confirmed"
-          },
-          "linkToken": {
-            "type": "string",
-            "description": "A random code to ask for another link. Missing when the request came from another site."
-          }
-        },
-        "required": [
-          "statusCode",
-          "message"
         ]
       },
       "SessionResponse": {

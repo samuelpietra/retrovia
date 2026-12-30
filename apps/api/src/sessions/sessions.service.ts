@@ -1,10 +1,10 @@
 import {
-  ForbiddenException,
   HttpStatus,
   Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import type { Locale } from '@retrovia/shared';
 import type { SignIn } from '@retrovia/shared/schemas/sign-in';
 import { isAPIError } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
@@ -12,7 +12,6 @@ import type { IncomingHttpHeaders } from 'node:http';
 import { AccountsService } from '../accounts/accounts.service.js';
 import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { UnconfirmedEmailResponse } from './session.response.js';
 
 @Injectable()
 export class SessionsService {
@@ -23,7 +22,7 @@ export class SessionsService {
   ) {}
 
   /** Gives the cookies of the new session. */
-  async signIn(body: SignIn): Promise<string[]> {
+  async signIn(body: SignIn, locale: Locale): Promise<string[]> {
     try {
       const { headers } = await this.auth.api.signInEmail({
         body,
@@ -34,7 +33,9 @@ export class SessionsService {
       if (!isAPIError(error)) throw error;
       const status = error.statusCode as HttpStatus;
       if (status === HttpStatus.FORBIDDEN) {
-        throw await this.describeUnconfirmed(body.email);
+        // Then it answers as if the password were wrong. Anyone can sign up with
+        // any email, so another answer would tell which ones have an account.
+        this.accounts.remindToConfirm(body.email, locale);
       }
       if (status < HttpStatus.INTERNAL_SERVER_ERROR) {
         throw new UnauthorizedException('Wrong email or password');
@@ -55,16 +56,5 @@ export class SessionsService {
       returnHeaders: true,
     });
     return answer.headers.getSetCookie();
-  }
-
-  private async describeUnconfirmed(email: string) {
-    const { id } = await this.prisma.user.findUniqueOrThrow({
-      where: { email },
-    });
-    return new ForbiddenException({
-      statusCode: HttpStatus.FORBIDDEN,
-      message: 'The email is not confirmed',
-      linkToken: await this.accounts.createExpiredLink(id),
-    } satisfies UnconfirmedEmailResponse);
   }
 }

@@ -21,18 +21,17 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import { ThrottlerGuard } from '@nestjs/throttler';
+import type { Locale } from '@retrovia/shared';
 import { type SignIn, signInSchema } from '@retrovia/shared/schemas/sign-in';
 import type { Request, Response } from 'express';
+import { Language } from '../accounts/language.decorator.js';
 import {
   CurrentSession,
   type SignedIn,
 } from '../auth/current-session.decorator.js';
 import { Public } from '../auth/public.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
-import {
-  SessionResponse,
-  UnconfirmedEmailResponse,
-} from './session.response.js';
+import { SessionResponse } from './session.response.js';
 import { SessionsService } from './sessions.service.js';
 
 @Controller('session')
@@ -48,13 +47,9 @@ export class SessionsController {
   @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
   @ApiUnauthorizedResponse({
     description:
-      'The email or the password is wrong. The answer is the same when the email has no account.',
+      'The email or the password is wrong. The answer is the same when the email has no account, or was not confirmed yet. With the right password, a new link to confirm it is on its way.',
   })
-  @ApiForbiddenResponse({
-    description:
-      'The password is right, but the email was not confirmed yet, or the request came from another site.',
-    type: UnconfirmedEmailResponse,
-  })
+  @ApiForbiddenResponse({ description: 'The request came from another site.' })
   @ApiUnprocessableEntityResponse({
     description: 'The email is not valid, or the password is empty.',
     type: ValidationErrorResponse,
@@ -64,9 +59,10 @@ export class SessionsController {
   })
   async signIn(
     @Body({ schema: signInSchema }) body: SignIn,
+    @Language() locale: Locale,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
-    response.append('Set-Cookie', await this.sessions.signIn(body));
+    response.append('Set-Cookie', await this.sessions.signIn(body, locale));
   }
 
   @Get()

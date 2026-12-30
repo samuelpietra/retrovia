@@ -40,22 +40,18 @@ test('a person signs in, stays signed in and signs out', async ({
   await elsewhere.close();
 });
 
-test('an account waiting for the email gets another link', async ({ page }) => {
+test('signing in before confirming sends another link', async ({ page }) => {
   const email = await signUp(page);
   await getNewestEmail(email, 1);
   await page.goto('/sign-in');
   await fillAndSend(page, email, PASSWORD);
 
+  await expect(page.getByText('Just signed up?')).toBeVisible();
+  const { link } = await getNewestEmail(email, 2);
+  await page.goto(link);
   await expect(
-    page.getByRole('heading', { name: 'Confirm email' }),
-  ).toBeFocused();
-  await expect(page.getByText(email)).toBeVisible();
-  await page.getByRole('button', { name: 'Send another link' }).click();
-  await expect(page.getByText('Link sent')).toBeVisible();
-  await getNewestEmail(email, 2);
-
-  await page.getByRole('button', { name: 'Use another account' }).click();
-  await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
+    page.getByRole('heading', { name: 'Email confirmed' }),
+  ).toBeVisible();
 });
 
 test('the blue sign drives to the other screen with the email', async ({

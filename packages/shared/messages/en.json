@@ -21,13 +21,7 @@
   "signIn": {
     "title": "Sign in",
     "saving": "Signing in",
-    "wrong": "Wrong email or password",
-    "unconfirmed": {
-      "before": "Confirmation pending",
-      "after": "Confirm your account with the link we sent you.",
-      "sent": "Link sent",
-      "other": "Use another account"
-    }
+    "wrong": "Wrong email or password. Just signed up? Confirm with the link in your email."
   },
   "signOut": {
     "submit": "Sign out"

@@ -3,16 +3,8 @@ import { Button } from '@/components/ui/button';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
 import { useSendConfirmationLink } from '@/lib/api/generated/client';
 
-type SendConfirmationLinkProps = {
-  /** From an earlier link, or from signing in to an account that waits for one. */
-  token: string;
-  sentText: string;
-};
-
-export function SendConfirmationLink({
-  token,
-  sentText,
-}: SendConfirmationLinkProps) {
+/** Takes the token of an earlier link. */
+export function SendConfirmationLink({ token }: { token: string }) {
   const t = useTranslations('confirmEmail');
   const apiErrorText = useApiErrorText();
   const { mutate, isPending, isSuccess, error } = useSendConfirmationLink();
@@ -30,7 +22,7 @@ export function SendConfirmationLink({
         {t('newLink')}
       </Button>
       <div role="status" className="pt-3">
-        {isSuccess && <p>{sentText}</p>}
+        {isSuccess && <p>{t('expired.sent')}</p>}
         {error && (
           <p className="text-small font-semibold text-danger">
             {apiErrorText(error)}
