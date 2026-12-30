@@ -23,6 +23,24 @@ export default defineConfig([
     extends: [tseslint.configs.disableTypeChecked],
   },
   {
+    files: ['**/*.{ts,tsx,mjs}'],
+    ignores: ['apps/api/src/auth/**'],
+    rules: {
+      // Not the rule of typescript-eslint, which the web app sets again below.
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)(@?better-auth(/|$)|better-auth\\.js$)',
+              message: 'Only apps/api/src/auth knows Better Auth.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['apps/web/**'],
     extends: [nextVitals],
     settings: { next: { rootDir: 'apps/web' } },

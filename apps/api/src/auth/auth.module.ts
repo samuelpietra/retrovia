@@ -1,11 +1,13 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { AuthService } from './auth.service.js';
 import { BETTER_AUTH, createBetterAuth } from './better-auth.js';
 
 @Module({
   imports: [PrismaModule],
   providers: [
+    AuthService,
     {
       provide: BETTER_AUTH,
       inject: [PrismaService],
@@ -17,6 +19,6 @@ import { BETTER_AUTH, createBetterAuth } from './better-auth.js';
       },
     },
   ],
-  exports: [BETTER_AUTH],
+  exports: [AuthService],
 })
 export class AuthModule {}

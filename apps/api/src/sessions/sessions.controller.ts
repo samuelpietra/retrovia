@@ -25,10 +25,8 @@ import type { Locale } from '@retrovia/shared';
 import { type SignIn, signInSchema } from '@retrovia/shared/schemas/sign-in';
 import type { Request, Response } from 'express';
 import { Language } from '../accounts/language.decorator.js';
-import {
-  CurrentSession,
-  type SignedIn,
-} from '../auth/current-session.decorator.js';
+import { AuthService, type SignedIn } from '../auth/auth.service.js';
+import { CurrentSession } from '../auth/current-session.decorator.js';
 import { Public } from '../auth/public.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
 import { SessionResponse } from './session.response.js';
@@ -36,7 +34,10 @@ import { SessionsService } from './sessions.service.js';
 
 @Controller('session')
 export class SessionsController {
-  constructor(private readonly sessions: SessionsService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly sessions: SessionsService,
+  ) {}
 
   @Public()
   @UseGuards(ThrottlerGuard)
@@ -72,8 +73,8 @@ export class SessionsController {
     type: SessionResponse,
   })
   @ApiUnauthorizedResponse({ description: 'Nobody is signed in.' })
-  getSession(@CurrentSession() { user }: SignedIn): SessionResponse {
-    return { email: user.email };
+  getSession(@CurrentSession() { email }: SignedIn): SessionResponse {
+    return { email };
   }
 
   @Delete()
@@ -84,12 +85,9 @@ export class SessionsController {
   @ApiForbiddenResponse({ description: 'The request came from another site.' })
   async signOut(
     @Req() { headers }: Request,
-    @CurrentSession() { session }: SignedIn,
+    @CurrentSession() signedIn: SignedIn,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
-    response.append(
-      'Set-Cookie',
-      await this.sessions.signOut(session.token, headers),
-    );
+    response.append('Set-Cookie', await this.auth.signOut(signedIn, headers));
   }
 }

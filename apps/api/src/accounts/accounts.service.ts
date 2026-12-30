@@ -1,8 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
-import type { IncomingHttpHeaders } from 'node:http';
 import {
   GoneException,
-  Inject,
   Injectable,
   Logger,
   type OnApplicationShutdown,
@@ -10,10 +8,9 @@ import {
 import type { Locale } from '@retrovia/shared';
 import { CONFIRMATION_LINK_HOURS } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
-import { fromNodeHeaders } from 'better-auth/node';
-import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
+import { AuthService } from '../auth/auth.service.js';
 import { EmailService } from '../email/email.service.js';
-import type { User } from '../generated/prisma/client.js';
+import type { Prisma, User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AccountEmails } from './account-emails.js';
 import { hashPassword } from './password/hash-password.js';
@@ -26,6 +23,7 @@ const CONFIRMATION_LINK_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
 // never confirmed will be deleted by then (#37).
 export const SIGN_UP_PROOF_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** The password of a sign-up, and the proof of the browser that chose it. */
 type Choice = { passwordHash: string; proof: string };
 
 // Far enough that no difference between clocks makes a link work again.
@@ -54,7 +52,7 @@ export class AccountsService implements OnApplicationShutdown {
   private readonly unfinished = new Set<Promise<void>>();
 
   constructor(
-    @Inject(BETTER_AUTH) private readonly auth: BetterAuth,
+    private readonly auth: AuthService,
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
     private readonly accountEmails: AccountEmails,
@@ -128,15 +126,18 @@ export class AccountsService implements OnApplicationShutdown {
         where: { id: accountId, emailVerified: false },
         data: { emailVerified: true },
       });
-      const wasActive =
-        count === 0 && (await tx.user.count({ where: { id: accountId } })) > 0;
-      // The proof works once, with the link. Later, only the password signs in.
-      if (wasActive) return false;
+      if (count === 0) {
+        const wasActive = await tx.user.count({ where: { id: accountId } });
+        if (!wasActive)
+          throw new GoneException('The link expired or was replaced');
+        // The proof works once, with the link. Later, only the password signs in.
+        return false;
+      }
 
       const stillWorks = await tx.verification.count({
         where: { id: link.id, expiresAt: { gt: new Date() } },
       });
-      if (count === 0 || stillWorks === 0) {
+      if (stillWorks === 0) {
         throw new GoneException('The link expired or was replaced');
       }
 
@@ -153,22 +154,7 @@ export class AccountsService implements OnApplicationShutdown {
     });
     if (!signedUpHere) return { accountId, session: [] };
 
-    const { headers } = await this.auth.api.startSession({
-      body: { userId: accountId },
-      returnHeaders: true,
-    });
-    return { accountId, session: headers.getSetCookie() };
-  }
-
-  async isSignedIn(
-    accountId: string,
-    headers: IncomingHttpHeaders,
-  ): Promise<boolean> {
-    const current = await this.auth.api.getSession({
-      headers: fromNodeHeaders(headers),
-      query: { disableRefresh: true },
-    });
-    return current?.user.id === accountId;
+    return { accountId, session: await this.auth.startSession(accountId) };
   }
 
   /** Finds an expired or replaced link too, because it can ask for another. */
@@ -196,24 +182,7 @@ export class AccountsService implements OnApplicationShutdown {
       });
       if (count === 0) return false;
 
-      if (choice) {
-        const { passwordHash, proof } = choice;
-        const key = { providerId: PASSWORD_PROVIDER, accountId };
-        await tx.account.upsert({
-          where: { providerId_accountId: key },
-          create: { ...key, userId: accountId, password: passwordHash },
-          update: { password: passwordHash },
-        });
-        const signUp = { identifier: getSignUpKey(accountId) };
-        await tx.verification.deleteMany({ where: signUp });
-        await tx.verification.create({
-          data: {
-            ...signUp,
-            value: hashToken(proof),
-            expiresAt: new Date(Date.now() + SIGN_UP_PROOF_MS),
-          },
-        });
-      }
+      if (choice) await this.storeChoice(tx, accountId, choice);
       await tx.verification.updateMany({
         where: { value: accountId, expiresAt: { gt: EXPIRED } },
         data: { expiresAt: EXPIRED },
@@ -233,6 +202,28 @@ export class AccountsService implements OnApplicationShutdown {
         this.accountEmails.writeConfirmation(locale, token),
       );
     }
+  }
+
+  private async storeChoice(
+    tx: Prisma.TransactionClient,
+    accountId: string,
+    { passwordHash, proof }: Choice,
+  ): Promise<void> {
+    const key = { providerId: PASSWORD_PROVIDER, accountId };
+    await tx.account.upsert({
+      where: { providerId_accountId: key },
+      create: { ...key, userId: accountId, password: passwordHash },
+      update: { password: passwordHash },
+    });
+    const signUp = { identifier: getSignUpKey(accountId) };
+    await tx.verification.deleteMany({ where: signUp });
+    await tx.verification.create({
+      data: {
+        ...signUp,
+        value: hashToken(proof),
+        expiresAt: new Date(Date.now() + SIGN_UP_PROOF_MS),
+      },
+    });
   }
 
   /** Only an existing account has this work, so waiting for it would reveal the account. */
