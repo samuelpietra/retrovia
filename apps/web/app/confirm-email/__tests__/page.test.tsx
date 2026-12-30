@@ -31,7 +31,6 @@ function answer(status: number) {
 async function open(searchParams: Record<string, string>) {
   await renderWithIntl(
     await ConfirmEmailPage({
-      params: Promise.resolve({}),
       searchParams: Promise.resolve(searchParams),
     }),
   );

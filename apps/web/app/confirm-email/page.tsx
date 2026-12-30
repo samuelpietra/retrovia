@@ -13,7 +13,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ConfirmEmailPage({
   searchParams,
-}: PageProps<'/confirm-email'>) {
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const { account, token } = await searchParams;
   const link = confirmEmailSchema.safeParse({ accountId: account, token });
   // Signing up again sends a new link, and a broken one doesn't say whose it is.
