@@ -1,0 +1,94 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiForbiddenResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTooManyRequestsResponse,
+  ApiUnauthorizedResponse,
+  ApiUnprocessableEntityResponse,
+} from '@nestjs/swagger';
+import { ThrottlerGuard } from '@nestjs/throttler';
+import { type SignIn, signInSchema } from '@retrovia/shared/schemas/sign-in';
+import type { Request, Response } from 'express';
+import {
+  CurrentUser,
+  type SignedInUser,
+} from '../auth/current-user.decorator.js';
+import { Public } from '../auth/public.decorator.js';
+import { ValidationErrorResponse } from '../validation/validation-error.response.js';
+import {
+  SessionResponse,
+  UnconfirmedEmailResponse,
+} from './session.response.js';
+import { SessionsService } from './sessions.service.js';
+
+@Controller('session')
+export class SessionsController {
+  constructor(private readonly sessions: SessionsService) {}
+
+  @Public()
+  @UseGuards(ThrottlerGuard)
+  @Post()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Sign in with an email and a password' })
+  @ApiNoContentResponse({ description: 'This browser is signed in.' })
+  @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
+  @ApiUnauthorizedResponse({
+    description:
+      'The email or the password is wrong. The answer is the same when the email has no account.',
+  })
+  @ApiForbiddenResponse({
+    description:
+      'The password is right, but the email was not confirmed yet, or the request came from another site.',
+    type: UnconfirmedEmailResponse,
+  })
+  @ApiUnprocessableEntityResponse({
+    description: 'The email is not valid, or the password is empty.',
+    type: ValidationErrorResponse,
+  })
+  @ApiTooManyRequestsResponse({
+    description: 'Too many tries for this email in a minute.',
+  })
+  async signIn(
+    @Body({ schema: signInSchema }) body: SignIn,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    response.append('Set-Cookie', await this.sessions.signIn(body));
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'Say who is signed in' })
+  @ApiOkResponse({
+    description: 'The account of this browser.',
+    type: SessionResponse,
+  })
+  @ApiUnauthorizedResponse({ description: 'Nobody is signed in.' })
+  getSession(@CurrentUser() { email }: SignedInUser): SessionResponse {
+    return { email };
+  }
+
+  @Delete()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Sign out of this browser' })
+  @ApiNoContentResponse({ description: 'The session no longer exists.' })
+  @ApiUnauthorizedResponse({ description: 'Nobody is signed in.' })
+  async signOut(
+    @Req() { headers }: Request,
+    @Res({ passthrough: true }) response: Response,
+  ): Promise<void> {
+    response.append('Set-Cookie', await this.sessions.signOut(headers));
+  }
+}
