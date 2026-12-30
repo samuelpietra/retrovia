@@ -106,7 +106,9 @@ Anything that deletes or cannot be undone asks first, in a dialog. The dialog sa
 
 ## Motion
 
-Little and short, and only to answer what the person did. A dialog takes 220 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record. The lane dashes move while a sign-up is on its way.
+Little and short, and only to answer what the person did. A dialog takes under 300 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record. The lane dashes move while a sign-up is on its way.
+
+All of it is CSS. [Motion](https://motion.dev) comes in, with an ADR, on the first screen that needs dragging, a list that rearranges itself, or a movement that changes course halfway. With its basic features it adds 41 KB to a page, measured with version 15.0.3.
 
 With `prefers-reduced-motion`, or with `data-motion="off"` on the `html` element, nothing moves. The second one is for the "No animations" option in the app's settings. Every state must still make sense without movement.
 
