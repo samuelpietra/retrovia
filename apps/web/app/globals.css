@@ -10,6 +10,7 @@
   --color-rule: light-dark(#dde2e0, #2b3335);
   --color-fill: light-dark(#eef1f0, #1d2426);
   --color-edge: light-dark(#7b8682, #7a8682);
+  --color-disabled: light-dark(#dde2e0, #2b3335);
   --color-scrim: rgb(0 0 0 / 0.5);
   --color-danger: light-dark(#b8191f, #ff8b84);
   --color-danger-solid: light-dark(#b8191f, #c4292e);
@@ -196,6 +197,7 @@
   --color-muted: light-dark(#e6eaea, #b7bfbf);
   --color-edge: light-dark(#d5dada, #8d9797);
   --color-rule: light-dark(#8d9596, #56616a);
+  --color-disabled: light-dark(#5f6769, #3a4246);
   --color-danger: #ff8b84;
   background: var(--color-ground);
   color: var(--color-ink);
@@ -244,6 +246,10 @@
 
   button:not(:disabled):not([aria-disabled='true']) {
     cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
   }
 }
 
