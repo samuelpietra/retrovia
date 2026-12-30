@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSendPassword } from '../../../_components/account-form';
 import { useEntrance } from '../../../_components/entrance';
-import { EntranceSign } from '../../../_components/entrance-sign';
+import { entranceSigns } from '../../../_components/entrance-sign';
 import { Journey } from '../../../_components/journey';
 import { useGetSession, useSignIn } from '@/lib/api/generated/client';
 import { SignInForm } from '../sign-in-form';
@@ -48,10 +48,7 @@ export function SignIn() {
         from: cameFrom && { stop: cameFrom, motion: 'forward' },
       }}
       blocked={saving}
-      signs={{
-        signIn: (title) => <EntranceSign name="signIn" titleRef={title} />,
-        signUp: () => <EntranceSign name="signUp" />,
-      }}
+      signs={entranceSigns}
     >
       <SignInForm
         defaultEmail={email}

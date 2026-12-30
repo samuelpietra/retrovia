@@ -20,7 +20,7 @@ type PasswordTipProps = {
 };
 
 export function PasswordTip({ onUse, onUsed }: PasswordTipProps) {
-  const t = useTranslations('signUp.tip');
+  const t = useTranslations('choosePassword.tip');
   const locale = useLocale();
   const [open, setOpen] = useState(false);
   const [suggestion, setSuggestion] = useState('');

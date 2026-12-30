@@ -1,1 +1,1 @@
-export { EntranceSign } from './entrance-sign';
+export { entranceSigns } from './entrance-sign';

@@ -1,6 +1,10 @@
 import { NextRequest } from 'next/server';
 import { expect, test } from 'vitest';
-import { hideLinkToken, LINK_TOKEN_COOKIE } from '../link-token';
+import {
+  getLinkTokenCookie,
+  hideLinkToken,
+  LINK_TOKEN_COOKIE,
+} from '../link-token';
 
 function open(address: string) {
   return hideLinkToken(new NextRequest(`https://retrovia.example${address}`));
@@ -35,3 +39,36 @@ test.each(['/?token=chosen-by-another-site', '/confirm-email'])(
     expect(open(address)).toBeNull();
   },
 );
+
+test('each link to a new password has its own address and cookie', () => {
+  const [first, second] = ['one', 'two'].map((token) => {
+    const response = open(`/new-password?token=${token}`);
+    const page = new URL(response?.headers.get('location') ?? '');
+    const [, link = ''] =
+      /^\/new-password\/([\da-f-]{36})$/.exec(page.pathname + page.search) ??
+      [];
+    expect(response?.cookies.get(getLinkTokenCookie(link))).toMatchObject({
+      value: token,
+      path: '/new-password',
+    });
+    return link;
+  });
+
+  expect(first).not.toBe(second);
+});
+
+test('many links never push the session out of the browser', () => {
+  const links = ['1', '2', '3', '4', '5'].map(getLinkTokenCookie);
+  const response = hideLinkToken(
+    new NextRequest('https://retrovia.example/new-password?token=a-token', {
+      headers: {
+        Cookie: ['session', ...links].map((name) => `${name}=x`).join('; '),
+      },
+    }),
+  );
+
+  const erased = response?.cookies.getAll().filter(({ value }) => !value);
+  expect(erased).toMatchObject([
+    { name: links[0], path: '/new-password', maxAge: 0 },
+  ]);
+});

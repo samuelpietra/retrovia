@@ -18,6 +18,7 @@ import { HttpStatus } from '@/lib/api/http-status';
 
 export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
   const t = useTranslations('confirmEmail');
+  const linkExpired = useTranslations('linkExpired');
   const signIn = useTranslations('signIn')('title');
   const apiErrorText = useApiErrorText();
   // Stays during a new try, so the button is still there and keeps the focus.
@@ -76,7 +77,7 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
       signs={
         <RoadSign move="arrives">
           {expired ? (
-            <EmailSign title={t('expired.title')} titleRef={title} />
+            <EmailSign title={linkExpired('title')} titleRef={title} />
           ) : (
             <Gantry title={t('confirmed.title')} titleRef={title} />
           )}
@@ -86,7 +87,7 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
       <div className="animate-appear">
         {expired ? (
           <>
-            <p>{t('expired.text')}</p>
+            <p>{linkExpired('text')}</p>
             <SendConfirmationLink token={token} />
           </>
         ) : (
