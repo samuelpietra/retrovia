@@ -12,7 +12,7 @@ Sending:
 
 - **[nodemailer](https://nodemailer.com) over SMTP.** Every provider speaks SMTP, so choosing one (#38) is a matter of settings. Only `email.service.ts` knows the package.
 - **The answer doesn't wait for the email.** Waiting would show who has an account, and a slow mail server would hold the screen. Measured on 2026-12-30 with 150 requests of each kind against the built API: a median of 39.5 ms for a new email, 40.0 ms for one waiting to be confirmed and 39.8 ms for a confirmed one.
-- **Stopping the API waits for the emails on their way**, so a deploy doesn't lose them.
+- **Stopping the API waits for the emails on their way**, so a deploy doesn't lose them. A mail server that goes silent is given up after 10 seconds.
 - **In development and in tests, every email stays in [Mailpit](https://mailpit.axllent.org)**, a local inbox in Docker Compose.
 
 The link:
@@ -35,5 +35,5 @@ The language comes from `Accept-Language`, the header HTTP has for it.
 
 - Running the API needs `SMTP_URL`, `EMAIL_FROM` and `WEB_URL`. It refuses to start without them.
 - When an email fails, the log has the id of the account and the error code, never the address. The message of the error can have it.
-- Someone can sign up with a stranger's address and choose the password. If the owner of the address confirms it, the account has a password the owner doesn't know. The email asks whoever didn't sign up to ignore it, and resetting the password (#41) takes the account back.
+- **An account can be confirmed with a password its owner didn't choose.** Someone signs up with another person's address, and that person opens the newest link. It is most likely when both sign up on the same day. The account is still empty then, and resetting the password (#41) takes it back. #103 decides if that is enough before sign-up opens.
 - Anyone can make the app send emails to an address until #36 limits it. Sign-up stays closed in production until then.
