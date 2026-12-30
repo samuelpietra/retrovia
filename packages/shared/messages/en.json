@@ -66,6 +66,12 @@
     },
     "newLink": "Send another link"
   },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "Wait a few minutes and try again",
+    "retry": "Try again",
+    "retrying": "Trying again"
+  },
   "fieldErrors": {
     "unknown": "Check this field."
   },

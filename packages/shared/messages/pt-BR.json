@@ -66,6 +66,12 @@
     },
     "newLink": "Enviar outro link"
   },
+  "errorPage": {
+    "title": "Algo deu errado",
+    "text": "Aguarde alguns minutos e tente novamente",
+    "retry": "Tentar de novo",
+    "retrying": "Tentando de novo"
+  },
   "fieldErrors": {
     "unknown": "Confira este campo."
   },
