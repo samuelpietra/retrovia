@@ -19,6 +19,8 @@ const technicalAttributes = [
   'lang',
   'layout',
   'method',
+  'motion',
+  'move',
   'strokeLinejoin',
   'transform',
   'name',

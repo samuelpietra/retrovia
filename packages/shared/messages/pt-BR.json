@@ -39,8 +39,22 @@
     "sent": {
       "title": "Confirmar e-mail",
       "to": "E-mail enviado para",
-      "next": "Ative sua conta em até 24 horas. Caso o usuário já exista, haverá instruções de login.",
+      "next": "Ative sua conta em até {hours} horas. Caso o usuário já exista, haverá instruções de login.",
       "change": "Corrigir o e-mail"
+    }
+  },
+  "confirmEmail": {
+    "waiting": "Confirmando",
+    "retry": "Tentar de novo",
+    "confirmed": {
+      "title": "E-mail confirmado",
+      "text": "Sua conta está pronta."
+    },
+    "expired": {
+      "title": "Link expirado",
+      "text": "Use o link mais recente ou peça outro.",
+      "send": "Enviar outro link",
+      "sent": "E-mail enviado. Abra o link novo."
     }
   },
   "fieldErrors": {

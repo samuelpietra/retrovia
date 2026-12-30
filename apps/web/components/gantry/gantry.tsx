@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import Link from 'next/link';
 import { mdiArrowDownThick, mdiArrowTopRightThick } from '@mdi/js';
 import { Icon } from '@/components/ui/icon';
@@ -17,10 +18,14 @@ const plate = 'absolute start-0 rounded-overhead p-1 text-on-solid';
 const border =
   'flex h-full flex-col justify-between rounded-control border-2 border-on-solid px-3 pt-3 pb-2 gantry:px-5 gantry:pt-5 gantry:pb-3.5';
 
-type GantryProps = { title: string; exit: { href: string; label: string } };
+type GantryProps = {
+  title: string;
+  titleRef?: Ref<HTMLHeadingElement>;
+  exit?: { href: string; label: string };
+};
 
-/** The green sign says where the person is, and the blue one is the way out. */
-export function Gantry({ title, exit }: GantryProps) {
+/** The green sign says where the person is, and the blue one, if any, is the way out. */
+export function Gantry({ title, titleRef, exit }: GantryProps) {
   return (
     <>
       <Structure drawing={PHONE} className="gantry:hidden" />
@@ -28,11 +33,16 @@ export function Gantry({ title, exit }: GantryProps) {
       <div
         className={cn(
           plate,
-          'top-12 -ms-39.5 h-33 w-48.5 bg-sign-guide gantry:top-16 gantry:-ms-79 gantry:h-41 gantry:w-93',
+          'top-12 -ms-39.5 h-33 bg-sign-guide gantry:top-16 gantry:-ms-79 gantry:h-41',
+          exit ? 'w-48.5 gantry:w-93' : 'w-79 gantry:w-158',
         )}
       >
         <div className={border}>
-          <h1 className="text-overhead font-bold tracking-tight gantry:text-overhead-wide gantry:whitespace-nowrap">
+          <h1
+            ref={titleRef}
+            tabIndex={-1}
+            className="text-overhead focus-visible:outline-none font-bold tracking-tight gantry:text-overhead-wide gantry:whitespace-nowrap"
+          >
             {title}
           </h1>
           <Icon
@@ -42,24 +52,26 @@ export function Gantry({ title, exit }: GantryProps) {
           />
         </div>
       </div>
-      <Link
-        href={exit.href}
-        className={cn(
-          plate,
-          'outline-on-sky top-16.5 ms-12.5 h-24 w-27 bg-sign-exit gantry:top-21 gantry:ms-24 gantry:h-31 gantry:w-55',
-        )}
-      >
-        <span className={border}>
-          <span className="text-section font-bold gantry:text-exit-wide">
-            {exit.label}
+      {exit && (
+        <Link
+          href={exit.href}
+          className={cn(
+            plate,
+            'outline-on-sky top-16.5 ms-12.5 h-24 w-27 bg-sign-exit gantry:top-21 gantry:ms-24 gantry:h-31 gantry:w-55',
+          )}
+        >
+          <span className={border}>
+            <span className="text-section font-bold gantry:text-exit-wide">
+              {exit.label}
+            </span>
+            <Icon
+              path={mdiArrowTopRightThick}
+              viewBox={ARROW_VIEW_BOX}
+              className="size-7.5 gantry:size-10"
+            />
           </span>
-          <Icon
-            path={mdiArrowTopRightThick}
-            viewBox={ARROW_VIEW_BOX}
-            className="size-7.5 gantry:size-10"
-          />
-        </span>
-      </Link>
+        </Link>
+      )}
     </>
   );
 }

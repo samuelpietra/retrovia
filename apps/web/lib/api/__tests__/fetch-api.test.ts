@@ -17,6 +17,18 @@ test('asks the API through the address of the web app', async () => {
   expect(request.mock.calls[0]?.[0]).toBe('/api/vehicles/1');
 });
 
+test('says which language the screen is in', async () => {
+  const request = answerWith(Response.json({}));
+  document.documentElement.lang = 'pt-BR';
+
+  await fetchApi('/accounts', { headers: { 'Content-Type': 'text/plain' } });
+  const headers = new Headers(request.mock.calls[0]?.[1]?.headers);
+  expect(Object.fromEntries(headers)).toEqual({
+    'accept-language': 'pt-BR',
+    'content-type': 'text/plain',
+  });
+});
+
 test('accepts an answer without a body', async () => {
   answerWith(new Response(null, { status: HttpStatus.NO_CONTENT }));
 
