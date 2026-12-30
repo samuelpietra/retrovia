@@ -28,9 +28,18 @@ export const limitsModule = ThrottlerModule.forRoot([
   },
 ]);
 
-/** The library only says when to try again in a header with the limit's name. */
 @Injectable()
 export class LimitGuard extends ThrottlerGuard {
+  /**
+   * The library checks the shortest limit first. An address that is already
+   * refused would still use up the tries of someone else's email.
+   */
+  override async onModuleInit(): Promise<void> {
+    await super.onModuleInit();
+    this.throttlers.reverse();
+  }
+
+  /** The library only says when to try again in a header with the limit's name. */
   protected override throwThrottlingException(
     context: ExecutionContext,
     detail: ThrottlerLimitDetail,

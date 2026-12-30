@@ -36,7 +36,7 @@ import { Language } from './language.decorator.js';
 import { SignUpOpenGuard } from './sign-up-open.guard.js';
 import { signUpSchema } from './sign-up.schema.js';
 
-// Each of these requests can send an email.
+// Each of these requests can send an email. Refused ones count too.
 const EMAILS_PER_ADDRESS = { address: { limit: 10, ttl: hours(1) } };
 const TOO_MANY =
   'Too many requests from this IP address in an hour. `Retry-After` says how many seconds to wait.';

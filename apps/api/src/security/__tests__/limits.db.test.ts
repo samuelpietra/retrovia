@@ -82,6 +82,20 @@ test.each([
   },
 );
 
+test('a refused address uses up no tries of an email', async () => {
+  const signIn = (email: string, address: string) =>
+    post('/session', { email, password }, address);
+  for (let count = 1; count <= 30; count++) {
+    await signIn(`other-${count}@example.com`, '203.0.113.7');
+  }
+  for (let count = 1; count <= 5; count++) {
+    await signIn('ana@example.com', '203.0.113.7');
+  }
+
+  const { status } = await signIn('ana@example.com', '203.0.113.8');
+  expect(status).toBe(HttpStatus.UNAUTHORIZED);
+});
+
 test('a refused sign-up creates no account and sends no email', async () => {
   const address = '203.0.113.7';
   for (let count = 1; count <= 11; count++) {
