@@ -20,7 +20,6 @@ import {
   ApiUnauthorizedResponse,
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import type { Locale } from '@retrovia/shared';
 import { type SignIn, signInSchema } from '@retrovia/shared/schemas/sign-in';
 import type { Request, Response } from 'express';
@@ -28,6 +27,7 @@ import { Language } from '../accounts/language.decorator.js';
 import { AuthService, type SignedIn } from '../auth/auth.service.js';
 import { CurrentSession } from '../auth/current-session.decorator.js';
 import { Public } from '../auth/public.decorator.js';
+import { LimitGuard } from '../security/limits.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
 import { SessionResponse } from './session.response.js';
 import { SessionsService } from './sessions.service.js';
@@ -40,7 +40,7 @@ export class SessionsController {
   ) {}
 
   @Public()
-  @UseGuards(ThrottlerGuard)
+  @UseGuards(LimitGuard)
   @Post()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Sign in with an email and a password' })
@@ -56,7 +56,8 @@ export class SessionsController {
     type: ValidationErrorResponse,
   })
   @ApiTooManyRequestsResponse({
-    description: 'Too many tries for this email in a minute.',
+    description:
+      'Too many tries for this email in a minute, or from this IP address in an hour. `Retry-After` says how many seconds to wait.',
   })
   async signIn(
     @Body({ schema: signInSchema }) body: SignIn,

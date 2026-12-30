@@ -56,6 +56,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many requests from this IP address in an hour. `Retry-After` says how many seconds to wait."
           }
         },
         "summary": "Create an account with an email and a password",
@@ -168,6 +171,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Too many requests from this IP address in an hour. `Retry-After` says how many seconds to wait."
           }
         },
         "summary": "Send another link to confirm the email",
@@ -271,7 +277,7 @@
             }
           },
           "429": {
-            "description": "Too many tries for this email in a minute."
+            "description": "Too many tries for this email in a minute, or from this IP address in an hour. `Retry-After` says how many seconds to wait."
           }
         },
         "summary": "Sign in with an email and a password",

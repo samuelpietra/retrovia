@@ -4,11 +4,18 @@ import { AccountsModule } from './accounts/accounts.module.js';
 import { AuthGuard } from './auth/auth.guard.js';
 import { AuthModule } from './auth/auth.module.js';
 import { HealthModule } from './health/health.module.js';
+import { limitsModule } from './security/limits.js';
 import { SessionsModule } from './sessions/sessions.module.js';
 import { validationPipe } from './validation/validation.pipe.js';
 
 @Module({
-  imports: [AccountsModule, AuthModule, HealthModule, SessionsModule],
+  imports: [
+    AccountsModule,
+    AuthModule,
+    HealthModule,
+    SessionsModule,
+    limitsModule,
+  ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_PIPE, useValue: validationPipe },
