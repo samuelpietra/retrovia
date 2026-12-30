@@ -76,7 +76,7 @@
     "signedOut": "Entre para continuar.",
     "forbidden": "Sua conta não pode fazer isso.",
     "notFound": "Isto não existe mais.",
-    "tooMany": "Muitas tentativas. Espere um minuto",
+    "tooMany": "Muitas tentativas. Tente de novo mais tarde",
     "unknown": "Não deu certo. Tente de novo."
   }
 }
