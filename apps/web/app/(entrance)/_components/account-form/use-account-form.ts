@@ -65,6 +65,13 @@ export function useAccountForm({
   });
   useEffect(() => showApiErrors(apiError), [apiError]);
 
+  // The person already left this email, on the screen it came from.
+  const { trigger } = form;
+  const [cameWithEmail] = useState(defaultEmail !== '');
+  useEffect(() => {
+    if (cameWithEmail) void trigger('email');
+  }, [cameWithEmail, trigger]);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     const button = event.currentTarget.querySelector<HTMLButtonElement>(
       'button[type="submit"]',
