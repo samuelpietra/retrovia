@@ -4,6 +4,11 @@ const DATABASE_TESTS = 'src/**/*.db.test.ts';
 
 export default defineConfig({
   test: {
+    env: {
+      SMTP_URL: 'smtp://localhost:1025',
+      EMAIL_FROM: 'Retrovia <no-reply@retrovia.localhost>',
+      WEB_URL: 'https://retrovia.example',
+    },
     projects: [
       {
         extends: true,
