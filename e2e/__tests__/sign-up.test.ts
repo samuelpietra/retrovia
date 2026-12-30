@@ -29,4 +29,10 @@ test('a person fixes the email and the password, and is sent to their inbox', as
     page.getByRole('heading', { name: 'Confirm email' }),
   ).toBeFocused();
   await expect(page.getByText('ana@example.com')).toBeVisible();
+
+  // The road stays still when the window changes size.
+  const moving = () => page.evaluate(() => document.getAnimations().length);
+  await expect.poll(moving).toBe(0);
+  await page.setViewportSize({ width: 600, height: 800 });
+  expect(await moving()).toBe(0);
 });

@@ -41,13 +41,14 @@ const DASHES = {
 export type Motion = keyof typeof DASHES;
 
 export function Scene({ motion }: { motion?: Motion }) {
+  // Not `display: none`: an animation starts over when its element comes back from it.
   return (
     <>
-      <Landscape drawing={PHONE} motion={motion} className="gantry:hidden" />
+      <Landscape drawing={PHONE} motion={motion} className="gantry:invisible" />
       <Landscape
         drawing={DESKTOP}
         motion={motion}
-        className="hidden gantry:block"
+        className="invisible gantry:visible"
       />
     </>
   );
