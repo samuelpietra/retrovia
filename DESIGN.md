@@ -97,7 +97,7 @@ They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weig
 A request takes time, and nobody should be able to act twice in the meantime.
 
 - **Filling in a form.** The button stays grey and disabled until every required field is right, so each error has to show up when the person leaves the field. A text field can have a clear button, turned on with `onClear`. Tab skips it.
-- **Saving a form.** The fields are disabled, and the button shows a spinner and says what is happening. It keeps the focus.
+- **Saving a form.** Everything that can be tapped is off: the fields, the text buttons and the way out. The button turns grey, shows a spinner and says what is happening. It keeps the focus.
 - **Loading a whole screen.** Not decided yet.
 
 ## Confirming

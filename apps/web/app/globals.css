@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* A button that is waiting keeps the focus, so it can't be `disabled`. */
+@custom-variant off (&:is(:disabled, [aria-disabled='true']));
+
 /* DESIGN.md explains every value below. The resets drop Tailwind's own palette
    and scales, so a class that is not in the design system produces no CSS. */
 @theme {
@@ -256,7 +259,8 @@
     cursor: pointer;
   }
 
-  :disabled {
+  :disabled,
+  [aria-disabled='true'] {
     cursor: not-allowed;
   }
 }
