@@ -14,3 +14,4 @@ A new one takes the next number and has five parts: the date, Context, Decision,
 - [8. One TypeScript repository with NestJS, Next.js and PostgreSQL](0008-stack.md)
 - [9. AI writes the code, the owner makes the decisions](0009-working-with-ai.md)
 - [10. AI merges into develop, the owner into main](0010-develop-branch.md)
+- [11. The browser only runs our own scripts](0011-content-security-policy.md)
