@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import type { ConfirmEmail as ConfirmationLink } from '@retrovia/shared/schemas/confirm-email';
 import { useTranslations } from 'next-intl';
@@ -20,10 +20,15 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
   const t = useTranslations('confirmEmail');
   const signIn = useTranslations('signUp')('signIn');
   const apiErrorText = useApiErrorText();
-  const { mutate, isSuccess, error } = useConfirmEmail();
+  // Stays during a new try, so the button is still there and keeps the focus.
+  const [failure, setFailure] = useState<unknown>(null);
+  const { mutate, isPending, isSuccess } = useConfirmEmail({
+    mutation: { onError: setFailure },
+  });
   const title = useRef<HTMLHeadingElement>(null);
   const { accountId, token } = link;
-  const expired = error instanceof ApiError && error.status === HttpStatus.GONE;
+  const expired =
+    failure instanceof ApiError && failure.status === HttpStatus.GONE;
   const answered = isSuccess || expired;
 
   function confirm() {
@@ -42,8 +47,8 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
     return (
       <Highway signs={null}>
         <div role="status">
-          {error ? (
-            <p>{apiErrorText(error)}</p>
+          {failure ? (
+            <p>{apiErrorText(failure)}</p>
           ) : (
             <p className="flex items-center gap-2">
               <Spinner />
@@ -51,8 +56,13 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
             </p>
           )}
         </div>
-        {error && (
-          <Button variant="highlight" className="mt-6" onClick={confirm}>
+        {failure !== null && (
+          <Button
+            variant="highlight"
+            className="mt-6"
+            loading={isPending}
+            onClick={confirm}
+          >
             {t('retry')}
           </Button>
         )}

@@ -95,8 +95,19 @@ test('tries again when Retrovia did not answer', async () => {
   await screen.findByText(/Retrovia did not answer/);
   expect(screen.queryByRole('heading')).toBeNull();
 
+  const retry = screen.getByRole('button', { name: 'Try again' });
+  const response = Promise.withResolvers<Response>();
+  request.mockReturnValueOnce(response.promise);
+  await userEvent.click(retry);
+  expect(retry.getAttribute('aria-disabled')).toBe('true');
+  response.resolve(
+    new Response(null, { status: HttpStatus.INTERNAL_SERVER_ERROR }),
+  );
+  await screen.findByText(/Something broke on our side/);
+  expect(document.activeElement).toBe(retry);
+
   answer(HttpStatus.NO_CONTENT);
-  await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  await userEvent.click(retry);
   await screen.findByRole('heading', { name: 'Email confirmed' });
 });
 
