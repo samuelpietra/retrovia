@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  headers: () =>
+    Promise.resolve([
+      {
+        source: '/:path*',
+        headers: [{ key: 'Referrer-Policy', value: 'no-referrer' }],
+      },
+    ]),
   // One address for the browser, so there is no CORS and the session cookie is first-party.
   rewrites: () =>
     Promise.resolve([

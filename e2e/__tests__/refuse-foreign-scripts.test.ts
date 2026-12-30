@@ -15,7 +15,7 @@ function collectPolicyErrors(page: Page) {
   return errors;
 }
 
-test('every page sends the policy, with a new code each time, and follows it', async ({
+test('every page sends the policies, with a new code each time, and follows them', async ({
   page,
 }) => {
   const errors = collectPolicyErrors(page);
@@ -24,7 +24,9 @@ test('every page sends the policy, with a new code each time, and follows it', a
   const paths = ['/', '/', '/sign-up', '/nowhere', '/_next/image/nowhere'];
   for (const path of paths) {
     const response = await page.goto(path);
-    const policy = response?.headers()['content-security-policy'];
+    const headers = response?.headers();
+    expect(headers?.['referrer-policy']).toBe('no-referrer');
+    const policy = headers?.['content-security-policy'];
     codes.add(/'nonce-([^']+)'/.exec(policy ?? '')?.[1] ?? 'none');
   }
   expect(codes).not.toContain('none');
