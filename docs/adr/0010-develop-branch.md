@@ -10,9 +10,9 @@ Waiting for the owner on every pull request stops the work whenever they are awa
 
 - **`develop` is `main` plus the issues that wait for the owner.** The AI merges into it when every check is green.
 - **Each issue is one commit.** Its pull request into `develop` is squashed, and neither branch has merge commits. Taking an issue back means reverting one commit.
-- **The owner decides what goes to `main`, and it goes in one pull request from `develop`.** An issue that isn't approved leaves `develop` first.
+- **The owner decides what goes to `main`, and it goes in one pull request from `develop`.** An issue that isn't approved is reverted in `develop` first.
 - **That pull request is merged with "Rebase and merge".** It [adds each commit to `main`](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges) on its own, without a merge commit.
-- **`develop` always starts from the latest `main`.** After each merge into `main` it is moved there, because GitHub gives the commits new ids. It is the only shared branch where a force push is allowed.
+- **`develop` always starts from the latest `main`.** GitHub deletes it when its pull request is merged, and the AI creates it again from `main`. Neither branch ever needs a force push.
 - **At most five issues wait at a time.** Later ones build on earlier ones, so a long line makes one hard to leave out.
 - **It is temporary.** Once there is a deploy to a test environment, the AI merges into `main`, that environment shows it, and the owner decides what goes to production.
 
