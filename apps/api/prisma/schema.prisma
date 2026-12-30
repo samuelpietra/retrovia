@@ -7,25 +7,61 @@ datasource db {
   provider = "postgresql"
 }
 
-model Account {
-  id               String    @id @default(uuid(7)) @db.Uuid
-  /// Always in lowercase, so one address can't have two accounts.
-  email            String    @unique
-  passwordHash     String
-  /// Empty until the person opens the link in the email. The account is inactive until then.
-  emailConfirmedAt DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
+// User, Account and Verification follow Better Auth, column by column.
+// See docs/adr/0013-better-auth.md.
 
-  emailConfirmation EmailConfirmation?
+/// A person who uses the app. The screens and the API call it an account.
+model User {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  /// Better Auth requires it. Empty until the app asks for a name.
+  name          String   @default("")
+  /// Always in lowercase, so one address can't have two accounts.
+  email         String   @unique
+  /// False until the person opens the link in the email. The account is inactive until then.
+  emailVerified Boolean  @default(false)
+  image         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  accounts Account[]
 }
 
-/// The link sent to an account that is not confirmed yet. A new link replaces it.
-model EmailConfirmation {
-  accountId String   @id @db.Uuid
-  /// The link has the token. Someone who reads the database can't rebuild it.
-  tokenHash String
-  expiresAt DateTime
+/// A way for a person to sign in. Today, only the password.
+model Account {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  userId                String    @db.Uuid
+  /// "credential" is the password.
+  providerId            String
+  /// The id of the person in the provider. For a password, the id of the user.
+  accountId             String
+  /// The hash, never the password.
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+/// Something a person has to prove before a date, such as owning an email.
+/// It has no relation to the user, so deleting one has to delete these too.
+model Verification {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  /// What is being proved, and by whom.
+  identifier String
+  /// The hash of the token in the link. Someone who reads the database can't rebuild the link.
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }

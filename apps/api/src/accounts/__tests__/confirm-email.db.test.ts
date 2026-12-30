@@ -66,7 +66,14 @@ function askForNewLink(accountId: string) {
 }
 
 function getAccount() {
-  return app.get(PrismaService).account.findUniqueOrThrow({ where: { email } });
+  return app.get(PrismaService).user.findUniqueOrThrow({ where: { email } });
+}
+
+async function getPasswordHash() {
+  const { password } = await app
+    .get(PrismaService)
+    .account.findFirstOrThrow({ where: { user: { email } } });
+  return password;
 }
 
 async function waitForEmails(count: number) {
@@ -96,21 +103,21 @@ async function getNewestLink(count: number) {
 
 test('an account is inactive until the link in the email is opened', async () => {
   await signUp();
-  expect((await getAccount()).emailConfirmedAt).toBeNull();
+  expect((await getAccount()).emailVerified).toBe(false);
 
   const link = await getNewestLink(1);
   expect(await confirm(link)).toEqual({
     status: HttpStatus.NO_CONTENT,
     body: '',
   });
-  expect((await getAccount()).emailConfirmedAt).toBeInstanceOf(Date);
+  expect((await getAccount()).emailVerified).toBe(true);
 });
 
 test('the database never has the token of the link', async () => {
   await signUp();
   const { token } = await getNewestLink(1);
 
-  const stored = await app.get(PrismaService).emailConfirmation.findMany();
+  const stored = await app.get(PrismaService).verification.findMany();
   expect(stored).toHaveLength(1);
   expect(JSON.stringify(stored)).not.toContain(token);
 });
@@ -119,10 +126,10 @@ test('opening the link again works like the first time', async () => {
   await signUp();
   const link = await getNewestLink(1);
   await confirm(link);
-  const { emailConfirmedAt } = await getAccount();
+  const account = await getAccount();
 
   expect((await confirm(link)).status).toBe(HttpStatus.NO_CONTENT);
-  expect((await getAccount()).emailConfirmedAt).toEqual(emailConfirmedAt);
+  expect(await getAccount()).toEqual(account);
 });
 
 test('opening the link twice at the same moment works both times', async () => {
@@ -143,7 +150,7 @@ test('an expired link activates nothing, and a new one does', async () => {
   vi.setSystemTime(Date.now() + CONFIRMATION_LINK_HOURS * HOUR_MS);
 
   expect((await confirm(expired)).status).toBe(HttpStatus.GONE);
-  expect((await getAccount()).emailConfirmedAt).toBeNull();
+  expect((await getAccount()).emailVerified).toBe(false);
 
   expect((await askForNewLink(expired.accountId)).status).toBe(
     HttpStatus.ACCEPTED,
@@ -165,13 +172,13 @@ test('a new link cancels the previous one', async () => {
 test('signing up again before confirming replaces the password and the link', async () => {
   await signUp();
   const previous = await getNewestLink(1);
-  const { id, passwordHash } = await getAccount();
+  const { id } = await getAccount();
+  const passwordHash = await getPasswordHash();
   await signUp('another-long-password');
   const newest = await getNewestLink(2);
 
-  const account = await getAccount();
-  expect(account.id).toBe(id);
-  expect(account.passwordHash).not.toBe(passwordHash);
+  expect((await getAccount()).id).toBe(id);
+  expect(await getPasswordHash()).not.toBe(passwordHash);
   expect((await confirm(previous)).status).toBe(HttpStatus.GONE);
   expect((await confirm(newest)).status).toBe(HttpStatus.NO_CONTENT);
 });
@@ -180,12 +187,14 @@ test('signing up with a confirmed email changes nothing and says so by email', a
   const firstAnswer = await signUp();
   await confirm(await getNewestLink(1));
   const account = await getAccount();
+  const passwordHash = await getPasswordHash();
 
   expect(await signUp('another-long-password')).toEqual(firstAnswer);
   const [email] = await waitForEmails(2);
   expect(email?.Subject).toBe('You already have an account');
   expect(email?.Text).toContain('https://retrovia.example/sign-in');
   expect(await getAccount()).toEqual(account);
+  expect(await getPasswordHash()).toBe(passwordHash);
 });
 
 test('asking for a link never tells if the account exists or is confirmed', async () => {
@@ -209,7 +218,34 @@ test.each([
   const link = await getNewestLink(1);
 
   expect((await confirm({ ...link, ...change })).status).toBe(HttpStatus.GONE);
-  expect((await getAccount()).emailConfirmedAt).toBeNull();
+  expect((await getAccount()).emailVerified).toBe(false);
+});
+
+test('refuses the link of an account that was deleted', async () => {
+  await signUp();
+  const link = await getNewestLink(1);
+  await app.get(PrismaService).user.delete({ where: { email } });
+
+  expect((await confirm(link)).status).toBe(HttpStatus.GONE);
+});
+
+test('accepts the id of the account in uppercase', async () => {
+  await signUp();
+  const { accountId, token } = await getNewestLink(1);
+
+  expect(
+    (await confirm({ accountId: accountId.toUpperCase(), token })).status,
+  ).toBe(HttpStatus.NO_CONTENT);
+});
+
+test('an account whose password was not stored gets no link until the next sign-up', async () => {
+  const { id } = await app.get(PrismaService).user.create({ data: { email } });
+  await askForNewLink(id);
+  await signUp();
+  await confirm(await getNewestLink(1));
+
+  expect((await getAccount()).emailVerified).toBe(true);
+  expect(await getPasswordHash()).toMatch(/^\$argon2id\$/);
 });
 
 test('refuses the link of one account for another', async () => {
@@ -217,7 +253,7 @@ test('refuses the link of one account for another', async () => {
   const { token } = await getNewestLink(1);
   const other = await app
     .get(PrismaService)
-    .account.create({ data: { email: 'other@example.com', passwordHash: '' } });
+    .user.create({ data: { email: 'other@example.com' } });
 
   expect((await confirm({ accountId: other.id, token })).status).toBe(
     HttpStatus.GONE,
@@ -286,14 +322,14 @@ test('stopping the API in the middle of a sign-up still sends the email', async 
 test('keeps the password when the new link could not be stored', async () => {
   await signUp();
   await getNewestLink(1);
-  const { passwordHash } = await getAccount();
+  const passwordHash = await getPasswordHash();
   await app.get(PrismaService)
-    .$executeRaw`ALTER TABLE "EmailConfirmation" ADD CHECK (false) NOT VALID`;
+    .$executeRaw`ALTER TABLE "Verification" ADD CHECK (false) NOT VALID`;
   const onError = vi.spyOn(Logger.prototype, 'error');
 
   await signUp('another-long-password');
   await vi.waitFor(() => expect(onError).toHaveBeenCalled());
-  expect((await getAccount()).passwordHash).toBe(passwordHash);
+  expect(await getPasswordHash()).toBe(passwordHash);
 });
 
 test.each([undefined, 'retrovia.example', 'localhost:3000'])(
