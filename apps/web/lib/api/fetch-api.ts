@@ -7,7 +7,10 @@ export async function fetchApi<Answer>(
   path: string,
   options?: RequestInit,
 ): Promise<Answer> {
-  const response = await fetch(`/api${path}`, options);
+  const headers = new Headers(options?.headers);
+  // The person may have chosen a language other than the browser's.
+  headers.set('Accept-Language', document.documentElement.lang);
+  const response = await fetch(`/api${path}`, { ...options, headers });
   const body = await readBody(response);
   if (!response.ok) {
     throw new ApiError(response.status, body);
