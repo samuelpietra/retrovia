@@ -9,7 +9,7 @@ The API and the web app are both in TypeScript, but they talk over HTTP, where t
 ## Decision
 
 - **The API's docs are the contract.** `apps/api/openapi.json` is committed, and a test fails when it differs from the routes. A change to the API shows up in the diff.
-- **[Orval](https://orval.dev) generates** the types, the React Query hooks and the Zod schemas from that file. The result is committed, and CI fails when it is out of date.
+- **[Orval](https://orval.dev) generates** the types and the React Query hooks from that file. The result is committed, and CI fails when it is out of date.
 - **[React Query](https://tanstack.com/query/v5/docs/framework/react/overview) caches the signed-in area.** The public page can use the Next.js server cache. The same data never sits in both.
 - **One list says what each action makes outdated**, `apps/web/lib/api/invalidations.ts`. Generating the client fails when an action is not there, even if the answer is "nothing".
 - **An answer is fresh for one minute.** The [React Query docs](https://tanstack.com/query/v5/docs/framework/react/guides/advanced-ssr) suggest it as a start for Next.js. An action that changes the data doesn't wait for it.
@@ -21,7 +21,7 @@ The API and the web app are both in TypeScript, but they talk over HTTP, where t
 
 ## Alternatives
 
-- **Importing the API's classes in the web app.** They carry Nest and class-validator decorators the browser doesn't need, and they don't say which errors a route can answer.
+- **Importing the API's classes in the web app.** They carry Nest decorators the browser doesn't need, and they don't say which errors a route can answer.
 - **RTK Query.** Orval doesn't generate it. Minified and gzipped, without React, RTK Query 2.17 with its store is 33.2 KB, and React Query 5.109 is 10.6 KB.
 - **Next.js alone, with Server Functions.** It works, but its browser cache keeps visited screens, not data shared between components.
 - **The browser calling the API's address directly.** It saves one step per request, but needs CORS, and the API would have to live under the same domain for the cookie to work everywhere.
