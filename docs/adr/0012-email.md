@@ -11,6 +11,7 @@ Anyone could create an account with an address that isn't theirs or doesn't exis
 Sending:
 
 - **[nodemailer](https://nodemailer.com) over SMTP.** Every provider speaks SMTP, so choosing one (#38) is a matter of settings. Only `email.service.ts` knows the package.
+- **Nothing leaves this computer without encryption.** By default, nodemailer [only encrypts when the server offers it](https://nodemailer.com/smtp). Here, a server that doesn't gets neither the password nor the email.
 - **The answer doesn't wait for the email.** Waiting would show who has an account, and a slow mail server would hold the screen. Measured on 2026-12-30 with 150 requests of each kind against the built API: a median of 34.3 ms for a new email, 34.0 ms for one waiting to be confirmed and 34.1 ms for a confirmed one.
 - **Stopping the API waits for the emails on their way**, so a deploy doesn't lose them. A mail server that goes silent is given up after 10 seconds.
 - **In development and in tests, every email stays in [Mailpit](https://mailpit.axllent.org)**, a local inbox in Docker Compose.
