@@ -8,6 +8,7 @@ export default defineConfig({
       SMTP_URL: 'smtp://localhost:1025',
       EMAIL_FROM: 'Retrovia <no-reply@retrovia.localhost>',
       WEB_URL: 'https://retrovia.example',
+      BETTER_AUTH_SECRET: 'only-for-tests-and-long-enough-to-be-accepted',
     },
     projects: [
       {

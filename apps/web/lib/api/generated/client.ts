@@ -57,6 +57,17 @@ export interface HealthResponse {
   database: HealthResponseDatabase;
 }
 
+export interface UnconfirmedEmailResponse {
+  statusCode: number;
+  message: string;
+  /** To ask for another link. Missing when the request came from another site. */
+  accountId?: string;
+}
+
+export interface SessionResponse {
+  email: string;
+}
+
 export type SignUpBody = {
   /**
    * @maxLength 254
@@ -82,6 +93,16 @@ export type ConfirmEmailBody = {
 export type SendConfirmationLinkBody = {
   /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
   accountId: string;
+};
+
+export type SignInBody = {
+  /**
+   * @maxLength 254
+   * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+   */
+  email: string;
+  /** @minLength 1 */
+  password: string;
 };
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
@@ -580,3 +601,323 @@ export function useCheckHealth<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getSignInUrl = () => {
+  return `/session`;
+};
+
+/**
+ * @summary Sign in with an email and a password
+ */
+export const signIn = async (
+  signInBody: SignInBody,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<void> => {
+  return fetchApi<void>(getSignInUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(signInBody),
+  });
+};
+
+export const getSignInMutationKey = () => ['signIn'] as const;
+
+export const getSignInMutationOptions = <
+  TError = ErrorType<void | UnconfirmedEmailResponse | ValidationErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signIn>>,
+    TError,
+    SignInMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof signIn>>,
+  TError,
+  SignInMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSignInMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof signIn>>,
+    SignInMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return signIn(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SignInMutationResult = NonNullable<
+  Awaited<ReturnType<typeof signIn>>
+>;
+export type SignInMutationBody = SignInBody;
+export type SignInMutationError = ErrorType<
+  void | UnconfirmedEmailResponse | ValidationErrorResponse
+>;
+export type SignInMutationVariables = { data: SignInBody };
+
+/** @summary Sign in with an email and a password */
+export const useSignIn = <
+  TError = ErrorType<void | UnconfirmedEmailResponse | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof signIn>>,
+      TError,
+      SignInMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof signIn>>,
+  TError,
+  SignInMutationVariables,
+  TContext
+> => {
+  return useMutation(getSignInMutationOptions(options), queryClient);
+};
+
+export const getGetSessionUrl = () => {
+  return `/session`;
+};
+
+/**
+ * @summary Say who is signed in
+ */
+export const getSession = async (
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<SessionResponse> => {
+  return fetchApi<SessionResponse>(getGetSessionUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetSessionQueryKey = () => {
+  const queryKey = [`/session`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getSession>>,
+    ErrorType<void>
+  >;
+};
+
+export const getGetSessionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSession>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSessionQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSession>>> = ({
+    signal,
+  }) => getSession({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSession>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+  };
+};
+
+export type GetSessionQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSession>>
+>;
+export type GetSessionQueryError = ErrorType<void>;
+
+/** @summary Say who is signed in */
+export function useGetSession<
+  TData = Awaited<ReturnType<typeof getSession>>,
+  TError = ErrorType<void>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSession>>,
+          TError,
+          Awaited<ReturnType<typeof getSession>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+};
+/** @summary Say who is signed in */
+export function useGetSession<
+  TData = Awaited<ReturnType<typeof getSession>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSession>>,
+          TError,
+          Awaited<ReturnType<typeof getSession>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+};
+/** @summary Say who is signed in */
+export function useGetSession<
+  TData = Awaited<ReturnType<typeof getSession>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+};
+/** @summary Say who is signed in */
+export function useGetSession<
+  TData = Awaited<ReturnType<typeof getSession>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSession>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+} {
+  const queryOptions = getGetSessionQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSession>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getSignOutUrl = () => {
+  return `/session`;
+};
+
+/**
+ * @summary Sign out of this browser
+ */
+export const signOut = async (
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<void> => {
+  return fetchApi<void>(getSignOutUrl(), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getSignOutMutationKey = () => ['signOut'] as const;
+
+export const getSignOutMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof signOut>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof signOut>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getSignOutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof signOut>>,
+    void
+  > = () => {
+    return signOut(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SignOutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof signOut>>
+>;
+
+export type SignOutMutationError = ErrorType<void>;
+
+/** @summary Sign out of this browser */
+export const useSignOut = <TError = ErrorType<void>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof signOut>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof signOut>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getSignOutMutationOptions(options), queryClient);
+};
