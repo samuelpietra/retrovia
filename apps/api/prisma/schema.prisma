@@ -76,7 +76,7 @@ model Verification {
   id         String   @id @default(uuid(7)) @db.Uuid
   /// What is being proved, and by whom.
   identifier String
-  /// The hash of the token in the link. Someone who reads the database can't rebuild the link.
+  /// The hash of the token. Someone who reads the database can't rebuild the link or the cookie.
   value      String
   expiresAt  DateTime
   createdAt  DateTime @default(now())

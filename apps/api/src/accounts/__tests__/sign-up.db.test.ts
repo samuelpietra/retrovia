@@ -118,7 +118,7 @@ test('logs a repeated sign-up with the id of the account, never the email', asyn
   expect(lines).not.toContain(driver.email);
 });
 
-test('two sign-ups at the same time create one account with one password and one link', async () => {
+test('two sign-ups at the same time create one account with one password, one proof and one link', async () => {
   const answers = await Promise.all([signUp(driver), signUp(driver)]);
 
   expect(answers.map(({ status }) => status)).toEqual([
@@ -128,7 +128,9 @@ test('two sign-ups at the same time create one account with one password and one
   expect(await getAccounts()).toHaveLength(1);
   await app.close();
   expect(await app.get(PrismaService).account.count()).toBe(1);
-  expect(await app.get(PrismaService).verification.count()).toBe(1);
+  const pending = await app.get(PrismaService).verification.findMany();
+  const kinds = pending.map(({ identifier }) => identifier.split(':')[0]);
+  expect(kinds.sort()).toEqual(['confirm-email', 'sign-up']);
 });
 
 test.each([

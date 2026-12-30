@@ -6,6 +6,7 @@ import {
 } from '../accounts/password/hash-password.js';
 import { requireEnv } from '../config/require-env.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
+import { startSessionPlugin } from './start-session.plugin.js';
 
 const DAY_SECONDS = 24 * 60 * 60;
 // What Better Auth recommends. It only warns about a shorter one.
@@ -49,6 +50,7 @@ export function createBetterAuth(prisma: PrismaService) {
         verify: ({ hash, password }) => checkPassword(password, hash),
       },
     },
+    plugins: [startSessionPlugin],
     logger: { level: 'error' },
   });
 }
