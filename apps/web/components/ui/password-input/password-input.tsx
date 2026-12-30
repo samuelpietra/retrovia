@@ -42,7 +42,7 @@ export function PasswordInput({
         // Leaving another field can show an error, which would move this away from the click.
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => onVisibleChange(!visible)}
-        className="absolute -end-1.5 top-0 min-h-touch px-1.5 pt-optical text-small font-bold disabled:text-muted"
+        className="absolute -end-1.5 top-0 min-h-touch px-1.5 pt-optical text-small font-bold disabled:text-placeholder"
       >
         {visible ? hideLabel : showLabel}
       </button>
