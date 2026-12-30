@@ -3,8 +3,8 @@ import { buildContentSecurityPolicy } from './lib/security/content-security-poli
 import { hideLinkToken } from './lib/security/link-token';
 
 export function proxy(request: NextRequest) {
-  const token = request.nextUrl.searchParams.get('token');
-  if (token !== null) return hideLinkToken(request, token);
+  const withoutToken = hideLinkToken(request);
+  if (withoutToken) return withoutToken;
 
   const policy = buildContentSecurityPolicy(crypto.randomUUID());
 
