@@ -8,10 +8,7 @@ import {
   type OnApplicationShutdown,
 } from '@nestjs/common';
 import type { Locale } from '@retrovia/shared';
-import {
-  CONFIRMATION_LINK_HOURS,
-  type ConfirmEmail,
-} from '@retrovia/shared/schemas/confirm-email';
+import { CONFIRMATION_LINK_HOURS } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { fromNodeHeaders } from 'better-auth/node';
 import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
@@ -31,12 +28,14 @@ export const SIGN_UP_PROOF_MS = 7 * 24 * 60 * 60 * 1000;
 
 type Choice = { passwordHash: string; proof: string };
 
-function getConfirmationKey(accountId: string) {
-  return `confirm-email:${accountId.toLowerCase()}`;
+const LINK_PREFIX = 'confirm-email:';
+
+function getLinkKey(accountId: string) {
+  return LINK_PREFIX + accountId;
 }
 
 function getSignUpKey(accountId: string) {
-  return `sign-up:${accountId.toLowerCase()}`;
+  return `sign-up:${accountId}`;
 }
 
 function createToken() {
@@ -90,21 +89,41 @@ export class AccountsService implements OnApplicationShutdown {
     return proof;
   }
 
-  async sendConfirmationLink(accountId: string, locale: Locale): Promise<void> {
+  async sendConfirmationLink(token: string, locale: Locale): Promise<void> {
+    const link = await this.findLink(token);
     // Without a password, the link would activate an account nobody can use.
-    const user = await this.prisma.user.findUnique({
-      where: { id: accountId, accounts: { some: {} } },
-    });
+    const user =
+      link &&
+      (await this.prisma.user.findUnique({
+        where: { id: link.accountId, accounts: { some: {} } },
+      }));
     if (user) {
-      this.runAfterAnswer(accountId, () => this.sendNewLink(user, locale));
+      this.runAfterAnswer(user.id, () => this.sendNewLink(user, locale));
     }
   }
 
-  /** Gives the cookies of a session, if this is the browser that signed up. */
+  /** Gives a token that confirms nothing, and only asks for another link. */
+  async createExpiredLink(accountId: string): Promise<string> {
+    const token = createToken();
+    await this.prisma.verification.create({
+      data: {
+        identifier: getLinkKey(accountId),
+        value: hashToken(token),
+        expiresAt: new Date(),
+      },
+    });
+    return token;
+  }
+
+  /** Gives the cookies of a session too, if this is the browser that signed up. */
   async confirmEmail(
-    { accountId, token }: ConfirmEmail,
+    token: string,
     proof?: string,
-  ): Promise<string[]> {
+  ): Promise<{ accountId: string; session: string[] }> {
+    const link = await this.findLink(token);
+    if (!link) throw new GoneException('The link was replaced');
+    const { accountId } = link;
+
     const signedUpHere = await this.prisma.$transaction(async (tx) => {
       // Changing the account first makes a new link for it wait for this one.
       const { count } = await tx.user.updateMany({
@@ -116,14 +135,10 @@ export class AccountsService implements OnApplicationShutdown {
       // The proof works once, with the link. Later, only the password signs in.
       if (wasActive) return false;
 
-      const link = await tx.verification.deleteMany({
-        where: {
-          identifier: getConfirmationKey(accountId),
-          value: hashToken(token),
-          expiresAt: { gt: new Date() },
-        },
+      const stillWorks = await tx.verification.count({
+        where: { id: link.id, expiresAt: { gt: new Date() } },
       });
-      if (count === 0 || link.count === 0) {
+      if (count === 0 || stillWorks === 0) {
         throw new GoneException('The link expired or was replaced');
       }
 
@@ -138,13 +153,13 @@ export class AccountsService implements OnApplicationShutdown {
       });
       return proof !== undefined && signUp?.value === hashToken(proof);
     });
-    if (!signedUpHere) return [];
+    if (!signedUpHere) return { accountId, session: [] };
 
     const { headers } = await this.auth.api.startSession({
       body: { userId: accountId },
       returnHeaders: true,
     });
-    return headers.getSetCookie();
+    return { accountId, session: headers.getSetCookie() };
   }
 
   async isSignedIn(
@@ -155,7 +170,23 @@ export class AccountsService implements OnApplicationShutdown {
       headers: fromNodeHeaders(headers),
       query: { disableRefresh: true },
     });
-    return current?.user.id === accountId.toLowerCase();
+    return current?.user.id === accountId;
+  }
+
+  /** Finds an expired or replaced link too, because it can ask for another. */
+  private async findLink(token: string) {
+    const link = await this.prisma.verification.findFirst({
+      where: {
+        identifier: { startsWith: LINK_PREFIX },
+        value: hashToken(token),
+      },
+    });
+    return (
+      link && {
+        id: link.id,
+        accountId: link.identifier.slice(LINK_PREFIX.length),
+      }
+    );
   }
 
   /** Does nothing for an account that is already confirmed. */
@@ -165,7 +196,7 @@ export class AccountsService implements OnApplicationShutdown {
     choice?: Choice,
   ): Promise<void> {
     const token = createToken();
-    const identifier = getConfirmationKey(accountId);
+    const identifier = getLinkKey(accountId);
 
     // The password, its proof and the link change together, so a link never
     // activates the password of another sign-up.
@@ -195,7 +226,11 @@ export class AccountsService implements OnApplicationShutdown {
           },
         });
       }
-      await tx.verification.deleteMany({ where: { identifier } });
+      // Expired, a link still says which account wants another.
+      await tx.verification.updateMany({
+        where: { identifier, expiresAt: { gt: new Date() } },
+        data: { expiresAt: new Date() },
+      });
       await tx.verification.create({
         data: {
           identifier,
@@ -208,7 +243,7 @@ export class AccountsService implements OnApplicationShutdown {
     if (isPending) {
       await this.emailService.send(
         email,
-        this.accountEmails.writeConfirmation(locale, accountId, token),
+        this.accountEmails.writeConfirmation(locale, token),
       );
     }
   }

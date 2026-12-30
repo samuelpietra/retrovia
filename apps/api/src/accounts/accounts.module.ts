@@ -10,5 +10,6 @@ import { AccountsService } from './accounts.service.js';
   imports: [AuthModule, EmailModule, PrismaModule],
   controllers: [AccountsController],
   providers: [AccountEmails, AccountsService],
+  exports: [AccountsService],
 })
 export class AccountsModule {}

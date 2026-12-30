@@ -129,7 +129,10 @@ test('two sign-ups at the same time create one account with one password, one pr
   await app.close();
   expect(await app.get(PrismaService).account.count()).toBe(1);
   const pending = await app.get(PrismaService).verification.findMany();
-  const kinds = pending.map(({ identifier }) => identifier.split(':')[0]);
+  const now = new Date();
+  const kinds = pending
+    .filter(({ expiresAt }) => expiresAt > now)
+    .map(({ identifier }) => identifier.split(':')[0]);
   expect(kinds.sort()).toEqual(['confirm-email', 'sign-up']);
 });
 

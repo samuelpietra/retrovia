@@ -19,11 +19,11 @@ import { HttpStatus } from '@/lib/api/http-status';
 import { SignInForm } from '../sign-in-form';
 import { UnconfirmedEmail } from '../unconfirmed-email';
 
-function getUnconfirmedAccount(error: unknown) {
+function getLinkToken(error: unknown) {
   if (!(error instanceof ApiError)) return undefined;
   if (error.status !== HttpStatus.FORBIDDEN) return undefined;
   return (error.body as Partial<UnconfirmedEmailResponse> | undefined)
-    ?.accountId;
+    ?.linkToken;
 }
 
 export function SignIn() {
@@ -37,7 +37,7 @@ export function SignIn() {
     from: cameFrom && { stop: cameFrom, motion: 'forward' },
   });
   const [error, setError] = useState<unknown>(null);
-  const [accountId, setAccountId] = useState('');
+  const [linkToken, setLinkToken] = useState('');
   const [entering, setEntering] = useState(false);
   const signIn = useSignIn({
     mutation: {
@@ -62,9 +62,9 @@ export function SignIn() {
       router.replace('/');
     },
     onError: (error) => {
-      const unconfirmed = getUnconfirmedAccount(error);
-      if (!unconfirmed) return setError(error);
-      setAccountId(unconfirmed);
+      const linkToken = getLinkToken(error);
+      if (!linkToken) return setError(error);
+      setLinkToken(linkToken);
       setTrip({
         stop: 'unconfirmed',
         from: { stop: 'signIn', motion: 'forward' },
@@ -98,7 +98,7 @@ export function SignIn() {
       {trip.stop === 'unconfirmed' ? (
         <UnconfirmedEmail
           email={email}
-          accountId={accountId}
+          linkToken={linkToken}
           onLeave={() =>
             setTrip({
               stop: 'signIn',

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createTestDatabase } from '../../__fixtures__/database/databases.js';
 import { getEmails } from '../../__fixtures__/inbox.js';
 import { AppModule } from '../../app.module.js';
+import { AccountsService } from '../accounts.service.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { hashPassword } from '../password/hash-password.js';
 
@@ -57,12 +58,12 @@ function signUp(password = 'green-fox-in-the-garage', language?: string) {
   return post('/accounts', { email, password }, language);
 }
 
-function confirm(link: { accountId: string; token: string }) {
+function confirm(link: { token: string }) {
   return post('/accounts/confirmation', link);
 }
 
-function askForNewLink(accountId: string) {
-  return post('/accounts/confirmation-link', { accountId });
+function askForNewLink({ token }: { token: string }) {
+  return post('/accounts/confirmation-link', { token });
 }
 
 function getAccount() {
@@ -89,10 +90,8 @@ function readLink({ Text }: { Text: string }) {
   expect(url.origin + url.pathname).toBe(
     'https://retrovia.example/confirm-email',
   );
-  return {
-    accountId: url.searchParams.get('account') ?? '',
-    token: url.searchParams.get('token') ?? '',
-  };
+  expect([...url.searchParams.keys()]).toEqual(['token']);
+  return { token: url.searchParams.get('token') ?? '' };
 }
 
 async function getNewestLink(count: number) {
@@ -204,10 +203,10 @@ test('another browser is not signed in by the link, even if it opens it first', 
 test('the cookie of the sign-up stops working after 7 days', async () => {
   const browser = openBrowser();
   await browser('/accounts', { email, password });
-  const { accountId } = await getNewestLink(1);
+  const first = await getNewestLink(1);
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(Date.now() + 7 * 24 * HOUR_MS);
-  await askForNewLink(accountId);
+  await askForNewLink(first);
 
   const link = await getNewestLink(2);
   expect((await browser('/accounts/confirmation', link)).body).toBe(signedOut);
@@ -259,18 +258,21 @@ test('the database never has the token of the link or the proof of the sign-up',
   expect(stored).not.toContain(proof);
 });
 
-test('nothing is left to prove after the account is active', async () => {
+test('the proof of the sign-up is gone after the account is active', async () => {
   await signUp();
   await confirm(await getNewestLink(1));
 
-  expect(await app.get(PrismaService).verification.count()).toBe(0);
+  const left = await app.get(PrismaService).verification.findMany();
+  expect(left.map(({ identifier }) => identifier.split(':')[0])).toEqual([
+    'confirm-email',
+  ]);
 });
 
 test('the browser that signed up enters with a new link too', async () => {
   const browser = openBrowser();
   await browser('/accounts', { email, password });
-  const { accountId } = await getNewestLink(1);
-  await askForNewLink(accountId);
+  const first = await getNewestLink(1);
+  await askForNewLink(first);
 
   const link = await getNewestLink(2);
   expect((await browser('/accounts/confirmation', link)).body).toBe(signedIn);
@@ -306,9 +308,7 @@ test('an expired link activates nothing, and a new one does', async () => {
   expect((await confirm(expired)).status).toBe(HttpStatus.GONE);
   expect((await getAccount()).emailVerified).toBe(false);
 
-  expect((await askForNewLink(expired.accountId)).status).toBe(
-    HttpStatus.ACCEPTED,
-  );
+  expect((await askForNewLink(expired)).status).toBe(HttpStatus.ACCEPTED);
   const link = await getNewestLink(2);
   expect((await confirm(link)).status).toBe(HttpStatus.OK);
 });
@@ -316,7 +316,7 @@ test('an expired link activates nothing, and a new one does', async () => {
 test('a new link cancels the previous one', async () => {
   await signUp();
   const previous = await getNewestLink(1);
-  await askForNewLink(previous.accountId);
+  await askForNewLink(previous);
   const newest = await getNewestLink(2);
 
   expect((await confirm(previous)).status).toBe(HttpStatus.GONE);
@@ -354,25 +354,65 @@ test('signing up with a confirmed email changes nothing and says so by email', a
 test('asking for a link never tells if the account exists or is confirmed', async () => {
   await signUp();
   const link = await getNewestLink(1);
-  const pending = await askForNewLink(link.accountId);
+  const pending = await askForNewLink(link);
   await confirm(await getNewestLink(2));
 
-  expect(await askForNewLink(link.accountId)).toEqual(pending);
-  expect(await askForNewLink(randomUUID())).toEqual(pending);
+  expect(await askForNewLink(link)).toEqual(pending);
+  expect(await askForNewLink({ token: 'A'.repeat(43) })).toEqual(pending);
 
   await app.close();
   expect(await getEmails(email)).toHaveLength(2);
 });
 
-test.each([
-  ['another token', { token: 'A'.repeat(43) }],
-  ['an account that does not exist', { accountId: randomUUID() }],
-])('refuses a link with %s', async (_, change) => {
+test('refuses a token that came from no link', async () => {
   await signUp();
-  const link = await getNewestLink(1);
+  await getNewestLink(1);
 
-  expect((await confirm({ ...link, ...change })).status).toBe(HttpStatus.GONE);
+  expect((await confirm({ token: 'A'.repeat(43) })).status).toBe(
+    HttpStatus.GONE,
+  );
   expect((await getAccount()).emailVerified).toBe(false);
+});
+
+test('a link that was replaced can still ask for another', async () => {
+  await signUp();
+  const first = await getNewestLink(1);
+  await askForNewLink(first);
+  await getNewestLink(2);
+  await askForNewLink(first);
+
+  expect((await confirm(await getNewestLink(3))).status).toBe(HttpStatus.OK);
+});
+
+test('signing in before confirming gives a code that asks for a link and confirms nothing', async () => {
+  await signUp();
+  await getNewestLink(1);
+  const { body } = await post('/session', { email, password });
+  const { linkToken: token } = JSON.parse(body) as { linkToken: string };
+
+  expect((await confirm({ token })).status).toBe(HttpStatus.GONE);
+  expect((await getAccount()).emailVerified).toBe(false);
+  await askForNewLink({ token });
+  expect((await confirm(await getNewestLink(2))).status).toBe(HttpStatus.OK);
+});
+
+test('no answer has the id of the account', async () => {
+  const answers = [await signUp()];
+  const { id } = await getAccount();
+  const link = await getNewestLink(1);
+  answers.push(await post('/session', { email, password }));
+  answers.push(await askForNewLink(link));
+  answers.push(await confirm(link));
+  answers.push(await confirm(await getNewestLink(2)));
+
+  expect(answers.map(({ status }) => status)).toEqual([
+    HttpStatus.ACCEPTED,
+    HttpStatus.FORBIDDEN,
+    HttpStatus.ACCEPTED,
+    HttpStatus.GONE,
+    HttpStatus.OK,
+  ]);
+  expect(JSON.stringify(answers)).not.toContain(id);
 });
 
 test('refuses the link of an account that was deleted', async () => {
@@ -383,35 +423,15 @@ test('refuses the link of an account that was deleted', async () => {
   expect((await confirm(link)).status).toBe(HttpStatus.GONE);
 });
 
-test('accepts the id of the account in uppercase', async () => {
-  await signUp();
-  const { accountId, token } = await getNewestLink(1);
-
-  expect(
-    (await confirm({ accountId: accountId.toUpperCase(), token })).status,
-  ).toBe(HttpStatus.OK);
-});
-
 test('an account whose password was not stored gets no link until the next sign-up', async () => {
   const { id } = await app.get(PrismaService).user.create({ data: { email } });
-  await askForNewLink(id);
+  const token = await app.get(AccountsService).createExpiredLink(id);
+  await askForNewLink({ token });
   await signUp();
   await confirm(await getNewestLink(1));
 
   expect((await getAccount()).emailVerified).toBe(true);
   expect(await getPasswordHash()).toMatch(/^\$argon2id\$/);
-});
-
-test('refuses the link of one account for another', async () => {
-  await signUp();
-  const { token } = await getNewestLink(1);
-  const other = await app
-    .get(PrismaService)
-    .user.create({ data: { email: 'other@example.com' } });
-
-  expect((await confirm({ accountId: other.id, token })).status).toBe(
-    HttpStatus.GONE,
-  );
 });
 
 test.each([
@@ -449,7 +469,7 @@ test('no answer waits for the email, so the time reveals nothing', async () => {
   const confirmed = email;
   email = `pending-${email}`;
   await signUp();
-  const { accountId } = await getNewestLink(1);
+  const first = await getNewestLink(1);
   const silentServer = await startSilentServer();
   await app.close();
   vi.stubEnv('SMTP_URL', silentServer.url);
@@ -459,7 +479,7 @@ test('no answer waits for the email, so the time reveals nothing', async () => {
     email = address;
     expect((await signUp()).status).toBe(HttpStatus.ACCEPTED);
   }
-  expect((await askForNewLink(accountId)).status).toBe(HttpStatus.ACCEPTED);
+  expect((await askForNewLink(first)).status).toBe(HttpStatus.ACCEPTED);
   silentServer.close();
 });
 
