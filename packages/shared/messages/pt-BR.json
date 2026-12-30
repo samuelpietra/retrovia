@@ -7,22 +7,37 @@
     "label": "Idioma",
     "error": "O idioma não mudou. Tente de novo."
   },
-  "signUp": {
-    "title": "Criar conta",
-    "signIn": "Entrar",
+  "accountForm": {
     "email": "E-mail",
     "password": "Senha",
     "emailPlaceholder": "nome@exemplo.com",
     "clearEmail": "Limpar e-mail",
     "clearPassword": "Limpar senha",
-    "passwordHint": "Mínimo de {min} caracteres",
     "show": "Mostrar",
     "hide": "Ocultar",
+    "emailMissing": "Preencha o e-mail",
+    "emailInvalid": "E-mail inválido"
+  },
+  "signIn": {
+    "title": "Entrar",
+    "saving": "Entrando",
+    "wrong": "E-mail ou senha incorretos",
+    "unconfirmed": {
+      "before": "Confirmação pendente",
+      "after": "Confirme seu cadastro através do link enviado anteriormente.",
+      "sent": "Link enviado",
+      "other": "Entrar com outra conta"
+    }
+  },
+  "signOut": {
+    "submit": "Sair"
+  },
+  "signUp": {
+    "title": "Criar conta",
+    "passwordHint": "Mínimo de {min} caracteres",
     "saving": "Criando",
     "closed": "O cadastro está fechado por enquanto.",
     "errors": {
-      "emailMissing": "Preencha o e-mail",
-      "emailInvalid": "E-mail inválido",
       "passwordMissing": "Escolha uma senha",
       "passwordNotPlain": "Sem espaço nem acento",
       "passwordShort": "Mínimo de {min} caracteres",
@@ -53,9 +68,9 @@
     "expired": {
       "title": "Link expirado",
       "text": "Use o link mais recente ou peça outro.",
-      "send": "Enviar outro link",
       "sent": "E-mail enviado. Abra o link novo."
-    }
+    },
+    "newLink": "Enviar outro link"
   },
   "fieldErrors": {
     "unknown": "Confira este campo."
@@ -67,7 +82,7 @@
     "signedOut": "Entre para continuar.",
     "forbidden": "Sua conta não pode fazer isso.",
     "notFound": "Isto não existe mais.",
-    "tooMany": "Foram muitas tentativas. Espere um minuto e tente de novo.",
+    "tooMany": "Muitas tentativas. Espere um minuto",
     "unknown": "Não deu certo. Tente de novo."
   }
 }

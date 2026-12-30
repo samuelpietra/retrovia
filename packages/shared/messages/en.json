@@ -7,22 +7,37 @@
     "label": "Language",
     "error": "The language did not change. Try again."
   },
-  "signUp": {
-    "title": "Sign up",
-    "signIn": "Sign in",
+  "accountForm": {
     "email": "Email",
     "password": "Password",
     "emailPlaceholder": "name@example.com",
     "clearEmail": "Clear email",
     "clearPassword": "Clear password",
-    "passwordHint": "At least {min} characters",
     "show": "Show",
     "hide": "Hide",
+    "emailMissing": "Enter your email",
+    "emailInvalid": "Invalid email"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "saving": "Signing in",
+    "wrong": "Wrong email or password",
+    "unconfirmed": {
+      "before": "Confirmation pending",
+      "after": "Confirm your account with the link we sent you.",
+      "sent": "Link sent",
+      "other": "Use another account"
+    }
+  },
+  "signOut": {
+    "submit": "Sign out"
+  },
+  "signUp": {
+    "title": "Sign up",
+    "passwordHint": "At least {min} characters",
     "saving": "Signing up",
     "closed": "Sign-up is closed for now.",
     "errors": {
-      "emailMissing": "Enter your email",
-      "emailInvalid": "Invalid email",
       "passwordMissing": "Choose a password",
       "passwordNotPlain": "No spaces or accents",
       "passwordShort": "At least {min} characters",
@@ -53,9 +68,9 @@
     "expired": {
       "title": "Link expired",
       "text": "Use the latest link or ask for another.",
-      "send": "Send another link",
       "sent": "Email sent. Open the new link."
-    }
+    },
+    "newLink": "Send another link"
   },
   "fieldErrors": {
     "unknown": "Check this field."
@@ -67,7 +82,7 @@
     "signedOut": "Sign in to continue.",
     "forbidden": "Your account can't do this.",
     "notFound": "This no longer exists.",
-    "tooMany": "Too many tries. Wait a minute and try again.",
+    "tooMany": "Too many tries. Wait a minute",
     "unknown": "That did not work. Try again."
   }
 }
