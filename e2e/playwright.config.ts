@@ -31,6 +31,7 @@ export default defineConfig({
         SMTP_URL: 'smtp://localhost:1025',
         EMAIL_FROM: 'Retrovia <no-reply@retrovia.localhost>',
         WEB_URL,
+        SESSION_SECRET: 'only-for-tests',
       },
       url: `${API_URL}/health`,
     },

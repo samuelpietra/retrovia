@@ -18,6 +18,7 @@ model Account {
   updatedAt        DateTime  @updatedAt
 
   emailConfirmation EmailConfirmation?
+  sessions          Session[]
 }
 
 /// The link sent to an account that is not confirmed yet. A new link replaces it.
@@ -28,4 +29,16 @@ model EmailConfirmation {
   expiresAt DateTime
 
   account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+}
+
+/// One browser where a person is signed in. Deleting it signs that browser out.
+model Session {
+  /// The cookie has the id. Someone who reads the database can't rebuild it.
+  idHash    String   @id
+  accountId String   @db.Uuid
+  expiresAt DateTime
+
+  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
 }

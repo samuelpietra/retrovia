@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import {
   GoneException,
   Injectable,
@@ -14,15 +14,13 @@ import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { EmailService } from '../email/email.service.js';
 import type { Account } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { hashToken } from '../security/hash-token.js';
 import { AccountEmails } from './account-emails.js';
 import { hashPassword } from './password/hash-password.js';
+import { signPassword } from './sign-password.js';
 
 const TOKEN_BYTES = 32;
-const LINK_LIFETIME_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
-
-function hashToken(token: string) {
-  return createHash('sha256').update(token).digest('base64url');
-}
+export const CONFIRMATION_LINK_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
 
 @Injectable()
 export class AccountsService implements OnApplicationShutdown {
@@ -40,7 +38,8 @@ export class AccountsService implements OnApplicationShutdown {
     await Promise.all(this.unfinished);
   }
 
-  async signUp({ email, password }: SignUp, locale: Locale): Promise<void> {
+  /** Gives the proof, for this browser, of who chose the password. */
+  async signUp({ email, password }: SignUp, locale: Locale): Promise<string> {
     // Before looking for the account: a faster answer would reveal that it exists.
     const passwordHash = await hashPassword(password);
 
@@ -63,6 +62,7 @@ export class AccountsService implements OnApplicationShutdown {
           )
         : this.sendNewLink(account, locale, passwordHash),
     );
+    return signPassword(passwordHash);
   }
 
   async sendConfirmationLink(accountId: string, locale: Locale): Promise<void> {
@@ -74,8 +74,12 @@ export class AccountsService implements OnApplicationShutdown {
     }
   }
 
-  async confirmEmail({ accountId, token }: ConfirmEmail): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
+  /** Says if the link was opened in the browser that signed up. */
+  async confirmEmail(
+    { accountId, token }: ConfirmEmail,
+    proof?: string,
+  ): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
       // Changing the account first makes a new link for it wait for this one.
       const { count } = await tx.account.updateMany({
         where: { id: accountId, emailConfirmedAt: null },
@@ -85,7 +89,7 @@ export class AccountsService implements OnApplicationShutdown {
         count === 0 &&
         (await tx.account.count({ where: { id: accountId } }))
       ) {
-        return;
+        return false;
       }
 
       const link = await tx.emailConfirmation.deleteMany({
@@ -98,6 +102,11 @@ export class AccountsService implements OnApplicationShutdown {
       if (link.count === 0) {
         throw new GoneException('The link expired or was replaced');
       }
+
+      const { passwordHash } = await tx.account.findUniqueOrThrow({
+        where: { id: accountId },
+      });
+      return proof === signPassword(passwordHash);
     });
   }
 
@@ -110,7 +119,7 @@ export class AccountsService implements OnApplicationShutdown {
     const token = randomBytes(TOKEN_BYTES).toString('base64url');
     const link = {
       tokenHash: hashToken(token),
-      expiresAt: new Date(Date.now() + LINK_LIFETIME_MS),
+      expiresAt: new Date(Date.now() + CONFIRMATION_LINK_MS),
     };
 
     // The password and the link change together, so a link never activates

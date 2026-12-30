@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { Request } from 'express';
 import { Public } from './public.decorator.js';
 
 @Injectable()
@@ -16,7 +17,8 @@ export class AuthGuard implements CanActivate {
       context.getHandler(),
       context.getClass(),
     ]);
-    if (!isPublic) {
+    const { session } = context.switchToHttp().getRequest<Request>();
+    if (!isPublic && !session.accountId) {
       throw new UnauthorizedException();
     }
     return true;
