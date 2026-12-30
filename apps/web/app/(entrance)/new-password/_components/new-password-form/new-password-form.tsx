@@ -6,7 +6,7 @@ import {
   NewPasswordField,
   useAccountForm,
   useNewPasswordErrorText,
-} from '../../../../_components/account-form';
+} from '../../../_components/account-form';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
 
 const schema = zod.pick(newPasswordSchema, { password: true });
