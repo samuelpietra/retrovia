@@ -1,0 +1,44 @@
+# Working on Retrovia
+
+Retrovia is a car logbook: NestJS and PostgreSQL behind a Next.js app. This file is for anyone changing it, person or AI. [README.md](README.md) has the setup, the commands and the map of the folders.
+
+## Read before you change
+
+| Changing                 | Read                                               |
+| ------------------------ | -------------------------------------------------- |
+| Any code or test         | [CODING_STANDARDS.md](CODING_STANDARDS.md)         |
+| A screen                 | [DESIGN.md](DESIGN.md), then the `ui-review` skill |
+| A text a person sees     | [BRAND.md](BRAND.md)                               |
+| A decision already taken | [The index of decisions](docs/adr/README.md)       |
+| An issue, start to end   | The `ticket` skill, in `.claude/skills`            |
+
+## What the owner decides
+
+The AI writes the code, and the owner makes these decisions. Bring options, a recommendation and its source, then wait for the answer:
+
+- how a new screen looks, always from a drawing first;
+- anything about signing in, passwords or who can see what;
+- the database schema;
+- a public page;
+- a new dependency, or anything that costs money;
+- opening sign-up to the public.
+
+**Merging waits for the owner's yes on that pull request. Deploying is done by the owner.**
+
+Everything else is yours: choose the simplest option that works, do it and write down why.
+
+## Always
+
+- **Keep it simple.** Look in the library and in this repository before writing something new. Share code when the second use appears, not before.
+- **Never reveal whether an email has an account**, on the screen, in an answer or in how long it takes. An API log has the account's id, never the email.
+- **Protect the password.** It never shows up in a log, an error, a URL or an answer.
+- **Every text is translated.** None is written inside a component.
+- **Every API route needs a session** unless it is marked with `@Public()`, and describes each answer it can give.
+- **Write in English** everything that lands in the repository or on GitHub.
+- **Check before you claim.** "It's the standard" needs a link, and "it's faster" needs a number.
+
+## Stop and ask
+
+- The same problem survived three attempts.
+- The issue asks for something this file or a decision forbids.
+- The change needs a real account, a key or production.
