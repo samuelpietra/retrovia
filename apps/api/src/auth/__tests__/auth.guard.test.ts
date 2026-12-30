@@ -113,6 +113,8 @@ test('opens only the routes marked as public', async () => {
     'POST /accounts',
     'POST /accounts/confirmation',
     'POST /accounts/confirmation-link',
+    'POST /accounts/password',
+    'POST /accounts/password-link',
     'POST /session',
   ];
 

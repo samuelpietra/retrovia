@@ -37,5 +37,5 @@ The language comes from `Accept-Language`, the header HTTP has for it.
 
 - Running the API needs `SMTP_URL`, `EMAIL_FROM` and `WEB_URL`. It refuses to start without them.
 - When an email fails, the log has the id of the account and the error code, never the address. The message of the error can have it.
-- **An account can be confirmed with a password its owner didn't choose.** Someone signs up with another person's address, and that person opens the newest link. It is most likely when both sign up on the same day. The account is still empty then, and resetting the password (#41) takes it back. #103 decides if that is enough before sign-up opens.
-- Anyone can make the app send emails to an address until #36 limits it. Sign-up stays closed in production until then.
+- **An account can be confirmed with a password its owner didn't choose.** Someone signs up with another person's address, and that person opens the newest link. It is most likely when both sign up on the same day. The account is still empty then, and setting a new password with a link (#41) takes it back and ends every session. That is enough, and confirming doesn't ask for the password (#103).
+- Anyone can make the app send some emails to an address. The limits are in [ADR 13](0013-better-auth.md).

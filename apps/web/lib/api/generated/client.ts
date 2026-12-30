@@ -82,13 +82,42 @@ export type SignUpBody = {
 };
 
 export type ConfirmEmailBody = {
-  /** @maxLength 100 */
+  /**
+   * @maxLength 100
+   * @pattern ^[\w-]*$
+   */
   token: string;
 };
 
 export type SendConfirmationLinkBody = {
-  /** @maxLength 100 */
+  /**
+   * @maxLength 100
+   * @pattern ^[\w-]*$
+   */
   token: string;
+};
+
+export type SendPasswordLinkBody = {
+  /**
+   * @maxLength 254
+   * @pattern ^(?:[A-Za-z0-9_'+\-]+\.)*[A-Za-z0-9_'+\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}$
+   */
+  email: string;
+};
+
+export type SetPasswordBody = {
+  /**
+   * @maxLength 100
+   * @pattern ^[\w-]*$
+   */
+  token: string;
+  /**
+   * 12 to 128 letters without accents, digits and symbols. The most used passwords are refused.
+   * @minLength 12
+   * @maxLength 128
+   * @pattern ^[!-~]*$
+   */
+  password: string;
 };
 
 export type SignInBody = {
@@ -444,6 +473,195 @@ export const useSendConfirmationLink = <
     getSendConfirmationLinkMutationOptions(options),
     queryClient,
   );
+};
+
+export const getSendPasswordLinkUrl = () => {
+  return `/accounts/password-link`;
+};
+
+/**
+ * @summary Send a link to choose a new password
+ */
+export const sendPasswordLink = async (
+  sendPasswordLinkBody: SendPasswordLinkBody,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<void> => {
+  return fetchApi<void>(getSendPasswordLinkUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(sendPasswordLinkBody),
+  });
+};
+
+export const getSendPasswordLinkMutationKey = () =>
+  ['sendPasswordLink'] as const;
+
+export const getSendPasswordLinkMutationOptions = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendPasswordLink>>,
+    TError,
+    SendPasswordLinkMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendPasswordLink>>,
+  TError,
+  SendPasswordLinkMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSendPasswordLinkMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendPasswordLink>>,
+    SendPasswordLinkMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return sendPasswordLink(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SendPasswordLinkMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendPasswordLink>>
+>;
+export type SendPasswordLinkMutationBody = SendPasswordLinkBody;
+export type SendPasswordLinkMutationError =
+  ErrorType<void | ValidationErrorResponse>;
+export type SendPasswordLinkMutationVariables = { data: SendPasswordLinkBody };
+
+/** @summary Send a link to choose a new password */
+export const useSendPasswordLink = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sendPasswordLink>>,
+      TError,
+      SendPasswordLinkMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof sendPasswordLink>>,
+  TError,
+  SendPasswordLinkMutationVariables,
+  TContext
+> => {
+  return useMutation(getSendPasswordLinkMutationOptions(options), queryClient);
+};
+
+export const getSetPasswordUrl = () => {
+  return `/accounts/password`;
+};
+
+/**
+ * @summary Set a new password with the link in the email
+ */
+export const setPassword = async (
+  setPasswordBody: SetPasswordBody,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<void> => {
+  return fetchApi<void>(getSetPasswordUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(setPasswordBody),
+  });
+};
+
+export const getSetPasswordMutationKey = () => ['setPassword'] as const;
+
+export const getSetPasswordMutationOptions = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setPassword>>,
+    TError,
+    SetPasswordMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setPassword>>,
+  TError,
+  SetPasswordMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSetPasswordMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setPassword>>,
+    SetPasswordMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return setPassword(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SetPasswordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof setPassword>>
+>;
+export type SetPasswordMutationBody = SetPasswordBody;
+export type SetPasswordMutationError =
+  ErrorType<void | ValidationErrorResponse>;
+export type SetPasswordMutationVariables = { data: SetPasswordBody };
+
+/** @summary Set a new password with the link in the email */
+export const useSetPassword = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setPassword>>,
+      TError,
+      SetPasswordMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof setPassword>>,
+  TError,
+  SetPasswordMutationVariables,
+  TContext
+> => {
+  return useMutation(getSetPasswordMutationOptions(options), queryClient);
 };
 
 export const getCheckHealthUrl = () => {
