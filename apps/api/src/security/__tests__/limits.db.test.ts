@@ -59,6 +59,13 @@ test.each([
     body: () => ({ token: 'any' }),
   },
   {
+    name: 'request for a new password',
+    path: '/accounts/password-link',
+    limit: 10,
+    answer: HttpStatus.ACCEPTED,
+    body: (count: number) => ({ email: `ana-${count}@example.com` }),
+  },
+  {
     name: 'sign-in with another email',
     path: '/session',
     limit: 30,

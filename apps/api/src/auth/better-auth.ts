@@ -1,3 +1,6 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash } from 'node:crypto';
+import { PASSWORD_LINK_MINUTES } from '@retrovia/shared/schemas/new-password';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import {
@@ -23,6 +26,21 @@ function getSecret(webUrl: string) {
   return secret;
 }
 
+// The name Better Auth gives to a link that sets a new password.
+const PASSWORD_LINK = 'reset-password';
+
+/** The library gives the token to a function, and this takes it to who asked. */
+export const newToken = new AsyncLocalStorage<{ token?: string }>();
+
+export async function deletePasswordLinks(
+  prisma: PrismaService,
+  accountId: string,
+): Promise<void> {
+  await prisma.verification.deleteMany({
+    where: { value: accountId, identifier: { startsWith: PASSWORD_LINK } },
+  });
+}
+
 /** Only our controllers call it. Its own routes are not open. */
 export function createBetterAuth(prisma: PrismaService) {
   const webUrl = requireEnv('WEB_URL');
@@ -40,13 +58,35 @@ export function createBetterAuth(prisma: PrismaService) {
       ipAddress: { disableIpTracking: true },
     },
     // It would delete the expired links, which can still ask for another.
-    verification: { disableCleanup: true },
+    verification: {
+      disableCleanup: true,
+      storeIdentifier: {
+        default: 'plain',
+        overrides: {
+          // Someone who reads the database can't rebuild the link.
+          [PASSWORD_LINK]: {
+            hash: (key) =>
+              Promise.resolve(
+                `${PASSWORD_LINK}:${createHash('sha256').update(key).digest('base64url')}`,
+              ),
+          },
+        },
+      },
+    },
     session: { expiresIn: 30 * DAY_SECONDS, updateAge: DAY_SECONDS },
     emailAndPassword: {
       enabled: true,
       // AccountsService creates the accounts. See docs/adr/0013-better-auth.md.
       disableSignUp: true,
       requireEmailVerification: true,
+      resetPasswordTokenExpiresIn: PASSWORD_LINK_MINUTES * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: ({ token }) => {
+        Object.assign(newToken.getStore() ?? {}, { token });
+        return Promise.resolve();
+      },
+      // Any other link that was sent stops working too.
+      onPasswordReset: ({ user }) => deletePasswordLinks(prisma, user.id),
       password: {
         hash: hashPassword,
         verify: ({ hash, password }) => checkPassword(password, hash),

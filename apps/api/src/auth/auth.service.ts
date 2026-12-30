@@ -5,7 +5,13 @@ import { isAPIError } from 'better-auth/api';
 import { createCookieGetter, parseCookies } from 'better-auth/cookies';
 import { fromNodeHeaders } from 'better-auth/node';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { BETTER_AUTH, type BetterAuth } from './better-auth.js';
+import type { User } from '../generated/prisma/client.js';
+import {
+  BETTER_AUTH,
+  type BetterAuth,
+  deletePasswordLinks,
+  newToken,
+} from './better-auth.js';
 
 /** The person who is signed in and the session of this browser. */
 export interface SignedIn {
@@ -101,6 +107,33 @@ export class AuthService {
       returnHeaders: true,
     });
     return answer.headers.getSetCookie();
+  }
+
+  /** Gives the token of a link that sets a new password. It replaces the last one. */
+  async createPasswordToken({ id, email }: User): Promise<string> {
+    await deletePasswordLinks(this.prisma, id);
+    const store: { token?: string } = {};
+    await newToken.run(store, () =>
+      this.auth.api.requestPasswordReset({ body: { email } }),
+    );
+    if (!store.token) throw new Error('Better Auth gave no token');
+    return store.token;
+  }
+
+  /** Ends every session of the account too. Says if the token still worked. */
+  async setPassword(token: string, newPassword: string): Promise<boolean> {
+    try {
+      await this.auth.api.resetPassword({ body: { token, newPassword } });
+      return true;
+    } catch (error) {
+      if (
+        isAPIError(error) &&
+        error.statusCode === Number(HttpStatus.BAD_REQUEST)
+      ) {
+        return false;
+      }
+      throw error;
+    }
   }
 
   /** The name and the protection follow the ones of the session's cookie. */

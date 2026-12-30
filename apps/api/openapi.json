@@ -182,6 +182,126 @@
         ]
       }
     },
+    "/accounts/password-link": {
+      "post": {
+        "operationId": "sendPasswordLink",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "example": "driver@example.com"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "If the email has an account, a link is on its way, and the previous one stops working. An account that was not confirmed gets the link to confirm it. The answer is the same when the email has no account, and then no email is sent."
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "403": {
+            "description": "The request came from another site."
+          },
+          "422": {
+            "description": "The email is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests from this IP address in an hour. `Retry-After` says how many seconds to wait."
+          }
+        },
+        "summary": "Send a link to choose a new password",
+        "tags": [
+          "Accounts"
+        ]
+      }
+    },
+    "/accounts/password": {
+      "post": {
+        "operationId": "setPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "maxLength": 100
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128,
+                    "pattern": "^[!-~]*$",
+                    "description": "12 to 128 letters without accents, digits and symbols. The most used passwords are refused.",
+                    "example": "green-fox-in-the-garage"
+                  }
+                },
+                "required": [
+                  "token",
+                  "password"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The new password works, and every session of the account ended. Nobody is signed in by this."
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "403": {
+            "description": "The request came from another site."
+          },
+          "410": {
+            "description": "The link expired, was used or was replaced by a newer one. The password stays the same."
+          },
+          "422": {
+            "description": "The password breaks a rule or is one of the most used.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Set a new password with the link in the email",
+        "tags": [
+          "Accounts"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "checkHealth",

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import type { Locale } from '@retrovia/shared';
 import { CONFIRMATION_LINK_HOURS } from '@retrovia/shared/schemas/confirm-email';
+import type { NewPassword } from '@retrovia/shared/schemas/new-password';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
 import { AuthService } from '../auth/auth.service.js';
 import { EmailService } from '../email/email.service.js';
@@ -109,6 +110,27 @@ export class AccountsService implements OnApplicationShutdown {
       this.prisma.user.findUniqueOrThrow({ where: { email } }),
       (user) => this.sendNewLink(user, locale),
     );
+  }
+
+  /** An account that waits for its confirmation gets that link instead. */
+  forgotPassword(email: string, locale: Locale): void {
+    this.runAfterAnswer(
+      this.prisma.user.findUnique({ where: { email } }),
+      async (user) => {
+        if (!user.emailVerified) return this.sendNewLink(user, locale);
+        const token = await this.auth.createPasswordToken(user);
+        await this.emailService.send(
+          email,
+          this.accountEmails.writeNewPassword(locale, token),
+        );
+      },
+    );
+  }
+
+  async setPassword({ token, password }: NewPassword): Promise<void> {
+    if (!(await this.auth.setPassword(token, password))) {
+      throw new GoneException('The link expired, was used or was replaced');
+    }
   }
 
   /** Gives the cookies of a session too, if this is the browser that signed up. */
@@ -228,7 +250,7 @@ export class AccountsService implements OnApplicationShutdown {
 
   /** Only an existing account has this work, so waiting for it would reveal the account. */
   private runAfterAnswer(
-    account: User | Promise<User>,
+    account: User | Promise<User | null>,
     work: (user: User) => Promise<void>,
   ): void {
     const run = this.runAndLog(account, work).finally(() =>
@@ -238,12 +260,13 @@ export class AccountsService implements OnApplicationShutdown {
   }
 
   private async runAndLog(
-    account: User | Promise<User>,
+    account: User | Promise<User | null>,
     work: (user: User) => Promise<void>,
   ): Promise<void> {
     let accountId = 'unknown';
     try {
       const user = await account;
+      if (!user) return;
       accountId = user.id;
       await work(user);
     } catch (reason) {

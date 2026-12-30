@@ -10,5 +10,11 @@
     "body": "Alguém tentou criar uma conta com este e-mail, mas ela já existe.",
     "action": "Entrar",
     "note": "Se não foi você, desconsidere."
+  },
+  "newPassword": {
+    "subject": "Escolha uma nova senha",
+    "body": "Você pediu para trocar a senha da sua conta.",
+    "action": "Escolher nova senha",
+    "note": "O link vale uma vez, por {minutes} minutos. Se não foi você, ignore este e-mail. Sua senha continua a mesma."
   }
 }

@@ -6,9 +6,14 @@ import type { MutationInvalidatesConfig } from 'orval';
  */
 export const invalidations: MutationInvalidatesConfig = [
   {
-    onMutations: ['signUp', 'confirmEmail', 'sendConfirmationLink'],
+    onMutations: [
+      'signUp',
+      'confirmEmail',
+      'sendConfirmationLink',
+      'sendPasswordLink',
+    ],
     invalidates: [],
   },
-  // The screen that signs a person in or out clears the whole cache: another person may be next.
-  { onMutations: ['signIn', 'signOut'], invalidates: [] },
+  // Their screens clear the whole cache: another person may be next, or the session ended.
+  { onMutations: ['signIn', 'signOut', 'setPassword'], invalidates: [] },
 ];
