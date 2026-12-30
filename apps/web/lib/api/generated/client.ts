@@ -36,6 +36,11 @@ export interface ValidationErrorResponse {
   errors: FieldError[];
 }
 
+export interface ConfirmedEmailResponse {
+  /** If this browser is signed in to the account. */
+  signedIn: boolean;
+}
+
 export type HealthResponseStatus =
   (typeof HealthResponseStatus)[keyof typeof HealthResponseStatus];
 
@@ -266,8 +271,8 @@ export const getConfirmEmailUrl = () => {
 export const confirmEmail = async (
   confirmEmailBody: ConfirmEmailBody,
   options?: Parameters<typeof fetchApi>[1],
-): Promise<void> => {
-  return fetchApi<void>(getConfirmEmailUrl(), {
+): Promise<ConfirmedEmailResponse> => {
+  return fetchApi<ConfirmedEmailResponse>(getConfirmEmailUrl(), {
     ...options,
     method: 'POST',
     headers: getHeaders(

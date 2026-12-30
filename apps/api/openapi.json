@@ -95,8 +95,15 @@
           }
         },
         "responses": {
-          "204": {
-            "description": "The account is active. It may have been active before."
+          "200": {
+            "description": "The account is active. It may have been active before. The browser that signed up is signed in too.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmedEmailResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "The body is not valid JSON."
@@ -390,6 +397,18 @@
           "error",
           "message",
           "errors"
+        ]
+      },
+      "ConfirmedEmailResponse": {
+        "type": "object",
+        "properties": {
+          "signedIn": {
+            "type": "boolean",
+            "description": "If this browser is signed in to the account."
+          }
+        },
+        "required": [
+          "signedIn"
         ]
       },
       "HealthResponse": {

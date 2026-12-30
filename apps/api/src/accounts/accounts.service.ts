@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from 'node:crypto';
+import type { IncomingHttpHeaders } from 'node:http';
 import {
   GoneException,
+  Inject,
   Injectable,
   Logger,
   type OnApplicationShutdown,
@@ -11,6 +13,8 @@ import {
   type ConfirmEmail,
 } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
+import { fromNodeHeaders } from 'better-auth/node';
+import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
 import { EmailService } from '../email/email.service.js';
 import type { User } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -20,10 +24,23 @@ import { hashPassword } from './password/hash-password.js';
 // The name Better Auth gives to signing in with a password.
 const PASSWORD_PROVIDER = 'credential';
 const TOKEN_BYTES = 32;
-const LINK_LIFETIME_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
+const CONFIRMATION_LINK_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
+// Longer than one link, because a new one can replace it. An account that is
+// never confirmed will be deleted by then (#37).
+export const SIGN_UP_PROOF_MS = 7 * 24 * 60 * 60 * 1000;
+
+type Choice = { passwordHash: string; proof: string };
 
 function getConfirmationKey(accountId: string) {
   return `confirm-email:${accountId.toLowerCase()}`;
+}
+
+function getSignUpKey(accountId: string) {
+  return `sign-up:${accountId.toLowerCase()}`;
+}
+
+function createToken() {
+  return randomBytes(TOKEN_BYTES).toString('base64url');
 }
 
 function hashToken(token: string) {
@@ -36,6 +53,7 @@ export class AccountsService implements OnApplicationShutdown {
   private readonly unfinished = new Set<Promise<void>>();
 
   constructor(
+    @Inject(BETTER_AUTH) private readonly auth: BetterAuth,
     private readonly prisma: PrismaService,
     private readonly emailService: EmailService,
     private readonly accountEmails: AccountEmails,
@@ -46,9 +64,11 @@ export class AccountsService implements OnApplicationShutdown {
     await Promise.all(this.unfinished);
   }
 
-  async signUp({ email, password }: SignUp, locale: Locale): Promise<void> {
+  /** Gives the proof, for this browser, of who chose the password. */
+  async signUp({ email, password }: SignUp, locale: Locale): Promise<string> {
     // Before looking for the account: a faster answer would reveal that it exists.
     const passwordHash = await hashPassword(password);
+    const proof = createToken();
 
     const { count } = await this.prisma.user.createMany({
       data: { email },
@@ -65,8 +85,9 @@ export class AccountsService implements OnApplicationShutdown {
             email,
             this.accountEmails.writeAlreadyRegistered(locale),
           )
-        : this.sendNewLink(user, locale, passwordHash),
+        : this.sendNewLink(user, locale, { passwordHash, proof }),
     );
+    return proof;
   }
 
   async sendConfirmationLink(accountId: string, locale: Locale): Promise<void> {
@@ -79,8 +100,12 @@ export class AccountsService implements OnApplicationShutdown {
     }
   }
 
-  async confirmEmail({ accountId, token }: ConfirmEmail): Promise<void> {
-    await this.prisma.$transaction(async (tx) => {
+  /** Gives the cookies of a session, if this is the browser that signed up. */
+  async confirmEmail(
+    { accountId, token }: ConfirmEmail,
+    proof?: string,
+  ): Promise<string[]> {
+    const signedUpHere = await this.prisma.$transaction(async (tx) => {
       // Changing the account first makes a new link for it wait for this one.
       const { count } = await tx.user.updateMany({
         where: { id: accountId, emailVerified: false },
@@ -88,7 +113,8 @@ export class AccountsService implements OnApplicationShutdown {
       });
       const wasActive =
         count === 0 && (await tx.user.count({ where: { id: accountId } })) > 0;
-      if (wasActive) return;
+      // The proof works once, with the link. Later, only the password signs in.
+      if (wasActive) return false;
 
       const link = await tx.verification.deleteMany({
         where: {
@@ -100,20 +126,49 @@ export class AccountsService implements OnApplicationShutdown {
       if (count === 0 || link.count === 0) {
         throw new GoneException('The link expired or was replaced');
       }
+
+      const signUp = await tx.verification.findFirst({
+        where: {
+          identifier: getSignUpKey(accountId),
+          expiresAt: { gt: new Date() },
+        },
+      });
+      await tx.verification.deleteMany({
+        where: { identifier: getSignUpKey(accountId) },
+      });
+      return proof !== undefined && signUp?.value === hashToken(proof);
     });
+    if (!signedUpHere) return [];
+
+    const { headers } = await this.auth.api.startSession({
+      body: { userId: accountId },
+      returnHeaders: true,
+    });
+    return headers.getSetCookie();
+  }
+
+  async isSignedIn(
+    accountId: string,
+    headers: IncomingHttpHeaders,
+  ): Promise<boolean> {
+    const current = await this.auth.api.getSession({
+      headers: fromNodeHeaders(headers),
+      query: { disableRefresh: true },
+    });
+    return current?.user.id === accountId.toLowerCase();
   }
 
   /** Does nothing for an account that is already confirmed. */
   private async sendNewLink(
     { id: accountId, email }: User,
     locale: Locale,
-    passwordHash?: string,
+    choice?: Choice,
   ): Promise<void> {
-    const token = randomBytes(TOKEN_BYTES).toString('base64url');
+    const token = createToken();
     const identifier = getConfirmationKey(accountId);
 
-    // The password and the link change together, so a link never activates
-    // the password of another sign-up.
+    // The password, its proof and the link change together, so a link never
+    // activates the password of another sign-up.
     const isPending = await this.prisma.$transaction(async (tx) => {
       // Changing the user first makes two new links wait for each other.
       const { count } = await tx.user.updateMany({
@@ -122,12 +177,22 @@ export class AccountsService implements OnApplicationShutdown {
       });
       if (count === 0) return false;
 
-      if (passwordHash) {
+      if (choice) {
+        const { passwordHash, proof } = choice;
         const key = { providerId: PASSWORD_PROVIDER, accountId };
         await tx.account.upsert({
           where: { providerId_accountId: key },
           create: { ...key, userId: accountId, password: passwordHash },
           update: { password: passwordHash },
+        });
+        const signUp = { identifier: getSignUpKey(accountId) };
+        await tx.verification.deleteMany({ where: signUp });
+        await tx.verification.create({
+          data: {
+            ...signUp,
+            value: hashToken(proof),
+            expiresAt: new Date(Date.now() + SIGN_UP_PROOF_MS),
+          },
         });
       }
       await tx.verification.deleteMany({ where: { identifier } });
@@ -135,7 +200,7 @@ export class AccountsService implements OnApplicationShutdown {
         data: {
           identifier,
           value: hashToken(token),
-          expiresAt: new Date(Date.now() + LINK_LIFETIME_MS),
+          expiresAt: new Date(Date.now() + CONFIRMATION_LINK_MS),
         },
       });
       return true;
