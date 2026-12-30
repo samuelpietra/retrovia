@@ -201,6 +201,18 @@ test('another browser is not signed in by the link, even if it opens it first', 
   );
 });
 
+test('the cookie of the sign-up stops working after 7 days', async () => {
+  const browser = openBrowser();
+  await browser('/accounts', { email, password });
+  const { accountId } = await getNewestLink(1);
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(Date.now() + 7 * 24 * HOUR_MS);
+  await askForNewLink(accountId);
+
+  const link = await getNewestLink(2);
+  expect((await browser('/accounts/confirmation', link)).body).toBe(signedOut);
+});
+
 test('a browser is not signed in to a password that someone else chose', async () => {
   const browser = openBrowser();
   await browser('/accounts', { email, password });
