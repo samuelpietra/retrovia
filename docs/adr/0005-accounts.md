@@ -45,7 +45,7 @@ OWASP asks people to [type the new password twice on a reset](https://cheatsheet
 
 ## Consequences
 
-- Someone who signs up twice only finds out in their inbox. Until #35 sends that email, sign-up stays closed in production, through `SIGN_UP_OPEN`.
+- Someone who signs up twice only finds out [in their inbox](0012-email.md). Until real emails are sent (#38), sign-up stays closed in production, through `SIGN_UP_OPEN`.
 - Emails are stored in lowercase. `Driver@example.com` and `driver@example.com` are one account.
 - An email with an accent, such as `josé@example.com`, is refused. It only arrives if [every server on the way supports it](https://www.rfc-editor.org/rfc/rfc6531), so it is almost always a typo, and the account could never be confirmed.
 - Each sign-up uses 19 MiB for a moment. #36 limits how many one IP address can start.
