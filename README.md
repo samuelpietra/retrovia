@@ -8,7 +8,7 @@ You need:
 
 - **Node.js 26**, the version in `.nvmrc`. With [nvm](https://github.com/nvm-sh/nvm), run `nvm install` in this folder.
 - **Docker** with Compose, running. Docker Desktop includes both.
-- Ports **3000**, **3001** and **5432** free.
+- Ports **1025**, **3000**, **3001**, **5432** and **8025** free.
 
 The first time:
 
@@ -32,13 +32,16 @@ npm run dev
 | Sign-up    | http://localhost:3000/sign-up |
 | API health | http://localhost:3001/health  |
 | API docs   | http://localhost:3001/docs    |
+| Emails     | http://localhost:8025         |
 | Components | http://localhost:3000/design  |
 
 Every API route answers `401` unless it is marked with `@Public()`. The API docs are the exception: Nest's guards don't cover them, so they stay open.
 
 Creating an account only works with `SIGN_UP_OPEN=true` in `apps/api/.env`. Without it, the API answers `403`.
 
-`Ctrl+C` stops the API and the web app. `docker compose down` stops the database and keeps its data.
+No email leaves the computer: all of them land in [Mailpit](https://mailpit.axllent.org), a local inbox.
+
+`Ctrl+C` stops the API and the web app. `docker compose down` stops the database, which keeps its data, and the inbox.
 
 ### Open it on a phone or tablet
 
@@ -67,7 +70,7 @@ npm run test:e2e
 
 `npm run format` fixes the formatting. `npm run test:coverage` shows which lines no test runs, and needs the database too. It has no minimum: a target invites tests written only to reach it.
 
-`npm test` runs without a database. `npm run test:db` runs the files named `*.db.test.ts` against the PostgreSQL that Docker started. Each test gets its own copy of a database with every migration applied, and your development data stays untouched.
+`npm test` runs without a database. `npm run test:db` runs the files named `*.db.test.ts` against the PostgreSQL and the inbox that Docker started. Each test gets its own copy of a database with every migration applied, and your development data stays untouched.
 
 `npm run test:e2e` builds both apps, starts them and uses them in a real browser. It has its own ports and database, so `npm run dev` can stay open: its API restarts once, during the build. [Test a flow in the browser](#test-a-flow-in-the-browser) has the details.
 

@@ -21,6 +21,7 @@ Each route uses the most precise code for each outcome, and its docs list all of
 | `403` | The API knows who it is and refuses                          | Signing in before confirming the email  |
 | `404` | It doesn't exist, or belongs to someone else                 | Another person's vehicle                |
 | `409` | The request is fine, but clashes with what is already stored | Two changes to the same record at once  |
+| `410` | It existed, and doesn't work anymore                         | An expired link to confirm the email    |
 | `413` | The file is too large                                        | A photo over the limit                  |
 | `415` | The file type is not accepted                                | A spreadsheet sent as an invoice        |
 | `422` | The data was read, but breaks a rule                         | An odometer that is not a whole number  |
