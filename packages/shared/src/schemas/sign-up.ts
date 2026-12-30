@@ -1,0 +1,21 @@
+import * as zod from 'zod/mini';
+
+// The longest address mail servers accept.
+const EMAIL_MAX_LENGTH = 254;
+export const PASSWORD_MIN_LENGTH = 12;
+export const PASSWORD_MAX_LENGTH = 128;
+/** What every keyboard has: letters without accents, digits and symbols. */
+export const PLAIN_TEXT = /^[!-~]*$/;
+
+export const signUpSchema = zod.strictObject({
+  email: zod.email().check(zod.maxLength(EMAIL_MAX_LENGTH), zod.toLowerCase()),
+  password: zod
+    .string()
+    .check(
+      zod.minLength(PASSWORD_MIN_LENGTH),
+      zod.maxLength(PASSWORD_MAX_LENGTH),
+      zod.regex(PLAIN_TEXT),
+    ),
+});
+
+export type SignUp = zod.infer<typeof signUpSchema>;

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useSignUp, type SignUpDto } from '@/lib/api/generated/client';
+import type { SignUp as Account } from '@retrovia/shared/schemas/sign-up';
+import { useSignUp } from '@/lib/api/generated/client';
 import { CheckEmail } from '../check-email';
 import { EmailSign } from '../email-sign';
 import { Gantry } from '../gantry';
@@ -28,7 +29,7 @@ export function SignUp() {
     if (sent) title.current?.focus();
   }, [sent]);
 
-  function submit(account: SignUpDto) {
+  function submit(account: Account) {
     if (sending.current) return;
     sending.current = true;
     setEmail(account.email);

@@ -1,12 +1,7 @@
-import { isEmail } from 'class-validator';
 import { expect, test } from 'vitest';
-import { signUpSchema } from '../sign-up-schema';
+import { signUpSchema } from '../sign-up.js';
 
 const PASSWORD = 'green-fox-in-the-garage';
-
-// Without accents before the @, which the API stops accepting in #91.
-const apiAccepts = (email: string) =>
-  isEmail(email, { allow_utf8_local_part: false });
 
 test.each([
   ['ana@example.com', true],
@@ -18,8 +13,9 @@ test.each([
   ['@example.com', false],
   ['ana@example', false],
   ['ana@example.c', false],
-])('the form and the API agree on %s', (email, accepted) => {
-  expect(apiAccepts(email)).toBe(accepted);
+  [`${'a'.repeat(8)}@${'mail.'.repeat(48)}a.com`, true],
+  [`${'a'.repeat(9)}@${'mail.'.repeat(48)}a.com`, false],
+])('the email %s passes: %s', (email, accepted) => {
   expect(signUpSchema.safeParse({ email, password: PASSWORD }).success).toBe(
     accepted,
   );
@@ -38,4 +34,10 @@ test.each([
   expect(
     signUpSchema.safeParse({ email: 'ana@example.com', password }).success,
   ).toBe(accepted);
+});
+
+test('an email is the same in any case', () => {
+  const account = { email: 'Ana@Example.COM', password: PASSWORD };
+
+  expect(signUpSchema.parse(account).email).toBe('ana@example.com');
 });

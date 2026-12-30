@@ -5,20 +5,19 @@ import {
   type FormEvent,
 } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { signUpSchema, type SignUp } from '@retrovia/shared/schemas/sign-up';
 import { useForm } from 'react-hook-form';
 import { getFieldErrorCodes } from '@/lib/api/field-errors';
-import type { SignUpDto } from '@/lib/api/generated/client';
-import { signUpSchema } from './sign-up-schema';
 import { useSignUpErrorText } from './use-sign-up-error-text';
 
-type FieldName = keyof SignUpDto;
+type FieldName = keyof SignUp;
 
 const FIELDS: FieldName[] = ['email', 'password'];
 
 type SignUpFormOptions = {
   defaultEmail: string;
   apiError: unknown;
-  onSubmit: (account: SignUpDto) => void;
+  onSubmit: (account: SignUp) => void;
 };
 
 /**
@@ -31,7 +30,7 @@ export function useSignUpForm({
   onSubmit,
 }: SignUpFormOptions) {
   const errorText = useSignUpErrorText();
-  const form = useForm<SignUpDto>({
+  const form = useForm<SignUp>({
     // Without defaults, the form keeps what was typed before the page was ready.
     defaultValues: defaultEmail ? { email: defaultEmail } : undefined,
     reValidateMode: 'onSubmit',

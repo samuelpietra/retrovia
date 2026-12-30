@@ -11,7 +11,7 @@ vi.mock('../password/hash-password.js', { spy: true });
 
 const driver = {
   email: 'driver@example.com',
-  password: 'green fox in the garage',
+  password: 'green-fox-in-the-garage',
 };
 // Far longer than a lookup in the local database takes.
 const GRACE_MS = 200;
@@ -73,7 +73,7 @@ test('a repeated email gets the same answer and changes nothing', async () => {
   const accounts = await getAccounts();
   const repeatedAnswer = await signUp({
     email: 'Driver@Example.com',
-    password: 'another long password',
+    password: 'another-long-password',
   });
 
   expect(repeatedAnswer).toEqual(firstAnswer);
@@ -124,8 +124,7 @@ test('two sign-ups at the same time create one account', async () => {
 test.each([
   ['12 characters', 'taillight-12'],
   ['128 characters', 'a'.repeat(128)],
-  ['128 accented letters typed as two characters', 'e\u0301'.repeat(128)],
-  ['spaces and accents, without uppercase or digits', 'pé na estrada já'],
+  ['every kind of symbol a keyboard has', '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~'],
 ])('accepts a password with %s', async (_, password) => {
   expect((await signUp({ ...driver, password })).status).toBe(
     HttpStatus.ACCEPTED,
@@ -133,41 +132,45 @@ test.each([
 });
 
 test.each([
-  ['11 characters', 'a'.repeat(11), 'minLength'],
-  ['6 accented letters typed as two', 'e\u0301'.repeat(6), 'minLength'],
-  ['129 characters', 'a'.repeat(129), 'maxLength'],
-  ['one of the most used', 'Password@123', 'isNotCommonPassword'],
+  ['11 characters', 'a'.repeat(11), 'too_small'],
+  ['129 characters', 'a'.repeat(129), 'too_big'],
+  ['spaces', 'green fox garage', 'invalid_format'],
+  ['a space at the end', 'green-fox-in-the-garage ', 'invalid_format'],
+  ['accents', 'maçã-na-estrada-9', 'invalid_format'],
+  ['one of the most used', 'Password@123', 'common_password'],
 ])('refuses a password with %s', async (_, password, code) => {
   expect(await getRefusedCodes(password)).toEqual([code]);
   expect(await getAccounts()).toEqual([]);
 });
 
-test.each([undefined, null, 123, ['green fox in the garage']])(
+test.each([undefined, null, 123, ['green-fox-in-the-garage']])(
   'never calls %j one of the most used passwords',
   async (password) => {
     const { status, body } = await signUp({ ...driver, password });
 
     expect(status).toBe(HttpStatus.UNPROCESSABLE_ENTITY);
-    expect(body).toContain('isString');
-    expect(body).not.toContain('isNotCommonPassword');
+    expect(body).toContain('invalid_type');
+    expect(body).not.toContain('common_password');
   },
 );
 
-test('the same email in another case or accent form is one account', async () => {
-  await signUp({ ...driver, email: 'jos\u00e9@example.com' });
-  await signUp({ ...driver, email: 'JOSE\u0301@Example.com' });
+test('stores the email in lowercase', async () => {
+  await signUp({ ...driver, email: 'Driver@Example.COM' });
 
-  expect(await getAccounts()).toHaveLength(1);
+  expect((await getAccounts()).map(({ email }) => email)).toEqual([
+    driver.email,
+  ]);
 });
 
 test.each([
-  ['incomplete', 'driver@'],
-  ['with half of an emoji', '\ud800x@example.com'],
-])('refuses an email that is %s', async (_, email) => {
+  ['incomplete', 'driver@', 'invalid_format'],
+  ['accented', 'josé@example.com', 'invalid_format'],
+  ['over 254 characters', `driver@${'a'.repeat(244)}.com`, 'too_big'],
+])('refuses an email that is %s', async (_, email, code) => {
   const { status, body } = await signUp({ ...driver, email });
 
   expect(status).toBe(HttpStatus.UNPROCESSABLE_ENTITY);
-  expect(body).toContain('isEmail');
+  expect(body).toContain(code);
 });
 
 test.each([undefined, 'false'])(

@@ -11,10 +11,9 @@ A form should say what is wrong when the person leaves the field, and follow the
 ## Decision
 
 - **Both sides check.** The browser is there to help the person, and the API to protect the data. Anyone can skip the browser, so [the API never relies on it](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html).
-- **Zod says what is wrong.** Orval already writes its rules from the API's contract, so the limits of a password live in one place.
+- **Zod says what is wrong**, with the same schema the API uses ([ADR 7](0007-shared-rules.md)).
 - **[React Hook Form](https://react-hook-form.com) runs the form:** which field was left, when an error appears and leaves, where the focus goes, and the errors only the API can find, such as a common password.
 - **The button waits until every required field is right.** An empty field is not an error when someone just passes through it with the Tab key.
-- **The browser and the API agree on what is valid.** A test runs the same emails through both rules. The form already refuses accents in an email, and spaces and accents in a password. The API follows in #90 and #91.
 
 ## Alternatives
 
@@ -27,9 +26,9 @@ Size of each library, minified and compressed, without React. Downloads from npm
 | Formik          | 15 KB |      4.9 million |
 
 - **Zod alone.** It checks values, but knows nothing about fields. The rest would be ours to write, in every form.
-- **The full Zod.** With this form's rules it is 25 KB, against 5 KB for [Zod Mini](https://zod.dev/packages/mini), which Orval can also write.
+- **The full Zod.** With this form's rules it is 25 KB, against 5 KB for [Zod Mini](https://zod.dev/packages/mini).
 
 ## Consequences
 
-- The sign-up page loads 198 KB of JavaScript instead of 169 KB, measured in Chromium on the production build. The home page stays at 166 KB.
-- A rule the contract can't express has to be written in the form too, or waits for the API's answer.
+- The form took the sign-up page from 169 to 198 KB of JavaScript, measured in Chromium on the production build. The home page stays at 166 KB.
+- A rule only the API can check waits for its answer.

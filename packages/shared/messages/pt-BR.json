@@ -44,8 +44,6 @@
     }
   },
   "fieldErrors": {
-    "isInt": "Digite um número inteiro.",
-    "isNotEmpty": "Preencha este campo.",
     "unknown": "Confira este campo."
   },
   "apiErrors": {

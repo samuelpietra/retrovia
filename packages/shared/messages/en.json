@@ -44,8 +44,6 @@
     }
   },
   "fieldErrors": {
-    "isInt": "Enter a whole number.",
-    "isNotEmpty": "Fill in this field.",
     "unknown": "Check this field."
   },
   "apiErrors": {

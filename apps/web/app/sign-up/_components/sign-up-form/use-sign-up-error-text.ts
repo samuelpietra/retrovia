@@ -1,20 +1,19 @@
-import { useTranslations } from 'next-intl';
-import { useFieldErrorText } from '@/hooks/use-field-error-text';
 import {
-  signUpBodyPasswordMax as max,
-  signUpBodyPasswordMin as min,
-} from '@/lib/api/generated/schemas';
-import { PLAIN_TEXT } from './sign-up-schema';
+  PASSWORD_MAX_LENGTH as max,
+  PASSWORD_MIN_LENGTH as min,
+  PLAIN_TEXT,
+} from '@retrovia/shared/schemas/sign-up';
+import { useTranslations } from 'next-intl';
 
 export function useSignUpErrorText() {
   const t = useTranslations('signUp.errors');
-  const fieldErrorText = useFieldErrorText();
+  const unknown = useTranslations('fieldErrors')('unknown');
 
   return {
     /** A code only comes from the API. The form's own rules don't need one. */
-    email(email: string, code = 'isEmail') {
+    email(email: string, code = 'invalid_format') {
       if (!email) return t('emailMissing');
-      return code === 'isEmail' ? t('emailInvalid') : fieldErrorText(code);
+      return code === 'invalid_format' ? t('emailInvalid') : unknown;
     },
     password(password: string, code = '') {
       const count = password.length;
@@ -22,9 +21,7 @@ export function useSignUpErrorText() {
       if (!PLAIN_TEXT.test(password)) return t('passwordNotPlain');
       if (count < min) return t('passwordShort', { min });
       if (count > max) return t('passwordLong', { max });
-      return code === 'isNotCommonPassword'
-        ? t('passwordCommon')
-        : fieldErrorText(code);
+      return code === 'common_password' ? t('passwordCommon') : unknown;
     },
   };
 }

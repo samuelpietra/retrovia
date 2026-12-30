@@ -2,14 +2,16 @@
 
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
+import {
+  PASSWORD_MIN_LENGTH,
+  type SignUp,
+} from '@retrovia/shared/schemas/sign-up';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
 import { ApiError } from '@/lib/api/api-error';
-import type { SignUpDto } from '@/lib/api/generated/client';
-import { signUpBodyPasswordMin } from '@/lib/api/generated/schemas';
 import { HttpStatus } from '@/lib/api/http-status';
 import { PasswordTip } from '../password-tip';
 import { useSignUpForm } from './use-sign-up-form';
@@ -18,7 +20,7 @@ type SignUpFormProps = {
   defaultEmail: string;
   saving: boolean;
   error: unknown;
-  onSubmit: (account: SignUpDto) => void;
+  onSubmit: (account: SignUp) => void;
 };
 
 export function SignUpForm({
@@ -80,7 +82,7 @@ export function SignUpForm({
             error={errorOf('password')}
             hint={
               !errorOf('password') &&
-              t('passwordHint', { min: signUpBodyPasswordMin })
+              t('passwordHint', { min: PASSWORD_MIN_LENGTH })
             }
             aside={
               <PasswordTip onUse={fillPassword} onUsed={form.focusPassword} />

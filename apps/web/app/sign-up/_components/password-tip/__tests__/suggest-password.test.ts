@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { signUpSchema } from '../../sign-up-form/sign-up-schema';
+import { signUpSchema } from '@retrovia/shared/schemas/sign-up';
 import { suggestPassword } from '../suggest-password';
 
 test.each(['en', 'pt-BR'] as const)(

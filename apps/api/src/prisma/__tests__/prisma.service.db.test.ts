@@ -6,18 +6,15 @@ import {
   Post,
 } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { IsEmail } from 'class-validator';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import * as zod from 'zod/mini';
 import { createTestDatabase } from '../../__fixtures__/database/databases.js';
 import { AppModule } from '../../app.module.js';
 import { Public } from '../../auth/public.decorator.js';
 import { PrismaModule } from '../prisma.module.js';
 import { PrismaService } from '../prisma.service.js';
 
-class SampleDto {
-  @IsEmail()
-  email!: string;
-}
+const sampleSchema = zod.strictObject({ email: zod.email() });
 
 @Public()
 @Controller('sample')
@@ -25,7 +22,9 @@ class SampleController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Post()
-  async create(@Body() { email }: SampleDto) {
+  async create(
+    @Body({ schema: sampleSchema }) { email }: zod.infer<typeof sampleSchema>,
+  ) {
     await this.prisma.$executeRaw`INSERT INTO sample (email) VALUES (${email})`;
     return { email };
   }

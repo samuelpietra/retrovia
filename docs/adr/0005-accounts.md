@@ -11,8 +11,8 @@ Invoices carry names, addresses and tax numbers, and a password is the only thin
 Passwords:
 
 - **12 to 128 characters.** This is above the 8 that [OWASP ASVS 6.2.1](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x15-V6-Authentication.md) requires and below the 15 it recommends. The maximum only stops someone from sending a huge text to be hashed. Both sources ask for at least 64.
-- **An accent counts the same however it was typed.** Some keyboards send `é` as one character and others as two. Emails and passwords become the one-character form before any rule runs.
-- **Any character, with no rule about uppercase, digits or symbols.** NIST forbids those rules. `Password@123` passes all of them.
+- **Only what every keyboard has:** letters without accents, digits and symbols. This is an exception, explained below.
+- **No rule asks for uppercase, digits or symbols.** NIST forbids those rules. `Password@123` passes all of them.
 - **The most used passwords are refused**, whatever their case. ASVS 6.2.4 asks for at least the 3,000 most used that fit the other rules. The API has 10,000, from [SecLists](https://github.com/danielmiessler/SecLists).
 - **Argon2id with 19 MiB, 2 passes and 1 lane**, the [minimum OWASP recommends](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). The settings are stored with each hash, so they can get stronger later.
 
@@ -31,6 +31,8 @@ Account privacy:
 
 NIST requires 15 characters when the password is the only factor. We ask for 12: most people don't use a password manager and have to remember it. So Retrovia follows these rules but **doesn't comply with NIST**. When a second factor arrives (#82), NIST accepts 8, and the minimum is worth another look.
 
+NIST also says a password should accept spaces and any Unicode character. It is a recommendation, and we don't follow it. Nobody expects a password to take a space, and one at the end is easy to type by accident and hard to notice. An accented letter may not be on the keyboard of the next device, and the person would be locked out.
+
 OWASP asks people to [type the new password twice on a reset](https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html). We ask once there too: the button to show it catches the same typos, and someone who still gets it wrong can ask for another link.
 
 ## Alternatives
@@ -44,5 +46,6 @@ OWASP asks people to [type the new password twice on a reset](https://cheatsheet
 ## Consequences
 
 - Someone who signs up twice only finds out in their inbox. Until #35 sends that email, sign-up stays closed in production, through `SIGN_UP_OPEN`.
-- Emails are stored in lowercase, with accents in one form. `Driver@example.com` and `driver@example.com` are one account.
+- Emails are stored in lowercase. `Driver@example.com` and `driver@example.com` are one account.
+- An email with an accent, such as `josé@example.com`, is refused. It only arrives if [every server on the way supports it](https://www.rfc-editor.org/rfc/rfc6531), so it is almost always a typo, and the account could never be confirmed.
 - Each sign-up uses 19 MiB for a moment. #36 limits how many one IP address can start.

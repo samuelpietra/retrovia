@@ -10,7 +10,29 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SignUpDto"
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+                    "example": "driver@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 12,
+                    "maxLength": 128,
+                    "pattern": "^[!-~]*$",
+                    "description": "12 to 128 letters without accents, digits and symbols. The most used passwords are refused.",
+                    "example": "green-fox-in-the-garage"
+                  }
+                },
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "additionalProperties": false
               }
             }
           }
@@ -26,7 +48,7 @@
             "description": "Sign-up is closed."
           },
           "422": {
-            "description": "The email is incomplete, or the password is too short, too long or one of the most used.",
+            "description": "The email is not valid, or the password breaks a rule or is one of the most used.",
             "content": {
               "application/json": {
                 "schema": {
@@ -93,27 +115,6 @@
   "servers": [],
   "components": {
     "schemas": {
-      "SignUpDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "example": "driver@example.com"
-          },
-          "password": {
-            "type": "string",
-            "description": "Any characters, spaces included. The most used passwords are refused.",
-            "minLength": 12,
-            "maxLength": 128,
-            "example": "green fox in the garage"
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ]
-      },
       "FieldError": {
         "type": "object",
         "properties": {
@@ -123,12 +124,12 @@
           },
           "code": {
             "type": "string",
-            "description": "The name of the class-validator rule that failed.",
-            "example": "isString"
+            "description": "What is wrong: the code of the Zod issue, or one of ours, such as `common_password`.",
+            "example": "invalid_type"
           },
           "message": {
             "type": "string",
-            "example": "city must be a string"
+            "example": "Invalid input: expected string, received number"
           }
         },
         "required": [

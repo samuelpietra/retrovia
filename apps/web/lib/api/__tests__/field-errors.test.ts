@@ -9,15 +9,15 @@ test('gives the first error code of each field', () => {
     error: 'Unprocessable Entity',
     message: 'Validation failed',
     errors: [
-      { field: 'odometer', code: 'isInt', message: '' },
-      { field: 'odometer', code: 'min', message: '' },
-      { field: 'shop.city', code: 'isString', message: '' },
+      { field: 'odometer', code: 'invalid_type', message: '' },
+      { field: 'odometer', code: 'too_small', message: '' },
+      { field: 'shop.city', code: 'invalid_type', message: '' },
     ],
   });
 
   expect(getFieldErrorCodes(error)).toEqual({
-    odometer: 'isInt',
-    'shop.city': 'isString',
+    odometer: 'invalid_type',
+    'shop.city': 'invalid_type',
   });
 });
 
