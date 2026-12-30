@@ -153,6 +153,8 @@ test('the browser that signed up is signed in by the link', async () => {
     cookies: ['__Secure-retrovia.session_token'],
   });
   expect((await browser('/session')).body).toBe(JSON.stringify({ email }));
+  // Loading the page again.
+  expect((await browser('/accounts/confirmation', link)).body).toBe(signedIn);
 });
 
 test('opening the link again after signing out does not sign in', async () => {
@@ -166,6 +168,19 @@ test('opening the link again after signing out does not sign in', async () => {
   expect((await browser('/session')).status).toBe(HttpStatus.UNAUTHORIZED);
 });
 
+test('the cookie of the sign-up is useless after the account is active', async () => {
+  const computer = openBrowser();
+  const phone = openBrowser();
+  await computer('/accounts', { email, password });
+  const link = await getNewestLink(1);
+  await phone('/accounts/confirmation', link);
+  await computer('/session', { email, password });
+  await computer('/session', undefined, 'DELETE');
+
+  expect((await computer('/accounts/confirmation', link)).body).toBe(signedOut);
+  expect((await computer('/session')).status).toBe(HttpStatus.UNAUTHORIZED);
+});
+
 test('another browser is not signed in by the link, even if it opens it first', async () => {
   const signUpBrowser = openBrowser();
   const otherBrowser = openBrowser();
@@ -177,8 +192,9 @@ test('another browser is not signed in by the link, even if it opens it first', 
     signedOut,
   );
   expect((await otherBrowser('/session')).status).toBe(HttpStatus.UNAUTHORIZED);
+  // The link was already used, so it opens nothing here either.
   expect((await signUpBrowser('/accounts/confirmation', link)).body).toBe(
-    signedIn,
+    signedOut,
   );
 });
 

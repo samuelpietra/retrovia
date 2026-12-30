@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import type { IncomingHttpHeaders } from 'node:http';
 import {
   GoneException,
   Inject,
@@ -12,6 +13,7 @@ import {
   type ConfirmEmail,
 } from '@retrovia/shared/schemas/confirm-email';
 import type { SignUp } from '@retrovia/shared/schemas/sign-up';
+import { fromNodeHeaders } from 'better-auth/node';
 import { BETTER_AUTH, type BetterAuth } from '../auth/better-auth.js';
 import { EmailService } from '../email/email.service.js';
 import type { User } from '../generated/prisma/client.js';
@@ -23,7 +25,7 @@ import { signPassword } from './sign-password.js';
 // The name Better Auth gives to signing in with a password.
 const PASSWORD_PROVIDER = 'credential';
 const TOKEN_BYTES = 32;
-export const CONFIRMATION_LINK_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
+const CONFIRMATION_LINK_MS = CONFIRMATION_LINK_HOURS * 60 * 60 * 1000;
 
 function getConfirmationKey(accountId: string) {
   return `confirm-email:${accountId.toLowerCase()}`;
@@ -90,7 +92,7 @@ export class AccountsService implements OnApplicationShutdown {
     { accountId, token }: ConfirmEmail,
     proof?: string,
   ): Promise<string[]> {
-    await this.prisma.$transaction(async (tx) => {
+    const signedUpHere = await this.prisma.$transaction(async (tx) => {
       // Changing the account first makes a new link for it wait for this one.
       const { count } = await tx.user.updateMany({
         where: { id: accountId, emailVerified: false },
@@ -98,7 +100,8 @@ export class AccountsService implements OnApplicationShutdown {
       });
       const wasActive =
         count === 0 && (await tx.user.count({ where: { id: accountId } })) > 0;
-      if (wasActive) return;
+      // The proof works once, with the link. Later, only the password signs in.
+      if (wasActive) return false;
 
       const link = await tx.verification.deleteMany({
         where: {
@@ -110,24 +113,30 @@ export class AccountsService implements OnApplicationShutdown {
       if (count === 0 || link.count === 0) {
         throw new GoneException('The link expired or was replaced');
       }
-    });
 
-    const account = await this.prisma.account.findUnique({
-      where: {
-        providerId_accountId: {
-          providerId: PASSWORD_PROVIDER,
-          accountId: accountId.toLowerCase(),
-        },
-      },
+      const { password } = await tx.account.findFirstOrThrow({
+        where: { userId: accountId, providerId: PASSWORD_PROVIDER },
+      });
+      return password !== null && proof === signPassword(password);
     });
-    if (!account?.password || proof !== signPassword(account.password)) {
-      return [];
-    }
+    if (!signedUpHere) return [];
+
     const { headers } = await this.auth.api.startSession({
       body: { userId: accountId },
       returnHeaders: true,
     });
     return headers.getSetCookie();
+  }
+
+  async isSignedIn(
+    accountId: string,
+    headers: IncomingHttpHeaders,
+  ): Promise<boolean> {
+    const current = await this.auth.api.getSession({
+      headers: fromNodeHeaders(headers),
+      query: { disableRefresh: true },
+    });
+    return current?.user.id === accountId.toLowerCase();
   }
 
   /** Does nothing for an account that is already confirmed. */
