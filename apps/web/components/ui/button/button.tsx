@@ -56,7 +56,7 @@ export function Button({
       onClick={handleClick}
       {...props}
     >
-      {loading && <Spinner />}
+      {loading ? <Spinner /> : null}
       <span className="pt-optical">{children}</span>
     </button>
   );

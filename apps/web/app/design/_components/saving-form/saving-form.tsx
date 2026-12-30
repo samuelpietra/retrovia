@@ -57,7 +57,7 @@ export function SavingForm() {
         {saving ? 'Saving' : 'Save visit'}
       </Button>
       <p role="status" className="min-h-touch pt-3 text-muted">
-        {status === 'saved' && 'Visit saved.'}
+        {status === 'saved' ? 'Visit saved.' : null}
       </p>
     </form>
   );

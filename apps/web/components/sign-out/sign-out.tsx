@@ -45,11 +45,11 @@ export function SignOut() {
         {t('submit')}
       </Button>
       <div role="alert">
-        {error && !isSignedOut(error) && (
+        {error && !isSignedOut(error) ? (
           <p className="text-small font-semibold text-danger">
             {apiErrorText(error)}
           </p>
-        )}
+        ) : null}
       </div>
     </div>
   );

@@ -61,6 +61,7 @@ This address has no encryption, and the session cookie only asks for it when `WE
 ```bash
 npm run format:check
 npm run adr:check
+npm run guards:check
 npm run lint
 npm run client:check
 npm run typecheck
@@ -71,11 +72,13 @@ npm run test:e2e
 
 `npm run format` fixes the formatting. `npm run test:coverage` shows which lines no test runs, and needs the database too. It has no minimum: a target invites tests written only to reach it.
 
+`npm run lint` also refuses what [DESIGN.md](DESIGN.md) rules out, such as a raw color or a gradient. `npm run guards:check` does the same for the files ESLint doesn't read: the stylesheet and the texts. Both rule sets are in `apps/web/lint`. When a rule doesn't fit, turn it off on that line and say why: `// eslint-disable-next-line design/no-raw-color -- <reason>`.
+
 `npm test` runs without a database. `npm run test:db` runs the files named `*.db.test.ts` against the PostgreSQL and the inbox that Docker started. Each test gets its own copy of a database with every migration applied, and your development data stays untouched.
 
 `npm run test:e2e` builds both apps, starts them and uses them in a real browser. It has its own ports and database, so `npm run dev` can stay open: its API restarts once, during the build. [Test a flow in the browser](#test-a-flow-in-the-browser) has the details.
 
-GitHub Actions runs the same eight on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
+GitHub Actions runs the same nine on every pull request, and a red check blocks the merge. It also checks the pull request title against [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), because the title becomes the commit on `main`.
 
 ## Where things live
 

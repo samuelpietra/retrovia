@@ -22,12 +22,12 @@ export function SendConfirmationLink({ token }: { token: string }) {
         {t('newLink')}
       </Button>
       <div role="status" className="pt-3">
-        {isSuccess && <p>{t('sent')}</p>}
-        {error && (
+        {isSuccess ? <p>{t('sent')}</p> : null}
+        {error ? (
           <p className="text-small font-semibold text-danger">
             {apiErrorText(error)}
           </p>
-        )}
+        ) : null}
       </div>
     </>
   );
