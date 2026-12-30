@@ -13,7 +13,6 @@ vi.mock('next/navigation', () => ({
 }));
 
 const link = {
-  account: '7e6f1b0a-4a55-4c0f-9a43-0c2f5a3f2b11',
   token: 'a-token',
 };
 const request = vi.fn<typeof fetch>();
@@ -50,7 +49,7 @@ test.each([
   expect(request).toHaveBeenCalledOnce();
   expect(request.mock.calls[0]).toMatchObject([
     '/api/accounts/confirmation',
-    { body: JSON.stringify({ accountId: link.account, token: link.token }) },
+    { body: JSON.stringify({ token: link.token }) },
   ]);
 });
 
@@ -72,7 +71,7 @@ test('sends one new link in place of an expired one', async () => {
   expect(request).toHaveBeenCalledTimes(2);
   expect(request.mock.calls[1]).toMatchObject([
     '/api/accounts/confirmation-link',
-    { body: JSON.stringify({ accountId: link.account }) },
+    { body: JSON.stringify({ token: link.token }) },
   ]);
   expect(document.activeElement).toBe(send);
 });
@@ -114,11 +113,11 @@ test('tries again when Retrovia did not answer', async () => {
   await screen.findByRole('heading', { name: 'Email confirmed' });
 });
 
-test.each([
-  ['nothing', {}],
-  ['half an account', { ...link, account: '7e6f1b0a' }],
-])('takes a link with %s to sign up', async (_, searchParams) => {
-  await expect(open(searchParams)).rejects.toThrow('redirected');
-  expect(redirect).toHaveBeenCalledWith('/sign-up');
-  expect(request).not.toHaveBeenCalled();
-});
+test.each([['nothing', {}]])(
+  'takes a link with %s to sign up',
+  async (_, searchParams) => {
+    await expect(open(searchParams)).rejects.toThrow('redirected');
+    expect(redirect).toHaveBeenCalledWith('/sign-up');
+    expect(request).not.toHaveBeenCalled();
+  },
+);

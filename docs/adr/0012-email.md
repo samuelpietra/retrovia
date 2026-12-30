@@ -18,8 +18,8 @@ Sending:
 
 The link:
 
-- **It has 32 random bytes and the database only has their SHA-256**, so someone who reads the database can't confirm an account. A slow hash, as passwords have, is for what a person can guess.
-- **It works for 24 hours**, and a new link replaces the previous one.
+- **It has 32 random bytes and the database only has their SHA-256**, so someone who reads the database can't confirm an account. It is all the link has: no id of the account, because [nothing identifies a person before they sign in](../../AGENTS.md). A slow hash, as passwords have, is for what a person can guess.
+- **It works for 24 hours**, and a new link replaces the previous one. An old one confirms nothing, but still asks for another, so its hash stays in the database for the 7 days of #37.
 - **Opening it activates nothing by itself.** The page it opens has to send a `POST`, because [mail scanners open links](https://learn.microsoft.com/en-us/defender-office-365/safe-links-about) before the person does.
 - **Opening it again gives the same answer as the first time.** People click twice, and the account is active either way.
 - **Signing up again before confirming replaces the password too**, so nobody can hold someone else's address. The password and the link change together: a link never activates a password from another sign-up.

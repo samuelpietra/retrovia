@@ -65,8 +65,8 @@ export interface HealthResponse {
 export interface UnconfirmedEmailResponse {
   statusCode: number;
   message: string;
-  /** To ask for another link. Missing when the request came from another site. */
-  accountId?: string;
+  /** A random code to ask for another link. Missing when the request came from another site. */
+  linkToken?: string;
 }
 
 export interface SessionResponse {
@@ -89,15 +89,13 @@ export type SignUpBody = {
 };
 
 export type ConfirmEmailBody = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  accountId: string;
   /** @maxLength 100 */
   token: string;
 };
 
 export type SendConfirmationLinkBody = {
-  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
-  accountId: string;
+  /** @maxLength 100 */
+  token: string;
 };
 
 export type SignInBody = {

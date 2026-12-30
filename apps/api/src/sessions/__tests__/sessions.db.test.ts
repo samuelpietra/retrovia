@@ -198,7 +198,10 @@ test('the right password does not open an unconfirmed account', async () => {
   });
 
   expect(status).toBe(HttpStatus.FORBIDDEN);
-  expect(JSON.parse(body)).toMatchObject({ accountId });
+  expect(JSON.parse(body)).toMatchObject({
+    linkToken: expect.stringMatching(/^[\w-]{43}$/) as string,
+  });
+  expect(body).not.toContain(accountId);
   expect(setCookie).toBe('');
   expect(await prisma.session.count()).toBe(0);
 });

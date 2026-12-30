@@ -11,7 +11,7 @@ import SignInPage from '../page';
 const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
-const ACCOUNT = '7e6f1b0a-4a55-4c0f-9a43-0c2f5a3f2b11';
+const LINK_TOKEN = 'a-random-code';
 const answers = vi.fn<(method: string, path: string) => unknown>();
 const request = vi.fn((path: string, init?: RequestInit) =>
   Promise.resolve(answers(init?.method ?? 'GET', path) as Response),
@@ -193,7 +193,7 @@ test('a late answer about the old session waits for the new one', async () => {
 });
 
 test('an account that is not confirmed can ask for another link', async () => {
-  refuse(HttpStatus.FORBIDDEN, { accountId: ACCOUNT });
+  refuse(HttpStatus.FORBIDDEN, { linkToken: LINK_TOKEN });
   await signIn();
 
   const title = await screen.findByRole('heading', { name: 'Confirm email' });
@@ -208,7 +208,7 @@ test('an account that is not confirmed can ask for another link', async () => {
   expect(await screen.findByText('Link sent')).toBeDefined();
   expect(posts()[1]).toMatchObject([
     '/api/accounts/confirmation-link',
-    { body: JSON.stringify({ accountId: ACCOUNT }) },
+    { body: JSON.stringify({ token: LINK_TOKEN }) },
   ]);
 
   await userEvent.click(

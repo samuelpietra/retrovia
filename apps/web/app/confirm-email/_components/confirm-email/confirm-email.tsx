@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import type { ConfirmEmail as ConfirmationLink } from '@retrovia/shared/schemas/confirm-email';
+import type { ConfirmationLink } from '@retrovia/shared/schemas/confirm-email';
 import { useTranslations } from 'next-intl';
 import { EmailSign } from '@/components/email-sign';
 import { Gantry } from '@/components/gantry';
@@ -26,7 +26,7 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
     mutation: { onError: setFailure },
   });
   const title = useRef<HTMLHeadingElement>(null);
-  const { accountId, token } = link;
+  const { token } = link;
   const expired =
     failure instanceof ApiError && failure.status === HttpStatus.GONE;
   const answered = isSuccess || expired;
@@ -36,8 +36,8 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
   }
 
   useEffect(() => {
-    mutate({ data: { accountId, token } });
-  }, [mutate, accountId, token]);
+    mutate({ data: { token } });
+  }, [mutate, token]);
 
   useEffect(() => {
     if (answered) title.current?.focus();
@@ -87,10 +87,7 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
         {expired ? (
           <>
             <p>{t('expired.text')}</p>
-            <SendConfirmationLink
-              accountId={accountId}
-              sentText={t('expired.sent')}
-            />
+            <SendConfirmationLink token={token} sentText={t('expired.sent')} />
           </>
         ) : (
           <>
