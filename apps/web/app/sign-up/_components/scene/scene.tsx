@@ -29,11 +29,9 @@ const HEIGHT = 2400;
 
 const ROAD_HALF_WIDTH = 12;
 // As many as the longest move in globals.css needs.
-const WAITING_DASHES = 7;
+const DASHES_ABOVE = 7;
 
 const DASHES = {
-  /** While a request is on its way, for as long as it takes. */
-  waiting: 'animate-road',
   forward: 'animate-drive',
   back: 'animate-back-up',
 };
@@ -96,7 +94,7 @@ function Landscape({
           key={motion}
           className={cn('stroke-on-solid', motion && DASHES[motion])}
           style={{ '--dash-gap': `${dash.gap}px` } as CSSProperties}
-          d={`M2 ${-dash.gap * WAITING_DASHES}V${dashesHeight}`}
+          d={`M2 ${-dash.gap * DASHES_ABOVE}V${dashesHeight}`}
           strokeWidth="4"
           strokeDasharray={`${dash.gap * 0.55} ${dash.gap * 0.45}`}
         />
