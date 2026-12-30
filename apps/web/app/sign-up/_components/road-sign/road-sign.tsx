@@ -14,7 +14,6 @@ const MOVES = {
 
 type RoadSignProps = {
   move?: keyof typeof MOVES;
-  /** Nobody takes the exit while an answer is on its way. */
   blocked?: boolean;
   children: ReactNode;
 };
