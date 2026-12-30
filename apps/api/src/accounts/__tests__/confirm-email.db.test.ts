@@ -365,12 +365,13 @@ test('asking for a link never tells if the account exists or is confirmed', asyn
 });
 
 test('refuses a token that came from no link', async () => {
-  await signUp();
+  const cookie = await fetchSignUpCookie();
+  const proof = /=([\w-]{43});/.exec(cookie)?.[1] ?? '';
   await getNewestLink(1);
 
-  expect((await confirm({ token: 'A'.repeat(43) })).status).toBe(
-    HttpStatus.GONE,
-  );
+  for (const token of ['', 'A'.repeat(43), proof]) {
+    expect((await confirm({ token })).status).toBe(HttpStatus.GONE);
+  }
   expect((await getAccount()).emailVerified).toBe(false);
 });
 
@@ -390,7 +391,11 @@ test('signing in before confirming gives a code that asks for a link and confirm
   const { body } = await post('/session', { email, password });
   const { linkToken: token } = JSON.parse(body) as { linkToken: string };
 
+  // Not even on a server whose clock is behind.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(Date.now() - HOUR_MS);
   expect((await confirm({ token })).status).toBe(HttpStatus.GONE);
+  vi.useRealTimers();
   expect((await getAccount()).emailVerified).toBe(false);
   await askForNewLink({ token });
   expect((await confirm(await getNewestLink(2))).status).toBe(HttpStatus.OK);

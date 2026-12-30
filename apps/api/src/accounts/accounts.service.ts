@@ -28,11 +28,8 @@ export const SIGN_UP_PROOF_MS = 7 * 24 * 60 * 60 * 1000;
 
 type Choice = { passwordHash: string; proof: string };
 
-const LINK_PREFIX = 'confirm-email:';
-
-function getLinkKey(accountId: string) {
-  return LINK_PREFIX + accountId;
-}
+// Far enough that no difference between clocks makes a link work again.
+const EXPIRED = new Date(0);
 
 function getSignUpKey(accountId: string) {
   return `sign-up:${accountId}`;
@@ -44,6 +41,11 @@ function createToken() {
 
 function hashToken(token: string) {
   return createHash('sha256').update(token).digest('base64url');
+}
+
+/** The value is the account, so an old link still says which one wants another. */
+function getLinkKey(token: string) {
+  return `confirm-email:${hashToken(token)}`;
 }
 
 @Injectable()
@@ -95,7 +97,7 @@ export class AccountsService implements OnApplicationShutdown {
     const user =
       link &&
       (await this.prisma.user.findUnique({
-        where: { id: link.accountId, accounts: { some: {} } },
+        where: { id: link.value, accounts: { some: {} } },
       }));
     if (user) {
       this.runAfterAnswer(user.id, () => this.sendNewLink(user, locale));
@@ -107,9 +109,9 @@ export class AccountsService implements OnApplicationShutdown {
     const token = createToken();
     await this.prisma.verification.create({
       data: {
-        identifier: getLinkKey(accountId),
-        value: hashToken(token),
-        expiresAt: new Date(),
+        identifier: getLinkKey(token),
+        value: accountId,
+        expiresAt: EXPIRED,
       },
     });
     return token;
@@ -122,7 +124,7 @@ export class AccountsService implements OnApplicationShutdown {
   ): Promise<{ accountId: string; session: string[] }> {
     const link = await this.findLink(token);
     if (!link) throw new GoneException('The link was replaced');
-    const { accountId } = link;
+    const accountId = link.value;
 
     const signedUpHere = await this.prisma.$transaction(async (tx) => {
       // Changing the account first makes a new link for it wait for this one.
@@ -174,19 +176,10 @@ export class AccountsService implements OnApplicationShutdown {
   }
 
   /** Finds an expired or replaced link too, because it can ask for another. */
-  private async findLink(token: string) {
-    const link = await this.prisma.verification.findFirst({
-      where: {
-        identifier: { startsWith: LINK_PREFIX },
-        value: hashToken(token),
-      },
+  private findLink(token: string) {
+    return this.prisma.verification.findFirst({
+      where: { identifier: getLinkKey(token) },
     });
-    return (
-      link && {
-        id: link.id,
-        accountId: link.identifier.slice(LINK_PREFIX.length),
-      }
-    );
   }
 
   /** Does nothing for an account that is already confirmed. */
@@ -196,7 +189,6 @@ export class AccountsService implements OnApplicationShutdown {
     choice?: Choice,
   ): Promise<void> {
     const token = createToken();
-    const identifier = getLinkKey(accountId);
 
     // The password, its proof and the link change together, so a link never
     // activates the password of another sign-up.
@@ -226,15 +218,14 @@ export class AccountsService implements OnApplicationShutdown {
           },
         });
       }
-      // Expired, a link still says which account wants another.
       await tx.verification.updateMany({
-        where: { identifier, expiresAt: { gt: new Date() } },
-        data: { expiresAt: new Date() },
+        where: { value: accountId, expiresAt: { gt: EXPIRED } },
+        data: { expiresAt: EXPIRED },
       });
       await tx.verification.create({
         data: {
-          identifier,
-          value: hashToken(token),
+          identifier: getLinkKey(token),
+          value: accountId,
           expiresAt: new Date(Date.now() + CONFIRMATION_LINK_MS),
         },
       });
