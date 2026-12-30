@@ -19,7 +19,8 @@ function toFieldErrors(issue: zod.core.$ZodIssue): FieldError[] {
     return issue.keys.map((key) => ({
       field: [...path, key].join('.'),
       code: issue.code,
-      message,
+      // Zod's own message repeats every key, so each error would be as long as the body.
+      message: 'Unrecognized key',
     }));
   }
   const ownCode: unknown =

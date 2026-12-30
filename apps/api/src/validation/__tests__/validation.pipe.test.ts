@@ -126,6 +126,16 @@ test('refuses every field the endpoint does not know', async () => {
   });
 });
 
+test('a body full of unknown fields gets a short answer', async () => {
+  const keys = Array.from({ length: 5000 }, (_, i) => [`key${i}`, 0]);
+  const request = JSON.stringify(Object.fromEntries(keys));
+
+  const { status, body } = await postJson(request);
+
+  expect(status).toBe(HttpStatus.UNPROCESSABLE_ENTITY);
+  expect(JSON.stringify(body).length).toBeLessThan(request.length * 20);
+});
+
 test('never runs an endpoint that forgot to say what it accepts', async () => {
   const { status } = await postJson('{"isAdmin":true}', '/sample/unchecked');
 
