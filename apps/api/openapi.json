@@ -45,7 +45,7 @@
             "description": "The body is not valid JSON."
           },
           "403": {
-            "description": "Sign-up is closed."
+            "description": "Sign-up is closed, or the request came from another site."
           },
           "422": {
             "description": "The email is not valid, or the password breaks a rule or is one of the most used.",
@@ -101,6 +101,9 @@
           "400": {
             "description": "The body is not valid JSON."
           },
+          "403": {
+            "description": "The request came from another site."
+          },
           "410": {
             "description": "The link expired, or a newer one replaced it."
           },
@@ -152,6 +155,9 @@
           },
           "400": {
             "description": "The body is not valid JSON."
+          },
+          "403": {
+            "description": "The request came from another site."
           },
           "422": {
             "description": "The account is not a valid id.",
@@ -312,6 +318,9 @@
           },
           "401": {
             "description": "Nobody is signed in."
+          },
+          "403": {
+            "description": "The request came from another site."
           }
         },
         "summary": "Sign out of this browser",
@@ -420,13 +429,12 @@
           "accountId": {
             "type": "string",
             "format": "uuid",
-            "description": "To ask for another link."
+            "description": "To ask for another link. Missing when the request came from another site."
           }
         },
         "required": [
           "statusCode",
-          "message",
-          "accountId"
+          "message"
         ]
       },
       "SessionResponse": {

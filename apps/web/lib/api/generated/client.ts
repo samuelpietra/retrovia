@@ -60,8 +60,8 @@ export interface HealthResponse {
 export interface UnconfirmedEmailResponse {
   statusCode: number;
   message: string;
-  /** To ask for another link. */
-  accountId: string;
+  /** To ask for another link. Missing when the request came from another site. */
+  accountId?: string;
 }
 
 export interface SessionResponse {

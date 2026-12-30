@@ -35,7 +35,7 @@ npm run dev
 | Emails     | http://localhost:8025         |
 | Components | http://localhost:3000/design  |
 
-Every API route answers `401` unless it is marked with `@Public()`. The API docs are the exception: Nest's guards don't cover them, so they stay open.
+Without a session, every API route answers `401`, unless it is marked with `@Public()`. The API docs are the exception: Nest's guards don't cover them, so they stay open.
 
 Creating an account only works with `SIGN_UP_OPEN=true` in `apps/api/.env`. Without it, the API answers `403`.
 

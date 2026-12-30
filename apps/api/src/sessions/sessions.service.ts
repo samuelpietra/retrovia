@@ -42,7 +42,12 @@ export class SessionsService {
   }
 
   /** Gives the cookies that erase the ones of the session. */
-  async signOut(headers: IncomingHttpHeaders): Promise<string[]> {
+  async signOut(
+    token: string,
+    headers: IncomingHttpHeaders,
+  ): Promise<string[]> {
+    // Better Auth says it signed out even when the database fails to delete.
+    await this.prisma.session.deleteMany({ where: { token } });
     const answer = await this.auth.api.signOut({
       headers: fromNodeHeaders(headers),
       returnHeaders: true,

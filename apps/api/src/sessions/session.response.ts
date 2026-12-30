@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SessionResponse {
   @ApiProperty({ example: 'driver@example.com' })
@@ -13,6 +13,10 @@ export class UnconfirmedEmailResponse {
   @ApiProperty({ example: 'The email is not confirmed' })
   message!: string;
 
-  @ApiProperty({ format: 'uuid', description: 'To ask for another link.' })
-  accountId!: string;
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'To ask for another link. Missing when the request came from another site.',
+  })
+  accountId?: string;
 }

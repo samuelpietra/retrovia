@@ -291,3 +291,32 @@ test('a failure of the database is not a wrong password', async () => {
 
   expect((await signIn()).status).toBe(HttpStatus.INTERNAL_SERVER_ERROR);
 });
+
+test('signing out fails out loud when the session could not be deleted', async () => {
+  const { cookie } = await signIn();
+  await prisma.$executeRaw`CREATE FUNCTION refuse() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE 'refused'; END $$`;
+  await prisma.$executeRaw`CREATE TRIGGER refuse BEFORE DELETE ON "Session" EXECUTE FUNCTION refuse()`;
+
+  expect((await send('DELETE', { cookie })).status).toBe(
+    HttpStatus.INTERNAL_SERVER_ERROR,
+  );
+});
+
+test('a session that ends while it is renewed answers like any other that ended', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  const { cookie } = await signIn();
+  vi.setSystemTime(Date.now() + 2 * DAY_MS);
+  // The renewal finds nothing to change.
+  await prisma.$executeRaw`CREATE FUNCTION vanish() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END $$`;
+  await prisma.$executeRaw`CREATE TRIGGER vanish BEFORE UPDATE ON "Session" FOR EACH ROW EXECUTE FUNCTION vanish()`;
+
+  expect((await send('GET', { cookie })).status).toBe(HttpStatus.UNAUTHORIZED);
+});
+
+test('refuses to start with HTTPS and the secret of the example', async () => {
+  vi.stubEnv('BETTER_AUTH_SECRET', 'only-for-development');
+
+  await expect(
+    Test.createTestingModule({ imports: [AppModule] }).compile(),
+  ).rejects.toThrow('openssl rand');
+});

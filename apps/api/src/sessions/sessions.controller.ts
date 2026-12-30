@@ -24,9 +24,9 @@ import { ThrottlerGuard } from '@nestjs/throttler';
 import { type SignIn, signInSchema } from '@retrovia/shared/schemas/sign-in';
 import type { Request, Response } from 'express';
 import {
-  CurrentUser,
-  type SignedInUser,
-} from '../auth/current-user.decorator.js';
+  CurrentSession,
+  type SignedIn,
+} from '../auth/current-session.decorator.js';
 import { Public } from '../auth/public.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
 import {
@@ -76,8 +76,8 @@ export class SessionsController {
     type: SessionResponse,
   })
   @ApiUnauthorizedResponse({ description: 'Nobody is signed in.' })
-  getSession(@CurrentUser() { email }: SignedInUser): SessionResponse {
-    return { email };
+  getSession(@CurrentSession() { user }: SignedIn): SessionResponse {
+    return { email: user.email };
   }
 
   @Delete()
@@ -85,10 +85,15 @@ export class SessionsController {
   @ApiOperation({ summary: 'Sign out of this browser' })
   @ApiNoContentResponse({ description: 'The session no longer exists.' })
   @ApiUnauthorizedResponse({ description: 'Nobody is signed in.' })
+  @ApiForbiddenResponse({ description: 'The request came from another site.' })
   async signOut(
     @Req() { headers }: Request,
+    @CurrentSession() { session }: SignedIn,
     @Res({ passthrough: true }) response: Response,
   ): Promise<void> {
-    response.append('Set-Cookie', await this.sessions.signOut(headers));
+    response.append(
+      'Set-Cookie',
+      await this.sessions.signOut(session.token, headers),
+    );
   }
 }

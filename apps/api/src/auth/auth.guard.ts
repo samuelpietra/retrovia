@@ -1,11 +1,13 @@
 import {
   type CanActivate,
   type ExecutionContext,
+  HttpStatus,
   Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { isAPIError } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { Request, Response } from 'express';
 import { BETTER_AUTH, type BetterAuth } from './better-auth.js';
@@ -27,13 +29,24 @@ export class AuthGuard implements CanActivate {
 
     const http = context.switchToHttp();
     const request = http.getRequest<Request>();
-    const { headers, response } = await this.auth.api.getSession({
-      headers: fromNodeHeaders(request.headers),
-      returnHeaders: true,
-    });
+    const { headers, response } = await this.auth.api
+      .getSession({
+        headers: fromNodeHeaders(request.headers),
+        returnHeaders: true,
+      })
+      .catch((error: unknown) => {
+        // The session ended while it was being renewed.
+        if (
+          isAPIError(error) &&
+          error.statusCode === Number(HttpStatus.UNAUTHORIZED)
+        ) {
+          throw new UnauthorizedException();
+        }
+        throw error;
+      });
     if (!response) throw new UnauthorizedException();
 
-    request.user = response.user;
+    request.signedIn = response;
     // Once a day, the session is renewed and so is its cookie.
     http.getResponse<Response>().append('Set-Cookie', headers.getSetCookie());
     return true;

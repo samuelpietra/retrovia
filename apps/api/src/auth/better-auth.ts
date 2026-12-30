@@ -8,13 +8,27 @@ import { requireEnv } from '../config/require-env.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 
 const DAY_SECONDS = 24 * 60 * 60;
+// What Better Auth recommends. It only warns about a shorter one.
+const MIN_SECRET_LENGTH = 32;
+
+function getSecret(webUrl: string) {
+  const secret = requireEnv('BETTER_AUTH_SECRET');
+  // The one in .env.example is shorter, so it never signs a real session.
+  if (webUrl.startsWith('https:') && secret.length < MIN_SECRET_LENGTH) {
+    throw new Error(
+      'BETTER_AUTH_SECRET is too short. Create one with: openssl rand -base64 32',
+    );
+  }
+  return secret;
+}
 
 /** Only our controllers call it. Its own routes are not open. */
 export function createBetterAuth(prisma: PrismaService) {
+  const webUrl = requireEnv('WEB_URL');
   return betterAuth({
     // With HTTPS here, the cookie is `Secure`.
-    baseURL: requireEnv('WEB_URL'),
-    secret: requireEnv('BETTER_AUTH_SECRET'),
+    baseURL: webUrl,
+    secret: getSecret(webUrl),
     database: prismaAdapter(prisma, {
       provider: 'postgresql',
       transaction: true,
