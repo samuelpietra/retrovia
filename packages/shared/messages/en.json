@@ -71,7 +71,7 @@
   },
   "apiErrors": {
     "unreachable": "Retrovia did not answer. Check your connection and try again.",
-    "server": "Something broke on our side. Try again in a few minutes.",
+    "server": "Something went wrong. Try again in a few minutes.",
     "invalid": "Check the highlighted fields.",
     "signedOut": "Sign in to continue.",
     "forbidden": "Your account can't do this.",
