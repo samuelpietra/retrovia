@@ -38,5 +38,5 @@ If the issue says "Second review: required", or the change touches sign-in, file
 ## The pull request
 
 - The title follows Conventional Commits. The body follows the template.
-- Follow it until every check is green, then ask the owner for the merge, with three or four steps to try it in the browser.
+- Follow it until every check is green, then merge it into `develop`. If it goes straight into `main`, ask the owner first, with three or four steps to try it in the browser.
 - A choice worth remembering goes in `DESIGN.md` or in a new decision in `docs/adr`. A correction from the owner becomes a rule in the right file, so nobody has to say it twice.

@@ -11,6 +11,7 @@ Retrovia is a car logbook: NestJS and PostgreSQL behind a Next.js app. This file
 | A text a person sees     | [BRAND.md](BRAND.md)                               |
 | A decision already taken | [The index of decisions](docs/adr/README.md)       |
 | An issue, start to end   | The `ticket` skill, in `.claude/skills`            |
+| Several issues, alone    | The `autopilot` skill                              |
 
 ## What the owner decides
 
@@ -23,7 +24,7 @@ The AI writes the code, and the owner makes these decisions. Look for them when 
 - a new dependency, or anything that costs money;
 - opening sign-up to the public.
 
-**Merging waits for the owner's yes on that pull request. Deploying is done by the owner.**
+**The AI merges into `develop` when every check is green. Merging into `main` waits for the owner's yes, and deploying is done by the owner** ([ADR 10](docs/adr/0010-develop-branch.md)).
 
 Everything else is yours, and needs no question: choose the simplest option that works, do it and write the choice and its reason in the pull request.
 
