@@ -15,7 +15,7 @@ The format is adapted from the [`threat-model` skill](https://github.com/Codemin
 
 - Read it before working on an issue it names, and cite the threat in the pull request, such as `T4`.
 - An ID never changes and is never reused. A threat that was solved stays, with its new status.
-- **Planned:** the feature doesn't exist yet, and the issue carries the protection. **Mitigated:** built, with a link to the test that shows it. **Accepted:** we live with it, by the owner's decision. **Open:** real today.
+- **Planned:** the feature doesn't exist yet, and its issue asks for the protection described here. **Mitigated:** built, with a link to the test that shows it. **Accepted:** we live with it, by the owner's decision. **Open:** real today.
 - **An open threat in something that people already use isn't written here first.** The repository is public, so it goes to the owner in private, and comes here once it is fixed.
 - Severity is a proposal. High means we wouldn't release with it.
 - "Owner to decide" is a recommendation, not a decision.
@@ -65,15 +65,15 @@ The format is adapted from the [`threat-model` skill](https://github.com/Codemin
 | ID  | Threat                                                  | Severity | Status  | Issue                   |
 | --- | ------------------------------------------------------- | -------- | ------- | ----------------------- |
 | T1  | Someone opens a file or a car that isn't theirs         | High     | Planned | #10, #11, #14, #16      |
-| T2  | The link to a file escapes and still works              | High     | Planned | #10, #16, #45           |
+| T2  | The link to a file escapes and still works              | High     | Planned | #10, #13, #16, #45      |
 | T3  | The page hides something that its answer carries        | High     | Planned | #25                     |
 | T4  | The link was turned off, and the page still opens       | High     | Planned | #25, #26                |
 | T5  | A car changes hands and takes the seller's data along   | High     | Planned | #109, after the MVP     |
 | T6  | The page says where the owner lives and goes            | Medium   | Planned | #25                     |
 | T7  | A file isn't what it says it is                         | Medium   | Planned | #10                     |
 | T8  | The storage itself is open, or its key leaks            | Medium   | Planned | #10, #6                 |
-| T9  | A deleted record leaves its file behind                 | Medium   | Planned | #12, #39, #58           |
-| T10 | A photo shows more than the car                         | Medium   | Planned | #13, #26                |
+| T9  | A deleted record leaves its file behind                 | Medium   | Planned | #12, #17, #39, #58      |
+| T10 | A photo shows more than the car                         | Medium   | Planned | #13, #16, #26           |
 | T11 | A false history looks certified by Retrovia             | Medium   | Planned | #25                     |
 | T12 | A scan hands an invoice to a company the person ignores | Medium   | Planned | #17                     |
 | T13 | A stranger finds the page without receiving the link    | Medium   | Planned | #25                     |
@@ -95,6 +95,7 @@ X1 and X2 at B3, to A1. A signed link is enough by itself: whoever has it opens 
 
 - It lasts minutes, and is created when the person opens the file. A list of files has their names, never their links.
 - The answer that has the link isn't stored: `Cache-Control: no-store`, and no copy in React Query after the file opens. Kept longer than the link lasts, it would also be a broken button.
+- **The photo of a car is the exception**, because #13 shows it in a list: its links come with the list, for the owner only, and a new list brings new ones. It doesn't go through Next's image optimizer, which [keeps a copy that can't be erased early](https://nextjs.org/docs/app/api-reference/components/image) and doesn't ask who is looking.
 - It never goes to a log or an error report. #45 has to remove it, and also the code of the public link, which is **in the path** and not after the `?`.
 - **What stays:** within those minutes, a forwarded link works. Checking the session on every download would close that, and every file would go through our API.
 
@@ -157,7 +158,7 @@ X3 and X5 at B1, to whoever opens the file. A page or an SVG drawing with a scri
 X1 at B3, to A1. One wrong setting makes every invoice public at once. No setting exists yet, so this is about checking the real one when it does.
 
 - The bucket is private, and nobody can list it. The key only works on it, and only the API has it.
-- A file's name is random. It has no person, plate or car in it (ADR 14).
+- A file's name is random, with no car in it. ADR 14 already rules out the person and the plate.
 - The web app's policy (C3) blocks images from the storage today. #10 adds **that exact address**, never every `https:` one.
 - **Proof:** the address of a file without its signature is refused, locally in #10 and in production before sign-up opens.
 
@@ -173,7 +174,7 @@ No attacker needed, to A1. The database and the storage don't fail together: the
 
 X2 at B2, to A2 and A3. A phone writes the place where a picture was taken inside the file. The picture can also show the plate and the front of a house, and #26 puts it in every chat that receives the link.
 
-- A photo loses its hidden data before it is stored. OWASP recommends it too.
+- Every photo loses its hidden data before it is stored, **the ones of invoices too**: they are often taken at home, and #17 sends them to another company. OWASP recommends it.
 - The preview is a new image, drawn from the photo. It never points to the original file.
 - **Owner to decide in #26:** using the photo in the preview. The recommendation is to use it, and show the preview to the owner before they turn the link on.
 
@@ -192,6 +193,7 @@ X6 at B4, to A1. #17 already asks for a yes before each file leaves, and saves n
 - **Owner to decide in #17, with the model:** how long the company keeps the file, and whether it trains on it. Choose one that does neither.
 - An invoice can have a text written to fool the model. Its answer only fills in a form, goes through the same rules as if it had been typed and has no other power.
 - The log has the cost of the scan, never the invoice or what was read in it.
+- #17 remembers files it has already read, so the same one isn't paid twice. That memory belongs to one account, never answers another and is deleted with the file, the car or the account.
 
 ### T13. A stranger finds the page without receiving the link
 
@@ -214,7 +216,7 @@ X1, X3 and X5, to A5. Thousands of files, a small image that opens into an enorm
 
 X2, to A3. In WhatsApp, [the sender's phone builds the preview](https://mysk.blog/2020/10/25/link-previews/) and sends it with the message. Nothing we do later reaches it.
 
-- The preview has no plate, name or place, only what #26 lists.
+- Its text has no plate, name or place. The photo can still show them (T10), so this is one more reason for the owner to see it first.
 - **Owner to decide:** the recommendation is to accept the rest, because a buyer can also take a screenshot of the page.
 
 ## Protections that already exist
@@ -223,7 +225,7 @@ Each one says where it stops, so a later change doesn't count on more than it do
 
 | ID  | Protection                                                                                                                    | Helps with | Where it stops                                                                                                                  |
 | --- | ----------------------------------------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| C1  | Every API route needs a session unless marked with `@Public()`. A test lists the open ones. `apps/api/src/auth/auth.guard.ts` | T1, T3     | It doesn't know whose record it is                                                                                              |
+| C1  | Every API route needs a session unless marked with `@Public()`. A test lists the open ones. `apps/api/src/auth/auth.guard.ts` | T1, T3     | It doesn't know whose record it is, and only covers controllers: `/docs` is outside it and outside the test                     |
 | C2  | Another site can't use the session to send a file or turn a link on. `apps/api/src/security/setup-csrf-protection.ts`         | T7         | It trusts what comes from our own pages                                                                                         |
 | C3  | The browser only runs our scripts and only talks to our address. `apps/web/lib/security/content-security-policy.ts`           | T7, T11    | It doesn't cover a file opened from the storage's address                                                                       |
 | C4  | No page tells another site which address the person came from. `apps/web/next.config.ts`                                      | T2, T13    | It doesn't stop someone from copying the address                                                                                |
@@ -234,7 +236,7 @@ Each one says where it stops, so a later change doesn't count on more than it do
 - **A screenshot, a printed page or a copied text.** Whoever can see it can keep it.
 - **Someone who has the owner's password or phone.** That belongs to signing in.
 - **Whether an invoice is real.** Retrovia stores it and doesn't check it.
-- **The platform and the storage in production.** They are chosen after the MVP (#6), and T8 is checked again then.
+- **The platform and the storage in production.** The owner left them for after the MVP (#6), and T8 is checked again then.
 
 ## What is left of #24
 
