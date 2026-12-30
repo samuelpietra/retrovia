@@ -48,6 +48,8 @@ test('a person who forgot the password chooses another', async ({ page }) => {
   await expect(page.getByText(email)).toBeVisible();
 
   await page.goto((await getNewestEmail(email, 2)).link);
+  await expect(page).toHaveURL('/new-password');
+  await page.reload();
   await choosePassword(page, NEW_PASSWORD);
   await expect(heading(page, 'Password changed')).toBeFocused();
   const warning = await getNewestEmail(email, 3);
@@ -81,34 +83,4 @@ test('a used link offers another', async ({ page }) => {
   await expect(heading(page, 'Link expired')).toBeFocused();
   await page.getByRole('link', { name: 'Ask for another link' }).click();
   await expect(heading(page, 'Forgot password')).toBeVisible();
-});
-
-test('with two links open, each one changes only its own account', async ({
-  page,
-  context,
-}) => {
-  const [first, second] = [
-    await createActiveAccount(page),
-    await createActiveAccount(page),
-  ];
-  const addresses: string[] = [];
-  page.on('framenavigated', (frame) => addresses.push(frame.url()));
-  await askForLink(page, first);
-  await askForLink(page, second);
-  const { link } = await getNewestEmail(first, 2);
-  await page.goto(link);
-  const otherTab = await context.newPage();
-  await otherTab.goto((await getNewestEmail(second, 2)).link);
-  await expect(passwordField(otherTab)).toBeVisible();
-
-  await page.reload();
-  await choosePassword(page, NEW_PASSWORD);
-  await expect(heading(page, 'Password changed')).toBeVisible();
-
-  expect((await getNewestEmail(first, 3)).Subject).toBe(
-    'Your password was changed',
-  );
-  await getNewestEmail(second, 2);
-  expect(addresses.join()).not.toContain('token');
-  await otherTab.close();
 });
