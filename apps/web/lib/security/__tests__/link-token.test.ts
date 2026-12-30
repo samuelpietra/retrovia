@@ -35,3 +35,20 @@ test.each(['/?token=chosen-by-another-site', '/confirm-email'])(
     expect(open(address)).toBeNull();
   },
 );
+
+test('each link to a new password has its own address and cookie', () => {
+  const [first, second] = ['one', 'two'].map((token) => {
+    const response = open(`/new-password?token=${token}`);
+    const page = new URL(response?.headers.get('location') ?? '');
+    expect(page.pathname + page.search).toMatch(
+      /^\/new-password\/[\da-f-]{36}$/,
+    );
+    expect(response?.cookies.get(LINK_TOKEN_COOKIE)).toMatchObject({
+      value: token,
+      path: page.pathname,
+    });
+    return page.pathname;
+  });
+
+  expect(first).not.toBe(second);
+});
