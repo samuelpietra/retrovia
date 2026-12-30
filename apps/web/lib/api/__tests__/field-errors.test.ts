@@ -11,13 +11,13 @@ test('gives the first error code of each field', () => {
     errors: [
       { field: 'odometer', code: 'isInt', message: '' },
       { field: 'odometer', code: 'min', message: '' },
-      { field: 'shop.city', code: 'isString', message: '' },
+      { field: 'shop.city', code: 'invalid_type', message: '' },
     ],
   });
 
   expect(getFieldErrorCodes(error)).toEqual({
     odometer: 'isInt',
-    'shop.city': 'isString',
+    'shop.city': 'invalid_type',
   });
 });
 

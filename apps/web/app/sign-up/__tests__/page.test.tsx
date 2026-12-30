@@ -201,7 +201,7 @@ test('says what is wrong as soon as the person leaves the field', async () => {
 });
 
 test('a refusal of the API that the form did not see coming', async () => {
-  refuse({ field: 'email', code: 'isEmail' });
+  refuse({ field: 'email', code: 'invalid_format' });
   await signUp(`${'a'.repeat(65)}@example.com`, 'green-fox-in-the-garage');
 
   expect(await screen.findByText('Invalid email')).toBeDefined();
@@ -267,7 +267,7 @@ test('follows the correction, and leaves the other field alone', async () => {
 
 test.each([
   ['email', 'somethingNew', 'Check this field.', email],
-  ['password', 'isNotCommonPassword', 'This password is too common', password],
+  ['password', 'common_password', 'This password is too common', password],
 ])(
   'shows what only the API can refuse in the %s',
   async (field, code, text, input) => {
