@@ -59,3 +59,13 @@ Leaving it later is possible: the accounts and the hashes are in our database, i
 - **The limit of tries is [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting)**, because the library only counts tries on its own routes, and by IP address. Here, five tries a minute for each email that is typed, with or without an account. Changing address doesn't help someone who guesses, but anyone can keep a person from signing in for a minute. The count is in memory, so restarting the API clears it.
 - **The cookie has the session's token and a signature**, so someone who reads the database can't use what is there. Running the API needs `BETTER_AUTH_SECRET`, which makes the signature. Changing it signs everyone out.
 - **The session has no IP address and no browser.** The library can keep both, and nothing in Retrovia needs them.
+- **Only `apps/api/src/auth` knows the library**, and the lint refuses it anywhere else. The rest of the API asks `AuthService` to sign in, start or end a session and say who is signed in. The rules of Retrovia would stay if the library left.
+
+## When to look again
+
+Confirming the email is our code, because the library's own doesn't follow our rules. It can replace ours when its link:
+
+- has nothing that identifies the person;
+- only confirms after the person acts, not when an email scanner opens it;
+- stops working when a newer one is sent;
+- keeps the newest password when someone signs up again before confirming.
