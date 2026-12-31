@@ -127,9 +127,16 @@ The error page only takes over when nothing is left to show: the code of the scr
 | ------------------------------------ | ------------------------------------------------------------ |
 | ![Error page](docs/design/error.png) | ![Error page on a computer](docs/design/error-wide-dark.png) |
 
+## Actions
+
+- **What fits on the screen stays on the screen.** No three-dot menu for a few actions, or for one that people use often: it adds a tap and hides what they can do. The [Nielsen Norman Group](https://www.nngroup.com/articles/contextual-menus-guidelines/) recommends the same, and keeps these menus for secondary actions.
+- **An item that opens has an arrow.** Without it, nobody knows that they can tap. Edit and remove are inside, so the item needs no buttons of its own.
+- **Actions together have one shape.** They have the same height, the same radius and centered text. The main one is filled, across the whole width. The others have only an outline and share the row below it, with the way out first. The one that removes is red.
+- **Taking something out of a form that wasn't saved doesn't ask, it can be undone.** The item stays in its place, crossed out, with "Undo" next to it, and the total already leaves it out. So a person can also see what a visit costs without one service. Adding the same thing again takes its place, so undo never brings a second one. It goes away for good when they move on, and it is never saved. A List Apart has the reason in [Never Use a Warning When you Mean Undo](https://alistapart.com/article/neveruseawarning): people learn to say yes to a question without reading it.
+
 ## Confirming
 
-Anything that deletes or cannot be undone asks first, in a dialog. The dialog says what will be lost, the button repeats the action, and focus starts on the way out.
+Anything that deletes what was saved, or cannot be undone, asks first, in a dialog. The dialog says what will be lost, the button repeats the action, and focus starts on the way out.
 
 There are two dialogs, because the web has two. The W3C keeps a role of its own, [`alertdialog`](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/), for a modal that interrupts and asks for an answer, so a screen reader can announce it differently. Radix follows the same split, and so do we:
 
