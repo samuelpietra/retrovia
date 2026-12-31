@@ -246,6 +246,10 @@
     "noCost": "Não informado",
     "labor": "Mão de obra"
   },
+  "history": {
+    "title": "Histórico",
+    "empty": "Nenhuma revisão ainda"
+  },
   "visit": {
     "title": "Revisão",
     "notes": "Observações",

@@ -246,6 +246,10 @@
     "noCost": "Not given",
     "labor": "Labor"
   },
+  "history": {
+    "title": "History",
+    "empty": "No visits yet"
+  },
   "visit": {
     "title": "Service",
     "notes": "Notes",
