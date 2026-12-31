@@ -40,7 +40,7 @@ On 2026-12-30, in PostgreSQL 16:
 
 ## Consequences
 
-- **The connection to the database has to be in UTC.** In any other zone, Prisma 7.10.1 stores a `timestamptz` wrong: 17:30 became 20:30 in a test. The [bug is open](https://github.com/prisma/orm/issues/28629). The first table with this column (#14) sets the zone of the connection and tests it.
+- **The connection to the database has to be in UTC.** In any other zone, Prisma 7.10.1 stores a `timestamptz` wrong: 17:30 became 20:30 in a test. The [bug is open](https://github.com/prisma/orm/issues/28629). `PrismaService` sets it, whatever the zone of the server, and a test stores an instant in a database that is in São Paulo.
 - A record typed later, from another zone, shows the right time but can be out of order by the difference between the two zones.
 - Editing the date of a record from another zone needs a conversion that the browser's `Date` doesn't do. How to do it is chosen in #39.
 - Leaving this decision means deleting a column.
