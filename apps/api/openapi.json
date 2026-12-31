@@ -685,9 +685,26 @@
             ]
           },
           "odometer": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9999999
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999999
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "kilometer",
+                  "mile"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
           },
           "fuel": {
             "type": "string",
@@ -728,7 +745,7 @@
           "currency"
         ],
         "additionalProperties": false,
-        "description": "`odometer` is in the `distanceUnit` of the car. `modelYear` is `yearBuilt` or the next one. A plate needs a letter or a number.",
+        "description": "`distanceUnit` is only how to show distances: `odometer` has its own `unit`. `modelYear` is `yearBuilt` or the next one. A plate needs a letter or a number.",
         "example": {
           "make": "Volkswagen",
           "model": "Fox",
@@ -736,7 +753,10 @@
           "yearBuilt": 2017,
           "modelYear": 2018,
           "plate": "RTV1A23",
-          "odometer": 88104,
+          "odometer": {
+            "value": 88104,
+            "unit": "kilometer"
+          },
           "fuel": "flex",
           "distanceUnit": "kilometer",
           "volumeUnit": "liter",
@@ -935,9 +955,26 @@
             "type": "string"
           },
           "odometer": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9999999
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999999
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "kilometer",
+                  "mile"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
           },
           "fuel": {
             "type": "string",
@@ -986,6 +1023,7 @@
           "id"
         ],
         "additionalProperties": false,
+        "description": "`odometer` is already in the `distanceUnit` of the car. There is nothing left to convert.",
         "example": {
           "make": "Volkswagen",
           "model": "Fox",
@@ -993,7 +1031,10 @@
           "yearBuilt": 2017,
           "modelYear": 2018,
           "plate": "RTV1A23",
-          "odometer": 88104,
+          "odometer": {
+            "value": 88104,
+            "unit": "kilometer"
+          },
           "fuel": "flex",
           "distanceUnit": "kilometer",
           "volumeUnit": "liter",

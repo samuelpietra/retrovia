@@ -8,13 +8,13 @@ import { fromKilometers, toKilometers } from './distance.js';
 export class CarsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async add(accountId: string, car: NewCar): Promise<Car> {
+  async add(accountId: string, { odometer, ...car }: NewCar): Promise<Car> {
     const row = await this.prisma.car.create({
       data: {
         ...car,
         version: car.version || null,
         plate: car.plate || null,
-        odometer: toKilometers(car.odometer, car.distanceUnit),
+        odometerKm: toKilometers(odometer),
         ownerId: accountId,
       },
     });
@@ -48,7 +48,7 @@ function toCar(row: CarRow): Car {
     yearBuilt: row.yearBuilt,
     modelYear: row.modelYear,
     plate: row.plate,
-    odometer: fromKilometers(row.odometer.toNumber(), row.distanceUnit),
+    odometer: fromKilometers(row.odometerKm.toNumber(), row.distanceUnit),
     fuel: row.fuel,
     distanceUnit: row.distanceUnit,
     volumeUnit: row.volumeUnit,

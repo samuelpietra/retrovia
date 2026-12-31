@@ -100,9 +100,13 @@ model Car {
   modelYear    Int
   /// Two accounts can have the same one.
   plate        String?
-  /// Always in kilometers. See docs/adr/0015-money-and-units.md.
-  odometer     Decimal      @db.Decimal(12, 3)
+  /// Always in kilometers, also for a car in miles. The point is a decimal one:
+  /// 50 km is 50.000, fifty. The 3 places are for miles: 50,000 mi is 80467.200,
+  /// and in whole kilometers the distance between two readings can be a mile off.
+  /// See docs/adr/0015-money-and-units.md.
+  odometerKm   Decimal      @db.Decimal(12, 3)
   fuel         Fuel
+  /// How to show distances. It says nothing about `odometerKm`.
   distanceUnit DistanceUnit
   volumeUnit   VolumeUnit
   /// The ISO 4217 code of the currency its costs are in.

@@ -14,7 +14,7 @@ const fox = {
   yearBuilt: 2017,
   modelYear: 2018,
   plate: 'RTV1A23',
-  odometer: 88_104,
+  odometer: { value: 88_104, unit: 'kilometer' },
   fuel: 'flex',
   distanceUnit: 'kilometer',
   volumeUnit: 'liter',
@@ -107,25 +107,42 @@ test('two people can have the same plate', async () => {
 
 test.each(['kilometer', 'mile'])(
   'a car in %ss shows its odometer as typed',
-  async (distanceUnit) => {
+  async (unit) => {
     const ana = await signIn('ana@example.com');
 
-    for (const odometer of [0, 1, 50_000, 88_104, ODOMETER_MAX]) {
-      const { body } = await ana.add({ ...fox, distanceUnit, odometer });
+    for (const value of [0, 1, 50_000, 88_104, ODOMETER_MAX]) {
+      const car = { ...fox, distanceUnit: unit, odometer: { value, unit } };
+      const { body } = await ana.add(car);
       expect((await ana.open(body.id)).body).toMatchObject({
-        odometer,
-        distanceUnit,
+        odometer: { value, unit },
+        distanceUnit: unit,
       });
     }
   },
 );
 
-test('stores the odometer in kilometers', async () => {
+test.each([
+  [50, 'kilometer', '50.000'],
+  [50_000, 'mile', '80467.200'],
+])('stores %i %ss as %s kilometers', async (value, unit, stored) => {
   const ana = await signIn('ana@example.com');
-  await ana.add({ ...fox, distanceUnit: 'mile', odometer: 50_000 });
+  await ana.add({ ...fox, odometer: { value, unit } });
 
-  const { odometer } = await prisma.car.findFirstOrThrow();
-  expect(odometer.toFixed(3)).toBe('80467.200');
+  const { odometerKm } = await prisma.car.findFirstOrThrow();
+  expect(odometerKm.toFixed(3)).toBe(stored);
+});
+
+test('answers in the unit of the car, also for a reading in the other one', async () => {
+  const ana = await signIn('ana@example.com');
+  const { body } = await ana.add({
+    ...fox,
+    distanceUnit: 'kilometer',
+    odometer: { value: 50_000, unit: 'mile' },
+  });
+
+  expect(body).toMatchObject({
+    odometer: { value: 80_467, unit: 'kilometer' },
+  });
 });
 
 test('a car can have no version and no plate', async () => {

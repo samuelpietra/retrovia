@@ -13,7 +13,7 @@ const newCar = {
   yearBuilt: 2017,
   modelYear: 2018,
   plate: 'RTV1A23',
-  odometer: 88_104,
+  odometer: { value: 88_104, unit: 'kilometer' },
   fuel: 'flex',
   distanceUnit: 'kilometer',
   volumeUnit: 'liter',
@@ -29,10 +29,15 @@ export const newCarSchema = sharedNewCarSchema.check(
   zod.meta({
     id: 'NewCar',
     description:
-      '`odometer` is in the `distanceUnit` of the car. `modelYear` is `yearBuilt` or the next one. A plate needs a letter or a number.',
+      '`distanceUnit` is only how to show distances: `odometer` has its own `unit`. `modelYear` is `yearBuilt` or the next one. A plate needs a letter or a number.',
     example: newCar,
   }),
 );
 export const carSchema = sharedCarSchema.check(
-  zod.meta({ id: 'Car', example: car }),
+  zod.meta({
+    id: 'Car',
+    description:
+      '`odometer` is already in the `distanceUnit` of the car. There is nothing left to convert.',
+    example: car,
+  }),
 );

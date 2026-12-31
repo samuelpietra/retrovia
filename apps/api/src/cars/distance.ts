@@ -1,15 +1,24 @@
 import type { Car } from '@retrovia/shared/schemas/car';
 
-const KILOMETERS: Record<Car['distanceUnit'], number> = {
+type Distance = Car['odometer'];
+
+const KILOMETERS: Record<Distance['unit'], number> = {
   kilometer: 1,
   mile: 1.609344,
 };
 
-/** The database keeps 3 decimal places, so every whole number comes back as typed. */
-export function toKilometers(distance: number, unit: Car['distanceUnit']) {
-  return (distance * KILOMETERS[unit]).toFixed(3);
+/**
+ * What the database keeps: kilometers with 3 decimal places. 50 km is "50.000",
+ * which is fifty, and 50,000 mi is "80467.200". The places are there for miles:
+ * from whole kilometers, the distance between two readings can be a mile off.
+ */
+export function toKilometers({ value, unit }: Distance) {
+  return (value * KILOMETERS[unit]).toFixed(3);
 }
 
-export function fromKilometers(distance: number, unit: Car['distanceUnit']) {
-  return Math.round(distance / KILOMETERS[unit]);
+export function fromKilometers(
+  kilometers: number,
+  unit: Distance['unit'],
+): Distance {
+  return { value: Math.round(kilometers / KILOMETERS[unit]), unit };
 }

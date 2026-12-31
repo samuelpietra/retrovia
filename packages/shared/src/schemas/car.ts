@@ -56,9 +56,12 @@ const fields = zod.strictObject({
       zod.regex(/^$|[\p{L}\p{N}]/u),
     ),
   ),
-  /** In the unit of the car. */
-  odometer: zod.int().check(zod.minimum(0), zod.maximum(ODOMETER_MAX)),
+  odometer: zod.strictObject({
+    value: zod.int().check(zod.minimum(0), zod.maximum(ODOMETER_MAX)),
+    unit: zod.enum(distanceUnits),
+  }),
   fuel: zod.enum(fuels),
+  /** Only how to show distances. Each one comes with its own unit. */
   distanceUnit: zod.enum(distanceUnits),
   volumeUnit: zod.enum(volumeUnits),
   // A list this long gets a name, so the API docs have it once.
