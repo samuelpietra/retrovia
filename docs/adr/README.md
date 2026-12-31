@@ -20,3 +20,4 @@ A new one takes the next number and has five parts: the date, Context, Decision,
 - [14. The history belongs to the car](0014-car-history.md)
 - [15. Store exact decimals, in kilometers and liters](0015-money-and-units.md)
 - [16. Store the instant and the time zone of each record](0016-date-and-time-zone.md)
+- [17. Ready-made services are codes, created ones are names](0017-services.md)
