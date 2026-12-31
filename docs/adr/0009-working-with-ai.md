@@ -8,7 +8,7 @@ An AI agent starts each task without remembering the last one. It writes code fa
 
 ## Decision
 
-- **The rules are in the repository**, for any agent: `AGENTS.md` for everyone, `CODING_STANDARDS.md` for code and tests, and one skill for each procedure. [Claude Code](https://code.claude.com/docs/en/memory) and [Codex](https://learn.chatgpt.com/docs/build-skills) both read them.
+- **The rules are in the repository**, for any agent: `AGENTS.md` for everyone, `CODING_STANDARDS.md` for code and tests, `SECURITY_STANDARDS.md` for accounts and personal data, and one skill for each procedure. [Claude Code](https://code.claude.com/docs/en/memory) and [Codex](https://learn.chatgpt.com/docs/build-skills) both read them.
 - **An issue says how to know it's done**, with something that passes or fails.
 - **The proof is a test that fails without the change**, not the agent's word.
 - **Sensitive changes get a second review**, by an agent that didn't write them and doesn't know what the first one concluded.

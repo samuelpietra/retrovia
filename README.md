@@ -82,18 +82,19 @@ GitHub Actions runs the same nine on every pull request, and a red check blocks 
 
 ## Where things live
 
-| Folder                | What it is                                                                                    |
-| --------------------- | --------------------------------------------------------------------------------------------- |
-| `apps/api`            | The API, in NestJS, with Prisma and PostgreSQL                                                |
-| `apps/web`            | The web app, in Next.js                                                                       |
-| `e2e`                 | The flows a person goes through, tested in a real browser                                     |
-| `BRAND.md`            | Who the app is for and how its texts sound                                                    |
-| `DESIGN.md`           | How the app looks and why                                                                     |
-| `packages/shared`     | What both apps need to agree on: the languages, every text in them and the rules of each form |
-| `AGENTS.md`           | How to work here, for a person or an AI                                                       |
-| `CODING_STANDARDS.md` | The rules for code and tests                                                                  |
-| `docs/adr`            | [Technical decisions](docs/adr/README.md) and the reasons for them                            |
-| `docs`                | The [threat model](docs/threat-model.md) of invoices and the history a buyer gets             |
+| Folder                  | What it is                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------- |
+| `apps/api`              | The API, in NestJS, with Prisma and PostgreSQL                                                |
+| `apps/web`              | The web app, in Next.js                                                                       |
+| `e2e`                   | The flows a person goes through, tested in a real browser                                     |
+| `BRAND.md`              | Who the app is for and how its texts sound                                                    |
+| `DESIGN.md`             | How the app looks and why                                                                     |
+| `packages/shared`       | What both apps need to agree on: the languages, every text in them and the rules of each form |
+| `AGENTS.md`             | How to work here, for a person or an AI                                                       |
+| `CODING_STANDARDS.md`   | The rules for code and tests                                                                  |
+| `SECURITY_STANDARDS.md` | The rules that keep accounts and personal data safe                                           |
+| `docs/adr`              | [Technical decisions](docs/adr/README.md) and the reasons for them                            |
+| `docs`                  | The [threat model](docs/threat-model.md) of invoices and the history a buyer gets             |
 
 ## Test a flow in the browser
 
