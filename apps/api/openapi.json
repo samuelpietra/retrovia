@@ -1199,7 +1199,7 @@
           "id"
         ],
         "additionalProperties": false,
-        "description": "`odometer` is already in the `distanceUnit` of the car. There is nothing left to convert.",
+        "description": "`odometer` is the highest reading, between the one typed on the car and its visits. It is already in the `distanceUnit` of the car. There is nothing left to convert.",
         "example": {
           "make": "Volkswagen",
           "model": "Fox",

@@ -329,7 +329,7 @@ export const CarVolumeUnit = {
 } as const;
 
 /**
- * `odometer` is already in the `distanceUnit` of the car. There is nothing left to convert.
+ * `odometer` is the highest reading, between the one typed on the car and its visits. It is already in the `distanceUnit` of the car. There is nothing left to convert.
  */
 export interface Car {
   /**
@@ -2062,9 +2062,11 @@ export const getAddServiceVisitMutationOptions = <
         : [
             queryClient.invalidateQueries({
               predicate: (query) =>
-                [getListCreatedServicesQueryKey()].some((queryKey) =>
-                  matchQuery({ queryKey }, query),
+                [getListCarsQueryKey(), getListCreatedServicesQueryKey()].some(
+                  (queryKey) => matchQuery({ queryKey }, query),
                 ) ||
+                (typeof query.queryKey[0] === 'string' &&
+                  query.queryKey[0].startsWith('/cars/')) ||
                 (typeof query.queryKey[0] === 'string' &&
                   query.queryKey[0].startsWith('/cars/')),
             }),
