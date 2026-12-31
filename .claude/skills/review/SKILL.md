@@ -21,6 +21,13 @@ Look for what would hurt someone in production:
 - **Tests that lie**, as `CODING_STANDARDS.md` defines them, and old tests that check less than before.
 - **Docs that say something the code doesn't do.**
 
+Then answer these. Each one comes from a mistake that got past the tests and the first review:
+
+- **What do two requests tell together?** Each answer can be safe alone. Chain the routes as a stranger would, such as signing up with someone's email and then signing in, and compare every difference: status, body, headers, time and emails sent.
+- **Does it work with what already exists?** Tests start from an empty database. Fill one with the version in `main`, run the migration and use what was there: a link already sent, an open session, an old record.
+- **What does the library do that nobody asked for?** Look for what it deletes, expires, retries or sends by default, and for what the next issue will turn on.
+- **Does an old test defend the mistake?** A test can demand exactly what a rule forbids. Read the ones around the change against `AGENTS.md`, not only against the code.
+
 Prove each suspicion by running the app or writing a test that fails. Drop what you can't prove, and leave taste out.
 
 ## The answer
