@@ -25,18 +25,23 @@ test('a person signs in, stays signed in and signs out', async ({
   await expect(password).toBeFocused();
 
   await fillAndSend(elsewhere, email, PASSWORD);
-  await expect(elsewhere).toHaveURL('/');
+  await expect(elsewhere).toHaveURL('/cars/new');
   const signOut = elsewhere.getByRole('button', { name: 'Sign out' });
   await elsewhere.reload();
   await expect(signOut).toBeVisible();
   await elsewhere.goto('/sign-in');
-  await expect(elsewhere).toHaveURL('/');
+  await expect(elsewhere).toHaveURL('/cars/new');
 
   await signOut.click();
+  await elsewhere
+    .getByRole('alertdialog')
+    .getByRole('button', { name: 'Sign out' })
+    .click();
   await expect(elsewhere).toHaveURL('/sign-in');
   await elsewhere.goto('/');
   await expect(elsewhere.getByText('The road so far.')).toBeVisible();
-  await expect(signOut).toBeHidden();
+  await elsewhere.goto('/cars');
+  await expect(elsewhere).toHaveURL('/sign-in');
   await elsewhere.close();
 });
 
