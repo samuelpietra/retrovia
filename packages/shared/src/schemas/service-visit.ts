@@ -88,22 +88,33 @@ const fields = zod.strictObject({
     .check(zod.minLength(1), zod.maxLength(SERVICES_MAX)),
 });
 
+const editedFields = zod.omit(fields, { timeZone: true });
+type EditedFields = zod.infer<typeof editedFields>;
+
+const addressHasShop = zod.refine<EditedFields>(
+  ({ shop, address }) => !address || Boolean(shop),
+  { path: ['address'], params: { code: ADDRESS_WITHOUT_SHOP } },
+);
+const noRepeatedService = zod.check<EditedFields>(({ value, issues }) => {
+  for (const index of findRepeated(value.items)) {
+    issues.push({
+      code: 'custom',
+      input: value.items[index],
+      path: ['items', index, 'positions'],
+      params: { code: REPEATED_SERVICE },
+    });
+  }
+});
+
 /** What a person sends to log a visit. */
 export const newServiceVisitSchema = fields.check(
-  zod.refine(({ shop, address }) => !address || Boolean(shop), {
-    path: ['address'],
-    params: { code: ADDRESS_WITHOUT_SHOP },
-  }),
-  zod.check(({ value, issues }) => {
-    for (const index of findRepeated(value.items)) {
-      issues.push({
-        code: 'custom',
-        input: value.items[index],
-        path: ['items', index, 'positions'],
-        params: { code: REPEATED_SERVICE },
-      });
-    }
-  }),
+  addressHasShop,
+  noRepeatedService,
+);
+/** What a person sends to edit one. It stays in the time zone where it was logged. */
+export const editedServiceVisitSchema = editedFields.check(
+  addressHasShop,
+  noRepeatedService,
 );
 
 export const serviceVisitSchema = zod.extend(fields, {
@@ -130,6 +141,7 @@ export const savedServiceSchema = zod.extend(createdServiceSchema, {
 });
 
 export type NewServiceVisit = zod.infer<typeof newServiceVisitSchema>;
+export type EditedServiceVisit = zod.infer<typeof editedServiceVisitSchema>;
 export type NewServiceItem = NewServiceVisit['items'][number];
 export type ServiceVisit = zod.infer<typeof serviceVisitSchema>;
 export type SavedService = zod.infer<typeof savedServiceSchema>;

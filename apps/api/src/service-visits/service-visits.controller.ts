@@ -1,8 +1,18 @@
-import { Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Put,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
   ApiForbiddenResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -10,6 +20,7 @@ import {
   ApiUnprocessableEntityResponse,
 } from '@nestjs/swagger';
 import type {
+  EditedServiceVisit,
   NewServiceVisit,
   ServiceVisit,
 } from '@retrovia/shared/schemas/service-visit';
@@ -18,6 +29,7 @@ import { CurrentSession } from '../auth/current-session.decorator.js';
 import { RecordId } from '../validation/record-id.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
 import {
+  editedServiceVisitSchema,
   newServiceVisitSchema,
   serviceVisitSchema,
 } from './service-visit.schemas.js';
@@ -89,5 +101,54 @@ export class ServiceVisitsController {
     @RecordId('id') id: string,
   ): Promise<ServiceVisit> {
     return this.serviceVisits.open(accountId, carId, id);
+  }
+
+  @Put(':id')
+  @ApiOperation({
+    summary: 'Edit a visit',
+    description:
+      'It replaces the whole visit, with its services, and keeps its time zone. Either everything is saved or nothing is.',
+  })
+  @ApiOkResponse({
+    description: 'The visit, as it is now.',
+    standardSchema: serviceVisitSchema,
+  })
+  @ApiBadRequestResponse({ description: 'The body is not valid JSON.' })
+  @ApiForbiddenResponse({ description: 'The request came from another site.' })
+  @ApiNotFoundResponse({
+    description:
+      'There is no such visit in this car, or the car belongs to someone else.',
+  })
+  @ApiUnprocessableEntityResponse({
+    description: 'A field is missing or breaks a rule.',
+    type: ValidationErrorResponse,
+  })
+  editServiceVisit(
+    @CurrentSession() { accountId }: SignedIn,
+    @RecordId('carId') carId: string,
+    @RecordId('id') id: string,
+    @Body({ schema: editedServiceVisitSchema }) body: EditedServiceVisit,
+  ): Promise<ServiceVisit> {
+    return this.serviceVisits.edit(accountId, carId, id, body);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Delete a visit',
+    description: 'It takes its services along, and there is no way back.',
+  })
+  @ApiNoContentResponse({ description: 'The visit is gone.' })
+  @ApiForbiddenResponse({ description: 'The request came from another site.' })
+  @ApiNotFoundResponse({
+    description:
+      'There is no such visit in this car, or the car belongs to someone else.',
+  })
+  deleteServiceVisit(
+    @CurrentSession() { accountId }: SignedIn,
+    @RecordId('carId') carId: string,
+    @RecordId('id') id: string,
+  ): Promise<void> {
+    return this.serviceVisits.delete(accountId, carId, id);
   }
 }

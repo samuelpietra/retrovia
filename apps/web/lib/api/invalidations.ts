@@ -24,6 +24,20 @@ export const invalidations: MutationInvalidatesConfig = [
       'listCreatedServices',
     ],
   },
+  {
+    onMutations: ['editServiceVisit'],
+    invalidates: [
+      'listCars',
+      'getCar',
+      'listServiceVisits',
+      'getServiceVisit',
+      'listCreatedServices',
+    ],
+  },
+  {
+    onMutations: ['deleteServiceVisit'],
+    invalidates: ['listCars', 'getCar', 'listServiceVisits', 'getServiceVisit'],
+  },
   // Their screens clear the whole cache: another person may be next, or the session ended.
   { onMutations: ['signIn', 'signOut', 'setPassword'], invalidates: [] },
 ];

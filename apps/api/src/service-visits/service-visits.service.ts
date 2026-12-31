@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Car } from '@retrovia/shared/schemas/car';
 import type {
+  EditedServiceVisit,
+  NewServiceItem,
   NewServiceVisit,
   ServiceVisit,
 } from '@retrovia/shared/schemas/service-visit';
@@ -15,6 +17,8 @@ const withItems = {
   items: { orderBy: { order: 'asc' } },
 } satisfies Prisma.ServiceVisitInclude;
 type VisitRow = Prisma.ServiceVisitGetPayload<{ include: typeof withItems }>;
+
+type GetName = Awaited<ReturnType<CreatedServicesService['save']>>;
 
 const START_OF_DAY = '00:00';
 
@@ -32,41 +36,19 @@ export class ServiceVisitsService {
     visit: NewServiceVisit,
   ): Promise<ServiceVisit> {
     const car = await this.cars.open(accountId, carId);
-    const { date, time, timeZone, items } = visit;
-
     const row = await this.prisma.$transaction(async (transaction) => {
       const getName = await this.createdServices.save(
         transaction,
         accountId,
-        items,
+        visit.items,
       );
       return transaction.serviceVisit.create({
         data: {
           carId,
-          occurredAt: toInstant({ date, time: time ?? START_OF_DAY }, timeZone),
-          hasTime: time !== undefined,
-          timeZone,
+          ...toFields(visit, visit.timeZone),
+          timeZone: visit.timeZone,
           odometerKm: toKilometers(visit.odometer),
-          shop: visit.shop || null,
-          address: visit.address || null,
-          notes: visit.notes || null,
-          laborCost: visit.laborCost,
-          items: {
-            create: items.map(
-              ({ service, positions, detail, cost }, order) => ({
-                order,
-                ...(typeof service === 'object'
-                  ? {
-                      createdGroup: service.group,
-                      createdName: getName(service),
-                    }
-                  : { service }),
-                positions,
-                detail: detail || null,
-                cost,
-              }),
-            ),
-          },
+          items: { create: toItems(visit.items, getName) },
         },
         include: withItems,
       });
@@ -101,6 +83,76 @@ export class ServiceVisitsService {
     if (!row) throw new NotFoundException();
     return toServiceVisit(row, car);
   }
+
+  async edit(
+    accountId: string,
+    carId: string,
+    id: string,
+    visit: EditedServiceVisit,
+  ): Promise<ServiceVisit> {
+    const car = await this.cars.open(accountId, carId);
+    const row = await this.prisma.$transaction(async (transaction) => {
+      const getName = await this.createdServices.save(
+        transaction,
+        accountId,
+        visit.items,
+      );
+      // It locks the visit: two edits at once would mix what they save.
+      const [saved] = await transaction.serviceVisit.updateManyAndReturn({
+        where: { id, carId },
+        data: { updatedAt: new Date() },
+        select: { timeZone: true, odometerKm: true },
+      });
+      if (!saved) throw new NotFoundException();
+      const { value, unit } = visit.odometer;
+      // What the screen shows is rounded. Sending it back isn't a new reading.
+      const sameReading =
+        fromKilometers(saved.odometerKm.toNumber(), unit).value === value;
+      return transaction.serviceVisit.update({
+        where: { id },
+        data: {
+          ...toFields(visit, saved.timeZone),
+          odometerKm: sameReading ? undefined : toKilometers(visit.odometer),
+          items: { deleteMany: {}, create: toItems(visit.items, getName) },
+        },
+        include: withItems,
+      });
+    });
+    return toServiceVisit(row, car);
+  }
+
+  async delete(accountId: string, carId: string, id: string): Promise<void> {
+    await this.cars.open(accountId, carId);
+    const { count } = await this.prisma.serviceVisit.deleteMany({
+      where: { id, carId },
+    });
+    if (!count) throw new NotFoundException();
+  }
+}
+
+/** What is unknown is `null`, because Prisma leaves `undefined` as it was. */
+function toFields(visit: EditedServiceVisit, timeZone: string) {
+  const { date, time } = visit;
+  return {
+    occurredAt: toInstant({ date, time: time ?? START_OF_DAY }, timeZone),
+    hasTime: time !== undefined,
+    shop: visit.shop || null,
+    address: visit.address || null,
+    notes: visit.notes || null,
+    laborCost: visit.laborCost ?? null,
+  };
+}
+
+function toItems(items: readonly NewServiceItem[], getName: GetName) {
+  return items.map(({ service, positions, detail, cost }, order) => ({
+    order,
+    ...(typeof service === 'object'
+      ? { createdGroup: service.group, createdName: getName(service) }
+      : { service }),
+    positions,
+    detail: detail || null,
+    cost,
+  }));
 }
 
 function toServiceVisit(row: VisitRow, car: Car): ServiceVisit {
