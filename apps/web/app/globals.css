@@ -44,7 +44,7 @@
   --color-highlight: #f2b61f;
   --color-on-highlight: #14191a;
 
-  --color-blueprint: light-dark(#1f5597, #132c50);
+  --color-blueprint: light-dark(#2b64a9, #132c50);
   --color-clipboard: light-dark(#a87b50, #44311f);
   --color-clip: light-dark(#c3cbce, #7c878c);
   --color-clip-shade: light-dark(#8b979b, #566167);
@@ -236,13 +236,13 @@
 @utility on-blueprint {
   --color-ground: var(--color-blueprint);
   --color-ink: #ffffff;
-  --color-muted: light-dark(#d3e0f1, #b4c6df);
-  --color-placeholder: light-dark(#d3e0f1, #b4c6df);
+  --color-muted: light-dark(#dee8f5, #b4c6df);
+  --color-placeholder: light-dark(#dee8f5, #b4c6df);
   --color-edge: light-dark(#a9c2e2, #6f8db5);
   --color-rule: rgb(255 255 255 / 0.22);
   --color-fill: rgb(255 255 255 / 0.13);
   --color-disabled: light-dark(#5f6f83, #39465a);
-  --color-danger: #ffbdb7;
+  --color-danger: light-dark(#ffd9d5, #ffbdb7);
   background: var(--color-ground);
   color: var(--color-ink);
 }
