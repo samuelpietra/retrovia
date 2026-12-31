@@ -419,6 +419,35 @@
         ]
       }
     },
+    "/created-services": {
+      "get": {
+        "description": "Logging a visit with a new name creates one. There is no other way.",
+        "operationId": "listCreatedServices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every service, the first one created first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SavedService"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          }
+        },
+        "summary": "List the services that the person created",
+        "tags": [
+          "CreatedServices"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "checkHealth",
@@ -456,6 +485,153 @@
         "summary": "Check that the API can reach its database",
         "tags": [
           "Health"
+        ]
+      }
+    },
+    "/cars/{carId}/service-visits": {
+      "post": {
+        "description": "It also saves the services that the person created in it. Either everything is saved or nothing is.",
+        "operationId": "addServiceVisit",
+        "parameters": [
+          {
+            "name": "carId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewServiceVisit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The visit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceVisit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          },
+          "403": {
+            "description": "The request came from another site."
+          },
+          "404": {
+            "description": "There is no such car, or it belongs to someone else."
+          },
+          "422": {
+            "description": "A field is missing or breaks a rule.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Log a visit to the shop",
+        "tags": [
+          "ServiceVisits"
+        ]
+      },
+      "get": {
+        "operationId": "listServiceVisits",
+        "parameters": [
+          {
+            "name": "carId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Every visit, the newest day first. On the same day, the highest odometer first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ServiceVisit"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          },
+          "404": {
+            "description": "There is no such car, or it belongs to someone else."
+          }
+        },
+        "summary": "List the visits of a car",
+        "tags": [
+          "ServiceVisits"
+        ]
+      }
+    },
+    "/cars/{carId}/service-visits/{id}": {
+      "get": {
+        "operationId": "getServiceVisit",
+        "parameters": [
+          {
+            "name": "carId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The visit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceVisit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          },
+          "404": {
+            "description": "There is no such visit in this car, or the car belongs to someone else."
+          }
+        },
+        "summary": "Open a visit",
+        "tags": [
+          "ServiceVisits"
         ]
       }
     },
@@ -1042,6 +1218,61 @@
           "id": "019b6c1e-7a40-7cc3-9f0e-2d5b8a1c4e6f"
         }
       },
+      "SavedService": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/ServiceGroup"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "split": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Split"
+              }
+            ]
+          }
+        },
+        "required": [
+          "group",
+          "name",
+          "split"
+        ],
+        "additionalProperties": false,
+        "description": "`split` is how the part splits across the car, from the last time a position was given.",
+        "example": {
+          "group": "other",
+          "name": "Para-choque",
+          "split": "axle"
+        }
+      },
+      "ServiceGroup": {
+        "type": "string",
+        "enum": [
+          "engine",
+          "brakes",
+          "tires",
+          "suspension_and_steering",
+          "transmission_and_clutch",
+          "cooling_and_ac",
+          "electrical",
+          "other"
+        ]
+      },
+      "Split": {
+        "type": "string",
+        "enum": [
+          "axle",
+          "side",
+          "corner"
+        ]
+      },
       "HealthResponse": {
         "type": "object",
         "properties": {
@@ -1064,6 +1295,387 @@
           "status",
           "database"
         ]
+      },
+      "NewServiceVisit": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "odometer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999999
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "kilometer",
+                  "mile"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "shop": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^[\\P{Cc}\\n]*$"
+          },
+          "laborCost": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 999999999,
+            "multipleOf": 0.001
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Service"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "group": {
+                          "$ref": "#/components/schemas/ServiceGroup"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40,
+                          "pattern": "^\\P{Cc}*$"
+                        }
+                      },
+                      "required": [
+                        "group",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "positions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Position"
+                  }
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "pattern": "^\\P{Cc}*$"
+                },
+                "cost": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 999999999,
+                  "multipleOf": 0.001
+                }
+              },
+              "required": [
+                "service",
+                "positions"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "date",
+          "timeZone",
+          "odometer",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Leave out what nobody knows, such as `time` or a `cost`: a cost of zero means free. `date` and `time` are what a clock in `timeZone` showed. A `service` is a ready-made one, or the group and the name of one that the person created. The same service only repeats in other `positions`.",
+        "example": {
+          "date": "2026-12-22",
+          "time": "14:30",
+          "timeZone": "America/Sao_Paulo",
+          "odometer": {
+            "value": 88104,
+            "unit": "kilometer"
+          },
+          "shop": "Oficina do Beto",
+          "address": "Rua dos Mecânicos, 120",
+          "notes": "Check the brakes next time",
+          "laborCost": 180,
+          "items": [
+            {
+              "service": "tires",
+              "positions": [
+                "rear_left"
+              ],
+              "detail": "Pirelli 195/55 R15",
+              "cost": 520
+            },
+            {
+              "service": {
+                "group": "other",
+                "name": "Para-choque"
+              },
+              "positions": [
+                "front"
+              ],
+              "detail": "Paint",
+              "cost": 0
+            }
+          ]
+        }
+      },
+      "Service": {
+        "type": "string",
+        "enum": [
+          "oil_change",
+          "air_filter",
+          "fuel_filter",
+          "spark_plugs",
+          "timing_belt",
+          "drive_belt",
+          "brake_pads",
+          "brake_discs",
+          "brake_shoes",
+          "brake_fluid",
+          "tires",
+          "tire_rotation",
+          "wheel_alignment",
+          "wheel_balancing",
+          "shock_absorbers",
+          "control_arms",
+          "steering",
+          "transmission_fluid",
+          "clutch",
+          "coolant",
+          "water_pump",
+          "radiator",
+          "thermostat",
+          "cabin_air_filter",
+          "ac_recharge",
+          "battery",
+          "light_bulbs",
+          "alternator",
+          "starter_motor",
+          "wiper_blades",
+          "exhaust"
+        ]
+      },
+      "Position": {
+        "type": "string",
+        "enum": [
+          "spare",
+          "front",
+          "rear",
+          "left",
+          "right",
+          "front_left",
+          "front_right",
+          "rear_left",
+          "rear_right"
+        ]
+      },
+      "ServiceVisit": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "time": {
+            "nullable": true,
+            "type": "string"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "odometer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999999
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "kilometer",
+                  "mile"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "shop": {
+            "nullable": true,
+            "type": "string"
+          },
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "notes": {
+            "nullable": true,
+            "type": "string"
+          },
+          "laborCost": {
+            "nullable": true,
+            "type": "number"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Service"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "group": {
+                          "$ref": "#/components/schemas/ServiceGroup"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40,
+                          "pattern": "^\\P{Cc}*$"
+                        }
+                      },
+                      "required": [
+                        "group",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "positions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Position"
+                  }
+                },
+                "detail": {
+                  "nullable": true,
+                  "type": "string"
+                },
+                "cost": {
+                  "nullable": true,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "service",
+                "positions",
+                "detail",
+                "cost"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "total": {
+            "nullable": true,
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "time",
+          "timeZone",
+          "odometer",
+          "shop",
+          "address",
+          "notes",
+          "laborCost",
+          "items",
+          "id",
+          "total"
+        ],
+        "additionalProperties": false,
+        "description": "`date` and `time` are already in the time zone of the visit, and `odometer` in the unit of the car. There is nothing left to convert. What is `null` was not given. `total` is the sum of the costs that are known.",
+        "example": {
+          "date": "2026-12-22",
+          "time": "14:30",
+          "timeZone": "America/Sao_Paulo",
+          "odometer": {
+            "value": 88104,
+            "unit": "kilometer"
+          },
+          "shop": "Oficina do Beto",
+          "address": "Rua dos Mecânicos, 120",
+          "notes": "Check the brakes next time",
+          "laborCost": 180,
+          "items": [
+            {
+              "service": "tires",
+              "positions": [
+                "rear_left"
+              ],
+              "detail": "Pirelli 195/55 R15",
+              "cost": 520
+            },
+            {
+              "service": {
+                "group": "other",
+                "name": "Para-choque"
+              },
+              "positions": [
+                "front"
+              ],
+              "detail": "Paint",
+              "cost": 0
+            }
+          ],
+          "id": "019b6c1e-7a40-7cc3-9f0e-2d5b8a1c4e6f",
+          "total": 700
+        }
       },
       "SessionResponse": {
         "type": "object",
