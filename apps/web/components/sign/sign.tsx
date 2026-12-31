@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { cn } from '@/lib/utils';
 
 const signVariants = cva('p-1.25 text-on-solid', {
   variants: {
@@ -13,6 +14,8 @@ const signVariants = cva('p-1.25 text-on-solid', {
 });
 
 type SignProps = {
+  /** One of the items of a screen, instead of its title. */
+  small?: boolean;
   kind: NonNullable<VariantProps<typeof signVariants>['kind']>;
   title: string;
   subtitle?: string;
@@ -20,14 +23,21 @@ type SignProps = {
   end?: ReactNode;
 };
 
-export function Sign({ kind, title, subtitle, start, end }: SignProps) {
+export function Sign({ small, kind, title, subtitle, start, end }: SignProps) {
+  const Title = small ? 'h2' : 'h1';
+
   return (
     <header className={signVariants({ kind })}>
       <div className="rounded-sign border border-on-solid">
         <div className="mx-auto max-w-157 px-3.5">
-          <h1 className="pt-5 pb-1 text-sign font-semibold tracking-tight">
+          <Title
+            className={cn(
+              'font-semibold tracking-tight',
+              small ? 'pt-3.5 text-step' : 'pt-5 pb-1 text-sign',
+            )}
+          >
             {title}
-          </h1>
+          </Title>
           {subtitle ? <p className="pb-2 text-body">{subtitle}</p> : null}
           {start || end ? (
             <div className="flex min-h-touch items-center justify-between gap-4 border-t-2 border-on-solid font-semibold">

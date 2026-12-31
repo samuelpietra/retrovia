@@ -3,7 +3,7 @@
 import { useImperativeHandle, useRef, type ComponentProps } from 'react';
 import { mdiCloseCircle } from '@mdi/js';
 import { cn } from '@/lib/utils';
-import { useFieldControl } from '../hooks/use-field';
+import { useBoxed, useFieldControl } from '../hooks/use-field';
 import { Icon } from '../icon';
 
 /** Pass both to get a button that empties the field. */
@@ -22,11 +22,12 @@ export function Input({
   className,
   onClear,
   clearLabel,
-  clearClassName = '-end-3',
+  clearClassName,
   // A blank placeholder lets CSS tell an empty field from a filled one.
   placeholder = ' ',
   ...props
 }: InputProps) {
+  const boxed = useBoxed();
   const input = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => input.current as HTMLInputElement);
 
@@ -36,9 +37,10 @@ export function Input({
         ref={input}
         placeholder={placeholder}
         className={cn(
-          'peer min-h-touch w-full rounded-none border-b-2 border-edge pt-2 pb-1 text-control text-ellipsis',
-          'placeholder:text-placeholder focus:border-ink focus-visible:outline-none aria-invalid:border-danger',
-          'disabled:border-rule disabled:text-muted',
+          'peer w-full rounded-none text-ellipsis placeholder:text-placeholder focus-visible:outline-none disabled:text-muted',
+          boxed
+            ? 'min-h-10 pt-1 font-semibold'
+            : 'min-h-touch border-b-2 border-edge pt-2 pb-1 focus:border-ink disabled:border-rule aria-invalid:border-danger',
           onClear && 'pe-10',
           className,
         )}
@@ -58,8 +60,9 @@ export function Input({
             input.current?.focus();
           }}
           className={cn(
-            'absolute top-0 grid size-touch place-items-center text-muted peer-placeholder-shown:hidden peer-disabled:hidden hover:text-ink',
-            clearClassName,
+            'absolute grid size-touch place-items-center text-muted peer-placeholder-shown:hidden peer-disabled:hidden hover:text-ink',
+            boxed ? '-top-1 group-not-focus-within/cell:hidden' : 'top-0',
+            clearClassName ?? (boxed ? '-end-2.5' : '-end-3'),
           )}
         >
           <Icon path={mdiCloseCircle} className="size-5" />

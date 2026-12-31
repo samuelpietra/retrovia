@@ -305,6 +305,120 @@
         ]
       }
     },
+    "/cars": {
+      "post": {
+        "operationId": "addCar",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewCar"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The car, which now belongs to the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Car"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          },
+          "403": {
+            "description": "The request came from another site."
+          },
+          "422": {
+            "description": "A field is missing or breaks a rule.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Add a car",
+        "tags": [
+          "Cars"
+        ]
+      },
+      "get": {
+        "operationId": "listCars",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Every car, the first one added first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Car"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          }
+        },
+        "summary": "List the cars of the person",
+        "tags": [
+          "Cars"
+        ]
+      }
+    },
+    "/cars/{id}": {
+      "get": {
+        "operationId": "getCar",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The car.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Car"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          },
+          "404": {
+            "description": "There is no such car, or it belongs to someone else."
+          }
+        },
+        "summary": "Open a car",
+        "tags": [
+          "Cars"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "checkHealth",
@@ -525,6 +639,408 @@
         "required": [
           "signedIn"
         ]
+      },
+      "NewCar": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 60,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "yearBuilt": {
+            "type": "integer",
+            "minimum": 1886,
+            "maximum": 9007199254740991
+          },
+          "modelYear": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "plate": {
+            "type": "string",
+            "maxLength": 15,
+            "allOf": [
+              {
+                "type": "string",
+                "pattern": "^\\P{Cc}*$"
+              },
+              {
+                "type": "string",
+                "pattern": "^$|[\\p{L}\\p{N}]"
+              }
+            ]
+          },
+          "odometer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999999
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "kilometer",
+                  "mile"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "fuel": {
+            "type": "string",
+            "enum": [
+              "gasoline",
+              "ethanol",
+              "flex",
+              "diesel"
+            ]
+          },
+          "distanceUnit": {
+            "type": "string",
+            "enum": [
+              "kilometer",
+              "mile"
+            ]
+          },
+          "volumeUnit": {
+            "type": "string",
+            "enum": [
+              "liter",
+              "gallon"
+            ]
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "yearBuilt",
+          "modelYear",
+          "odometer",
+          "fuel",
+          "distanceUnit",
+          "volumeUnit",
+          "currency"
+        ],
+        "additionalProperties": false,
+        "description": "`distanceUnit` is only how to show distances: `odometer` has its own `unit`. `modelYear` is `yearBuilt` or the next one. A plate needs a letter or a number.",
+        "example": {
+          "make": "Volkswagen",
+          "model": "Fox",
+          "version": "Connect 1.6 MSI",
+          "yearBuilt": 2017,
+          "modelYear": 2018,
+          "plate": "RTV1A23",
+          "odometer": {
+            "value": 88104,
+            "unit": "kilometer"
+          },
+          "fuel": "flex",
+          "distanceUnit": "kilometer",
+          "volumeUnit": "liter",
+          "currency": "BRL"
+        }
+      },
+      "Currency": {
+        "type": "string",
+        "enum": [
+          "AED",
+          "AFN",
+          "ALL",
+          "AMD",
+          "AOA",
+          "ARS",
+          "AUD",
+          "AWG",
+          "AZN",
+          "BAM",
+          "BBD",
+          "BDT",
+          "BHD",
+          "BIF",
+          "BMD",
+          "BND",
+          "BOB",
+          "BRL",
+          "BSD",
+          "BTN",
+          "BWP",
+          "BYN",
+          "BZD",
+          "CAD",
+          "CDF",
+          "CHF",
+          "CLP",
+          "CNY",
+          "COP",
+          "CRC",
+          "CUP",
+          "CVE",
+          "CZK",
+          "DJF",
+          "DKK",
+          "DOP",
+          "DZD",
+          "EGP",
+          "ERN",
+          "ETB",
+          "EUR",
+          "FJD",
+          "FKP",
+          "GBP",
+          "GEL",
+          "GHS",
+          "GIP",
+          "GMD",
+          "GNF",
+          "GTQ",
+          "GYD",
+          "HKD",
+          "HNL",
+          "HTG",
+          "HUF",
+          "IDR",
+          "ILS",
+          "INR",
+          "IQD",
+          "IRR",
+          "ISK",
+          "JMD",
+          "JOD",
+          "JPY",
+          "KES",
+          "KGS",
+          "KHR",
+          "KMF",
+          "KPW",
+          "KRW",
+          "KWD",
+          "KYD",
+          "KZT",
+          "LAK",
+          "LBP",
+          "LKR",
+          "LRD",
+          "LSL",
+          "LYD",
+          "MAD",
+          "MDL",
+          "MGA",
+          "MKD",
+          "MMK",
+          "MNT",
+          "MOP",
+          "MRU",
+          "MUR",
+          "MVR",
+          "MWK",
+          "MXN",
+          "MYR",
+          "MZN",
+          "NAD",
+          "NGN",
+          "NIO",
+          "NOK",
+          "NPR",
+          "NZD",
+          "OMR",
+          "PAB",
+          "PEN",
+          "PGK",
+          "PHP",
+          "PKR",
+          "PLN",
+          "PYG",
+          "QAR",
+          "RON",
+          "RSD",
+          "RUB",
+          "RWF",
+          "SAR",
+          "SBD",
+          "SCR",
+          "SDG",
+          "SEK",
+          "SGD",
+          "SHP",
+          "SLE",
+          "SOS",
+          "SRD",
+          "SSP",
+          "STN",
+          "SYP",
+          "SZL",
+          "THB",
+          "TJS",
+          "TMT",
+          "TND",
+          "TOP",
+          "TRY",
+          "TTD",
+          "TWD",
+          "TZS",
+          "UAH",
+          "UGX",
+          "USD",
+          "UYU",
+          "UZS",
+          "VES",
+          "VND",
+          "VUV",
+          "WST",
+          "XAF",
+          "XCD",
+          "XCG",
+          "XOF",
+          "XPF",
+          "YER",
+          "ZAR",
+          "ZMW",
+          "ZWG"
+        ]
+      },
+      "Car": {
+        "type": "object",
+        "properties": {
+          "make": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "version": {
+            "nullable": true,
+            "type": "string"
+          },
+          "yearBuilt": {
+            "type": "integer",
+            "minimum": 1886,
+            "maximum": 9007199254740991
+          },
+          "modelYear": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "plate": {
+            "nullable": true,
+            "type": "string"
+          },
+          "odometer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999999
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "kilometer",
+                  "mile"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "fuel": {
+            "type": "string",
+            "enum": [
+              "gasoline",
+              "ethanol",
+              "flex",
+              "diesel"
+            ]
+          },
+          "distanceUnit": {
+            "type": "string",
+            "enum": [
+              "kilometer",
+              "mile"
+            ]
+          },
+          "volumeUnit": {
+            "type": "string",
+            "enum": [
+              "liter",
+              "gallon"
+            ]
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "make",
+          "model",
+          "version",
+          "yearBuilt",
+          "modelYear",
+          "plate",
+          "odometer",
+          "fuel",
+          "distanceUnit",
+          "volumeUnit",
+          "currency",
+          "id"
+        ],
+        "additionalProperties": false,
+        "description": "`odometer` is already in the `distanceUnit` of the car. There is nothing left to convert.",
+        "example": {
+          "make": "Volkswagen",
+          "model": "Fox",
+          "version": "Connect 1.6 MSI",
+          "yearBuilt": 2017,
+          "modelYear": 2018,
+          "plate": "RTV1A23",
+          "odometer": {
+            "value": 88104,
+            "unit": "kilometer"
+          },
+          "fuel": "flex",
+          "distanceUnit": "kilometer",
+          "volumeUnit": "liter",
+          "currency": "BRL",
+          "id": "019b6c1e-7a40-7cc3-9f0e-2d5b8a1c4e6f"
+        }
       },
       "HealthResponse": {
         "type": "object",

@@ -25,6 +25,7 @@ model User {
 
   accounts Account[]
   sessions Session[]
+  cars     Car[]
 }
 
 /// A way for a person to sign in. Today, only the password.
@@ -84,4 +85,53 @@ model Verification {
   updatedAt  DateTime @updatedAt
 
   @@index([identifier])
+}
+
+/// A car and what stays true about it. All its history points here, never to a person.
+/// See docs/adr/0014-car-history.md.
+model Car {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  /// Handing the car over changes only this.
+  ownerId      String       @db.Uuid
+  make         String
+  model        String
+  version      String?
+  yearBuilt    Int
+  modelYear    Int
+  /// Two accounts can have the same one.
+  plate        String?
+  /// Always in kilometers, also for a car in miles. The point is a decimal one:
+  /// 50 km is 50.000, fifty. The 3 places are for miles: 50,000 mi is 80467.200,
+  /// and in whole kilometers the distance between two readings can be a mile off.
+  /// See docs/adr/0015-money-and-units.md.
+  odometerKm   Decimal      @db.Decimal(12, 3)
+  fuel         Fuel
+  /// How to show distances. It says nothing about `odometerKm`.
+  distanceUnit DistanceUnit
+  volumeUnit   VolumeUnit
+  /// The ISO 4217 code of the currency its costs are in.
+  currency     String       @db.Char(3)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+}
+
+enum Fuel {
+  gasoline
+  ethanol
+  flex
+  diesel
+}
+
+enum DistanceUnit {
+  kilometer
+  mile
+}
+
+enum VolumeUnit {
+  liter
+  gallon
 }

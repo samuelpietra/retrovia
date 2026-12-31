@@ -24,6 +24,10 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 | -------------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
 | ![New visit form](docs/design/new-visit.png) | ![New fill-up form](docs/design/new-fill-up.png) | ![Settings screen](docs/design/settings.png) |
 
+| First car                                | First car, dark theme                               | Cars                                  |
+| ---------------------------------------- | --------------------------------------------------- | ------------------------------------- |
+| ![New car form](docs/design/new-car.png) | ![New car form, dark](docs/design/new-car-dark.png) | ![List of cars](docs/design/cars.png) |
+
 ## Signature
 
 **The sign.** Every screen of the signed-in app opens with a street sign: full width, square corners, a thin white line inside the edge, white text. The way back is on the left of its lower band. What changes the screen, such as Edit or Settings, is on the right. Its color says what kind of screen this is:
@@ -48,6 +52,14 @@ The error page is the only one that brings the highway to someone who is signed 
 - From 2400 px wide and 1250 px tall, all of it is 50% larger. On a 3440 px monitor, the form grows from 380 to 570 px.
 - The `on-asphalt` class gives the generic components their colors on the road. The asphalt is dark enough for a light red to be read on it, at 4.5:1 or more. The main action is yellow.
 
+**The blueprint.** What describes the car itself, starting with adding it, is a sheet of blueprint on a clipboard: white lines on blue, on graph paper. So each part of the app has its own language: the road to come in, the signs to look at what was logged, the blueprint for the car.
+
+- A quarter of a car sits behind the name, dashed. Each field that is right traces its part, and the plate gets the person's own. It is the reward for filling in the form, so it never holds anyone back.
+- Every line of the drawing is white. The only other color is the yellow of the main action. The car is nobody's: it has no badge and doesn't change with the make.
+- The form is a table. A cell never grows: an error takes the place of the empty value, or of the label when there is a value.
+- From 640 px wide, the clipboard is in a workshop, where the road of the signed-out screens ends: it shows through the open gate. The workshop is out of focus and faded to 55%, so the form comes first. It doesn't move with the page, and a phone doesn't show it.
+- The `on-blueprint` class gives the generic components their colors, as `on-asphalt` does on the road. On a large monitor it grows with the same `highway-scale`.
+
 **The ticket.** A record in a list is a torn-off ticket: a dashed line before the odometer, a notch at each end of it and a U cut on the right with an arrow. The tint gives the type: green for service, blue for fill-up, orange for tow, at 13% over the background.
 
 **The warning signs.** A red octagon is overdue and a yellow diamond is due soon. The shape carries the meaning, so it works without color.
@@ -58,7 +70,7 @@ The error page is the only one that brings the highway to someone who is signed 
 - Gradients, glows, shadows, glass, cards inside cards.
 - Small capitals above titles, decorative numbering, badges without a real state, sparkle icons.
 - Red for anything other than an error, something overdue, signing out or deleting.
-- Drawn cars, road textures or more street elements than the ones above. The highway stays outside, on the signed-out screens and the error page.
+- Drawn cars, except the one in the blueprint, road textures or more street elements than the ones above. The highway stays outside, on the signed-out screens and the error page, and behind the gate of the workshop.
 - A subtitle that repeats what the screen already shows.
 
 ## Tokens
@@ -99,9 +111,9 @@ They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weig
 
 A request takes time, and nobody should be able to act twice in the meantime.
 
-- **Filling in a form.** The button stays grey and disabled until every required field is right, so each error has to show up when the person leaves the field. A text field can have a clear button, turned on with `onClear`. Tab skips it.
+- **Filling in a form.** The button stays grey and disabled until every required field is right, so each error has to show up when the person leaves the field. Passing through an empty field isn't an error. When a form has many fields, the grey button can still be tapped: it shows what is missing and goes to the first one. A text field can have a clear button, turned on with `onClear`. Tab skips it.
 - **Saving a form.** Everything that can be tapped is off: the fields, the text buttons and the way out. The button turns grey, shows a spinner and says what is happening. It keeps the focus.
-- **Loading a whole screen.** Not decided yet.
+- **Loading a whole screen.** Blank for the first second, so a quick answer doesn't make it blink, and then a spinner.
 
 ## When something breaks
 
@@ -130,7 +142,7 @@ Underneath, Radix builds the second on the first. A ready-made confirmation, wit
 
 ## Motion
 
-Little and short, and only to answer what the person did. A dialog takes under 300 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record. The lane dashes move once the answer lets the person drive on.
+Little and short, and only to answer what the person did. A dialog takes under 300 ms and a screen change 240 ms. The odometer rolls for up to 1.2 s when the app opens and after a new record. The lane dashes move once the answer lets the person drive on. A part of the blueprint is traced in 600 ms, the only movement that isn't of position, opacity or color.
 
 All of it is CSS. [Motion](https://motion.dev) comes in, with an ADR, on the first screen that needs dragging, a list that rearranges itself, or a movement that changes course halfway. With its basic features it adds 41 KB to a page, measured with version 15.0.3.
 
