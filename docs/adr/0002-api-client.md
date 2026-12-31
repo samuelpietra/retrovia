@@ -10,7 +10,7 @@ The API and the web app are both in TypeScript, but they talk over HTTP, where t
 
 - **The API's docs are the contract.** `apps/api/openapi.json` is committed, and a test fails when it differs from the routes. A change to the API shows up in the diff.
 - **[Orval](https://orval.dev) generates** the types and the React Query hooks from that file. The result is committed, and CI fails when it is out of date.
-- **[React Query](https://tanstack.com/query/v5/docs/framework/react/overview) caches the signed-in area.** The public page can use the Next.js server cache. The same data never sits in both.
+- **[React Query](https://tanstack.com/query/v5/docs/framework/react/overview) caches the signed-in area.** The Next.js server cache isn't used for a person's records. The same data never sits in both.
 - **One list says what each action makes outdated**, `apps/web/lib/api/invalidations.ts`. Generating the client fails when an action is not there, even if the answer is "nothing".
 - **An answer is fresh for one minute.** The [React Query docs](https://tanstack.com/query/v5/docs/framework/react/guides/advanced-ssr) suggest it as a start for Next.js. An action that changes the data doesn't wait for it.
 - **A refused request is not repeated.** React Query tries any failure [three more times](https://tanstack.com/query/v5/docs/framework/react/guides/query-retries). That helps when the API breaks, but a `401` or a `404` would only take seconds longer to show.
