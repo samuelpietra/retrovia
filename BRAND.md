@@ -31,7 +31,7 @@ Direct. Say what happened and what to do next, in as few words as that takes.
 | Instead of                                             | Write                                                                       |
 | ------------------------------------------------------ | --------------------------------------------------------------------------- |
 | Hmm, can you take another look at the odometer?        | You had already logged 88,104 km on Dec 22. Check the odometer or the date. |
-| Red light for the brake fluid!                         | Brake fluid. Was due Dec 1, 2026                                            |
+| Red light for the brake fluid!                         | Brake fluid. Was due Dec 01, 2026                                           |
 | Sorry to see you go. We can't bring your history back. | This permanently erases your car and its history. It can't be undone.       |
 
 - **Never blame the person.** Describe the problem, not who caused it.

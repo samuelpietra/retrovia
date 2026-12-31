@@ -107,7 +107,7 @@ X1 and X2 at B3, to A1. A signed link is enough by itself: whoever has it opens 
 
 ### T3. The PDF carries something that it doesn't show
 
-X2 at B2, to A1, A2 and A3. The sheet shows a date and a cost, but the data behind it also has the notes, the shop or the owner's id. A PDF also has properties that nobody sees on the page, such as its author, its title and when it was made, with the time zone.
+X2 at B2, to A1, A2 and A3. The sheet shows a date and a cost, but the data behind it also has the notes, the shop's address or the owner's id. A PDF also has properties that nobody sees on the page, such as its author, its title and when it was made, with the time zone.
 
 - The PDF has its own answer, which **names each field it has**. It never starts from the private answer and takes fields out, because a new field would then go to strangers on the day it is created.
 - Its properties and the name of the file are chosen too: no person, plate or id, and the time in UTC. [ADR 16](adr/0016-date-and-time-zone.md) already keeps the name of the time zone away from a buyer.
@@ -129,19 +129,20 @@ X4 to the buyer's records, and the buyer to A1 and A2. The history goes with the
 
 X2 at B2, to A2 and A3. No single record says it, but many together do. Researchers found home addresses [in the anonymous heatmap of Strava](https://www.malwarebytes.com/blog/news/2023/06/strava-heatmap-loophole-may-reveal-users-home-addresses) this way. Here it would be the shop, its address and the hour of each visit. The plate ties all of it to a car that anyone can recognize on the street, and the owner of the project decided on 2026-12-31 that it shows: without it, the history could be of any car of that model. So the fields that say where the person goes matter more.
 
-#25 promises each service with its date, odometer and cost. The plate is decided, and the rest is a recommendation, with the shop still for the **owner to decide**:
+#25 promises each service with its date, odometer and cost. The plate and the shop are decided, and the rest is a recommendation:
 
-| Field                                           | Recommendation | Why                                                                                              |
-| ----------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------ |
-| Make, model, version, years, current odometer   | Show           | A buyer needs to know which car it is, and they don't identify a person                          |
-| Type of each service                            | Show           | It is the history                                                                                |
-| Detail of a service, and the name of an "other" | Show           | "5W-30 oil" is useful, but it is free text: the owner sees the PDF before sending it             |
-| Plate                                           | Show, decided  | A buyer has to know which car it is. It is optional in the app and required only to make the PDF |
-| Shop and its address                            | Hide           | They say where the person lives                                                                  |
-| Time of day                                     | Hide           | The date is enough                                                                               |
-| Notes                                           | Hide           | People write them for themselves                                                                 |
-| Fill-ups                                        | Hide           | They show a routine, and #25 only promises services                                              |
-| Name, email or photo of the owner               | Hide           | The buyer already knows who sent the PDF                                                         |
+| Field                                           | Recommendation | Why                                                                                                              |
+| ----------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Make, model, version, years, current odometer   | Show           | A buyer needs to know which car it is, and they don't identify a person                                          |
+| Type of each service                            | Show           | It is the history                                                                                                |
+| Detail of a service, and the name of an "other" | Show           | "5W-30 oil" is useful, but it is free text: the owner sees the PDF before sending it                             |
+| Plate                                           | Show, decided  | A buyer has to know which car it is. It is optional in the app and required only to make the PDF                 |
+| Name of the shop                                | Show, decided  | A buyer, or their mechanic, can call it and confirm the service. It gives away an area, so the address stays out |
+| Address of the shop                             | Hide, decided  | It says where the person goes, and takes too much room on the sheet                                              |
+| Time of day                                     | Hide           | The date is enough                                                                                               |
+| Notes                                           | Hide           | People write them for themselves                                                                                 |
+| Fill-ups                                        | Hide           | They show a routine, and #25 only promises services                                                              |
+| Name, email or photo of the owner               | Hide           | The buyer already knows who sent the PDF                                                                         |
 
 ### T7. A file isn't what it says it is
 
