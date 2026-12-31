@@ -20,11 +20,15 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 | ------------------------------------------ | ----------------------------------------------------------- |
 | ![Sign-up screen](docs/design/sign-up.png) | ![Sign-up on a computer](docs/design/sign-up-wide-dark.png) |
 
-| New visit                                    | New fill-up                                      | Settings                                     |
-| -------------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
-| ![New visit form](docs/design/new-visit.png) | ![New fill-up form](docs/design/new-fill-up.png) | ![Settings screen](docs/design/settings.png) |
+| New visit: when                                 | What was done                                            | One service                                           | Summary                                                 |
+| ----------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
+| ![New visit, step 1](docs/design/new-visit.png) | ![New visit, step 2](docs/design/new-visit-services.png) | ![Sheet of a service](docs/design/new-visit-item.png) | ![New visit, step 3](docs/design/new-visit-summary.png) |
 
-| First car                                | First car, dark theme                               | Cars                                  |
+| What was done, dark theme                                           | New fill-up                                      | Settings                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------------- |
+| ![New visit, step 2, dark](docs/design/new-visit-services-dark.png) | ![New fill-up form](docs/design/new-fill-up.png) | ![Settings screen](docs/design/settings.png) |
+
+| First car                                | First car, dark theme                               | Cars, after saving a visit            |
 | ---------------------------------------- | --------------------------------------------------- | ------------------------------------- |
 | ![New car form](docs/design/new-car.png) | ![New car form, dark](docs/design/new-car-dark.png) | ![List of cars](docs/design/cars.png) |
 
@@ -38,6 +42,8 @@ These screens are approved. The ticket that builds a screen follows its drawing.
 | Blue  | `sign-list`     | Lists, such as the history |
 | Brown | `sign-record`   | One record, or its form    |
 | Grey  | `sign-settings` | Settings                   |
+
+The sign of a record has an icon before the title, which says its type.
 
 **The highway.** Someone who is signed out is still on the way in, so these screens leave the quiet of the rest of the app. The person drives towards a gantry: the green sign says where they are, the blue one is the exit to the other screen, and the form is on the asphalt. The sun, or the moon in the dark theme, sits at the end of the road, between the posts. Nothing moves while a request is on its way: the person only drives on when the answer lets them.
 
@@ -132,14 +138,37 @@ The error page only takes over when nothing is left to show: the code of the scr
 - **What fits on the screen stays on the screen.** No three-dot menu for a few actions, or for one that people use often: it adds a tap and hides what they can do. The [Nielsen Norman Group](https://www.nngroup.com/articles/contextual-menus-guidelines/) recommends the same, and keeps these menus for secondary actions.
 - **An item that opens has an arrow.** Without it, nobody knows that they can tap. Edit and remove are inside, so the item needs no buttons of its own.
 - **Buttons are in a stack or in a row, never both.** On a sheet with a form they are a stack of two: the main one on top, filled, and the way out under it, with an outline and the same size. [Apple](https://developer.apple.com/design/human-interface-guidelines/alerts.md) orders a stack this way. An action that removes stays apart from them, in red, next to the title, so nobody taps it by mistake.
+- **The way out of a sheet is always the same button**: with an outline, as wide as the sheet, at the bottom. It doesn't matter if the sheet has a list, a form or a question. What the person chooses from is a line, and what they do is a button. One that discards or signs out is filled in red.
+- **A sheet that came from another goes back to it.** Its way out says "Back", and the list opens as it was left, with the text of the search.
 - **An action on a thing has an icon and a text.** The thing is the screen, a record, an item or a file: Back, Edit, Settings, Sign out, Remove, Undo. The same action always has the same icon.
 - **An action on a field has only an underlined text**, next to that field: Show, Password tip, Select all. An icon there would compete with what the person is typing.
 - **A button with a background or an outline has only text.**
 - **Taking something out of a form that wasn't saved doesn't ask, it can be undone.** The item stays in its place, crossed out, with "Undo" next to it, and the total already leaves it out. So a person can also see what a visit costs without one service. Adding the same thing again takes its place, so undo never brings a second one. It goes away for good when they move on, and it is never saved. A List Apart has the reason in [Never Use a Warning When you Mean Undo](https://alistapart.com/article/neveruseawarning): people learn to say yes to a question without reading it.
 
+## Alerts
+
+One component, `Alert`, says what just happened or what deserves a look. It takes the full width under the sign and never covers anything.
+
+- Green says that it worked, and orange that something may be wrong. Red stays for errors, which show next to what caused them.
+- It can lead somewhere, with an arrow, such as the visit that was just saved.
+- It can go away by itself, and then a bar shows the time running out. It waits while someone points at it. Without a time it has no bar, and stays while it is true.
+- It never blocks the screen. What has to be answered is a [question](#confirming).
+
+## Forms in steps
+
+- Each step has one subject and one button. The sign says which step this is.
+- "Back", and the back button of the browser, go back one step and lose nothing. In the first one, they ask before discarding.
+- The last step starts with a summary of the others. A line of it opens its step, whose button is then "Done" and comes back.
+- A second tap right after the screen changes does nothing, because the next button is in the same place.
+- A field with a limit shows how much was typed from 75% of it.
+
+## What nobody knows
+
+A cost or a position left empty is written out, as "Not given". It never looks like a zero or like a service that has no position. A missing position is orange (`missing`), and a known one is green (`ticket-service`).
+
 ## Confirming
 
-Anything that deletes what was saved, or cannot be undone, asks first, in a dialog. The dialog says what will be lost, the button repeats the action, and focus starts on the way out.
+Anything that deletes what was saved, or cannot be undone, asks first, in a dialog. The dialog says what will be lost, the button repeats the action, and focus starts on the way out, which is the last button.
 
 There are two dialogs, because the web has two. The W3C keeps a role of its own, [`alertdialog`](https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/), for a modal that interrupts and asks for an answer, so a screen reader can announce it differently. Radix follows the same split, and so do we:
 
