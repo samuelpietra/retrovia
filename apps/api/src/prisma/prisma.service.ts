@@ -15,6 +15,9 @@ export class PrismaService
       adapter: new PrismaPg({
         connectionString: requireEnv('DATABASE_URL'),
         connectionTimeoutMillis: CONNECTION_TIMEOUT_MS,
+        // In any other zone, Prisma stores the wrong instant in a timestamptz.
+        // See docs/adr/0016-date-and-time-zone.md.
+        options: '-c timezone=UTC',
       }),
     });
   }

@@ -76,3 +76,21 @@ test('keeps one row when two requests send the same unique value', async () => {
   ]);
   expect(await getStoredSamples()).toEqual([sample]);
 });
+
+test('keeps the instant in a database that is not in UTC', async () => {
+  const prisma = app.get(PrismaService);
+  await prisma.$executeRaw`CREATE TABLE visit (at timestamptz NOT NULL)`;
+  await prisma.$executeRawUnsafe(
+    `DO $$ BEGIN EXECUTE format('ALTER DATABASE %I SET timezone TO %L', current_database(), 'America/Sao_Paulo'); END $$`,
+  );
+  // The zone of a database only reaches new connections.
+  await prisma.$disconnect();
+  const at = new Date('2026-12-31T17:30:00Z');
+
+  await prisma.$executeRaw`INSERT INTO visit VALUES (${at})`;
+
+  // As a number, because reading it back as a date hides the mistake.
+  expect(
+    await prisma.$queryRaw`SELECT at, extract(epoch FROM at)::float8 AS seconds FROM visit`,
+  ).toEqual([{ at, seconds: at.getTime() / 1000 }]);
+});
