@@ -619,6 +619,87 @@ export interface ServiceVisit {
   total: number | null;
 }
 
+export type EditedServiceVisitOdometerUnit =
+  (typeof EditedServiceVisitOdometerUnit)[keyof typeof EditedServiceVisitOdometerUnit];
+
+export const EditedServiceVisitOdometerUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type EditedServiceVisitOdometer = {
+  /**
+   * @minimum 0
+   * @maximum 9999999
+   */
+  value: number;
+  unit: EditedServiceVisitOdometerUnit;
+};
+
+export type EditedServiceVisitItemsItemService =
+  | Service
+  | {
+      group: ServiceGroup;
+      /**
+       * @minLength 1
+       * @maxLength 40
+       * @pattern ^\P{Cc}*$
+       */
+      name: string;
+    };
+
+export type EditedServiceVisitItemsItem = {
+  service: EditedServiceVisitItemsItemService;
+  /** @maxItems 9 */
+  positions: Position[];
+  /**
+   * @maxLength 60
+   * @pattern ^\P{Cc}*$
+   */
+  detail?: string;
+  /**
+   * @minimum 0
+   * @maximum 999999999
+   */
+  cost?: number;
+};
+
+/**
+ * The whole visit, as in `NewServiceVisit`: what is left out becomes unknown. There is no `timeZone`, because `date` and `time` stay in the one of the visit.
+ */
+export interface EditedServiceVisit {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  date: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  time?: string;
+  odometer: EditedServiceVisitOdometer;
+  /**
+   * @maxLength 80
+   * @pattern ^\P{Cc}*$
+   */
+  shop?: string;
+  /**
+   * @maxLength 120
+   * @pattern ^\P{Cc}*$
+   */
+  address?: string;
+  /**
+   * @maxLength 500
+   * @pattern ^[\P{Cc}\n]*$
+   */
+  notes?: string;
+  /**
+   * @maximum 999999999
+   * @exclusiveMinimum 0
+   */
+  laborCost?: number;
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  items: EditedServiceVisitItemsItem[];
+}
+
 export interface SessionResponse {
   email: string;
 }
@@ -2534,6 +2615,283 @@ export function useGetServiceVisit<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getEditServiceVisitUrl = (carId: string, id: string) => {
+  return `/cars/${carId}/service-visits/${id}`;
+};
+
+/**
+ * It replaces the whole visit, with its services, and keeps its time zone. Either everything is saved or nothing is.
+ * @summary Edit a visit
+ */
+export const editServiceVisit = async (
+  carId: string,
+  id: string,
+  editedServiceVisit: EditedServiceVisit,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<ServiceVisit> => {
+  return fetchApi<ServiceVisit>(getEditServiceVisitUrl(carId, id), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(editedServiceVisit),
+  });
+};
+
+export const getEditServiceVisitMutationKey = () =>
+  ['editServiceVisit'] as const;
+
+export const getEditServiceVisitMutationOptions = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  queryClient: QueryClient,
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof editServiceVisit>>,
+      TError,
+      EditServiceVisitMutationVariables,
+      TContext
+    >;
+    skipInvalidation?: boolean;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+): UseMutationOptions<
+  Awaited<ReturnType<typeof editServiceVisit>>,
+  TError,
+  EditServiceVisitMutationVariables,
+  TContext
+> => {
+  const mutationKey = getEditServiceVisitMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof editServiceVisit>>,
+    EditServiceVisitMutationVariables
+  > = (props) => {
+    const { carId, id, data } = props ?? {};
+
+    return editServiceVisit(carId, id, data, requestOptions);
+  };
+
+  const onSuccess = (
+    data: Awaited<ReturnType<typeof editServiceVisit>>,
+    variables: EditServiceVisitMutationVariables,
+    onMutateResult: TContext,
+    context: MutationFunctionContext,
+  ) => {
+    return Promise.all([
+      ...(options?.skipInvalidation
+        ? []
+        : [
+            queryClient.invalidateQueries({
+              predicate: (query) =>
+                [getListCarsQueryKey(), getListCreatedServicesQueryKey()].some(
+                  (queryKey) => matchQuery({ queryKey }, query),
+                ) ||
+                (typeof query.queryKey[0] === 'string' &&
+                  query.queryKey[0].startsWith('/cars/')) ||
+                (typeof query.queryKey[0] === 'string' &&
+                  query.queryKey[0].startsWith('/cars/')) ||
+                (typeof query.queryKey[0] === 'string' &&
+                  query.queryKey[0].startsWith('/cars/')),
+            }),
+          ]),
+      mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+    ]);
+  };
+
+  return { ...mutationOptions, mutationFn, onSuccess };
+};
+
+export type EditServiceVisitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof editServiceVisit>>
+>;
+export type EditServiceVisitMutationBody = EditedServiceVisit;
+export type EditServiceVisitMutationError =
+  ErrorType<void | ValidationErrorResponse>;
+export type EditServiceVisitMutationVariables = {
+  carId: string;
+  id: string;
+  data: EditedServiceVisit;
+};
+
+/**
+ * It replaces the whole visit, with its services, and keeps its time zone. Either everything is saved or nothing is.
+ * @summary Edit a visit
+ */
+export const useEditServiceVisit = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof editServiceVisit>>,
+      TError,
+      EditServiceVisitMutationVariables,
+      TContext
+    >;
+    skipInvalidation?: boolean;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof editServiceVisit>>,
+  TError,
+  EditServiceVisitMutationVariables,
+  TContext
+> => {
+  const backupQueryClient = useQueryClient();
+  return useMutation(
+    getEditServiceVisitMutationOptions(
+      queryClient ?? backupQueryClient,
+      options,
+    ),
+    queryClient,
+  );
+};
+
+export const getDeleteServiceVisitUrl = (carId: string, id: string) => {
+  return `/cars/${carId}/service-visits/${id}`;
+};
+
+/**
+ * It takes its services along, and there is no way back.
+ * @summary Delete a visit
+ */
+export const deleteServiceVisit = async (
+  carId: string,
+  id: string,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<void> => {
+  return fetchApi<void>(getDeleteServiceVisitUrl(carId, id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeleteServiceVisitMutationKey = () =>
+  ['deleteServiceVisit'] as const;
+
+export const getDeleteServiceVisitMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(
+  queryClient: QueryClient,
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteServiceVisit>>,
+      TError,
+      DeleteServiceVisitMutationVariables,
+      TContext
+    >;
+    skipInvalidation?: boolean;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteServiceVisit>>,
+  TError,
+  DeleteServiceVisitMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteServiceVisitMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteServiceVisit>>,
+    DeleteServiceVisitMutationVariables
+  > = (props) => {
+    const { carId, id } = props ?? {};
+
+    return deleteServiceVisit(carId, id, requestOptions);
+  };
+
+  const onSuccess = (
+    data: Awaited<ReturnType<typeof deleteServiceVisit>>,
+    variables: DeleteServiceVisitMutationVariables,
+    onMutateResult: TContext,
+    context: MutationFunctionContext,
+  ) => {
+    return Promise.all([
+      ...(options?.skipInvalidation
+        ? []
+        : [
+            queryClient.invalidateQueries({
+              predicate: (query) =>
+                [getListCarsQueryKey()].some((queryKey) =>
+                  matchQuery({ queryKey }, query),
+                ) ||
+                (typeof query.queryKey[0] === 'string' &&
+                  query.queryKey[0].startsWith('/cars/')) ||
+                (typeof query.queryKey[0] === 'string' &&
+                  query.queryKey[0].startsWith('/cars/')) ||
+                (typeof query.queryKey[0] === 'string' &&
+                  query.queryKey[0].startsWith('/cars/')),
+            }),
+          ]),
+      mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+    ]);
+  };
+
+  return { ...mutationOptions, mutationFn, onSuccess };
+};
+
+export type DeleteServiceVisitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteServiceVisit>>
+>;
+
+export type DeleteServiceVisitMutationError = ErrorType<void>;
+export type DeleteServiceVisitMutationVariables = { carId: string; id: string };
+
+/**
+ * It takes its services along, and there is no way back.
+ * @summary Delete a visit
+ */
+export const useDeleteServiceVisit = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteServiceVisit>>,
+      TError,
+      DeleteServiceVisitMutationVariables,
+      TContext
+    >;
+    skipInvalidation?: boolean;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteServiceVisit>>,
+  TError,
+  DeleteServiceVisitMutationVariables,
+  TContext
+> => {
+  const backupQueryClient = useQueryClient();
+  return useMutation(
+    getDeleteServiceVisitMutationOptions(
+      queryClient ?? backupQueryClient,
+      options,
+    ),
+    queryClient,
+  );
+};
 
 export const getSignInUrl = () => {
   return `/session`;

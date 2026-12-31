@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
-import { newServiceVisitSchema } from '../service-visit.js';
+import {
+  editedServiceVisitSchema,
+  newServiceVisitSchema,
+} from '../service-visit.js';
 
 const visit = {
   date: '2026-03-10',
@@ -140,4 +143,15 @@ test('notes keep their lines, and only them', () => {
     newServiceVisitSchema.parse({ ...visit, notes: ' one\r\ntwo\n ' }).notes,
   ).toBe('one\ntwo');
   expect(refuse({ shop: 'one\ntwo' })).toEqual([['shop', 'invalid_format']]);
+});
+
+test('an edit follows the same rules, without the time zone', () => {
+  const { timeZone, ...edited } = visit;
+  const accepts = (change: object) =>
+    editedServiceVisitSchema.safeParse({ ...edited, ...change }).success;
+
+  expect(accepts({})).toBe(true);
+  expect(accepts({ timeZone })).toBe(false);
+  expect(accepts({ address: 'Rua A' })).toBe(false);
+  expect(accepts({ items: [...visit.items, ...visit.items] })).toBe(false);
 });

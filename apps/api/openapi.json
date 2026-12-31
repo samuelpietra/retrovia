@@ -633,6 +633,116 @@
         "tags": [
           "ServiceVisits"
         ]
+      },
+      "put": {
+        "description": "It replaces the whole visit, with its services, and keeps its time zone. Either everything is saved or nothing is.",
+        "operationId": "editServiceVisit",
+        "parameters": [
+          {
+            "name": "carId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditedServiceVisit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The visit, as it is now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceVisit"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The body is not valid JSON."
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          },
+          "403": {
+            "description": "The request came from another site."
+          },
+          "404": {
+            "description": "There is no such visit in this car, or the car belongs to someone else."
+          },
+          "422": {
+            "description": "A field is missing or breaks a rule.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Edit a visit",
+        "tags": [
+          "ServiceVisits"
+        ]
+      },
+      "delete": {
+        "description": "It takes its services along, and there is no way back.",
+        "operationId": "deleteServiceVisit",
+        "parameters": [
+          {
+            "name": "carId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The visit is gone."
+          },
+          "401": {
+            "description": "Nobody is signed in."
+          },
+          "403": {
+            "description": "The request came from another site."
+          },
+          "404": {
+            "description": "There is no such visit in this car, or the car belongs to someone else."
+          }
+        },
+        "summary": "Delete a visit",
+        "tags": [
+          "ServiceVisits"
+        ]
       }
     },
     "/session": {
@@ -1426,7 +1536,6 @@
         "example": {
           "date": "2026-12-22",
           "time": "14:30",
-          "timeZone": "America/Sao_Paulo",
           "odometer": {
             "value": 88104,
             "unit": "kilometer"
@@ -1455,7 +1564,8 @@
               "detail": "Paint",
               "cost": 0
             }
-          ]
+          ],
+          "timeZone": "America/Sao_Paulo"
         }
       },
       "Service": {
@@ -1645,7 +1755,6 @@
         "example": {
           "date": "2026-12-22",
           "time": "14:30",
-          "timeZone": "America/Sao_Paulo",
           "odometer": {
             "value": 88104,
             "unit": "kilometer"
@@ -1675,8 +1784,166 @@
               "cost": 0
             }
           ],
+          "timeZone": "America/Sao_Paulo",
           "id": "019b6c1e-7a40-7cc3-9f0e-2d5b8a1c4e6f",
           "total": 700
+        }
+      },
+      "EditedServiceVisit": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "odometer": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999999
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "kilometer",
+                  "mile"
+                ]
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "shop": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "address": {
+            "type": "string",
+            "maxLength": 120,
+            "pattern": "^\\P{Cc}*$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^[\\P{Cc}\\n]*$"
+          },
+          "laborCost": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMinimum": true,
+            "maximum": 999999999,
+            "multipleOf": 0.001
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "service": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Service"
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "group": {
+                          "$ref": "#/components/schemas/ServiceGroup"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40,
+                          "pattern": "^\\P{Cc}*$"
+                        }
+                      },
+                      "required": [
+                        "group",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "positions": {
+                  "maxItems": 9,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Position"
+                  }
+                },
+                "detail": {
+                  "type": "string",
+                  "maxLength": 60,
+                  "pattern": "^\\P{Cc}*$"
+                },
+                "cost": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 999999999,
+                  "multipleOf": 0.001
+                }
+              },
+              "required": [
+                "service",
+                "positions"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "date",
+          "odometer",
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "The whole visit, as in `NewServiceVisit`: what is left out becomes unknown. There is no `timeZone`, because `date` and `time` stay in the one of the visit.",
+        "example": {
+          "date": "2026-12-22",
+          "time": "14:30",
+          "odometer": {
+            "value": 88104,
+            "unit": "kilometer"
+          },
+          "shop": "Oficina do Beto",
+          "address": "Rua dos Mecânicos, 120",
+          "notes": "Check the brakes next time",
+          "laborCost": 180,
+          "items": [
+            {
+              "service": "tires",
+              "positions": [
+                "rear_left"
+              ],
+              "detail": "Pirelli 195/55 R15",
+              "cost": 520
+            },
+            {
+              "service": {
+                "group": "other",
+                "name": "Para-choque"
+              },
+              "positions": [
+                "front"
+              ],
+              "detail": "Paint",
+              "cost": 0
+            }
+          ]
         }
       },
       "SessionResponse": {
