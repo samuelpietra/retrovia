@@ -11,7 +11,7 @@ Retrovia is for people in more than one country, starting with English and Brazi
 - **`next-intl`** translates the web app. It works in Server and Client Components, checks the keys with TypeScript and formats plurals, dates and numbers with ICU and `Intl`.
 - **One JSON file per language**, in `packages/shared/messages`, so the API can read the same texts.
 - **The language is not in the URL.** The app uses the `locale` cookie, then the browser's `Accept-Language`, then English. The region is ignored: any Portuguese gets `pt-BR`.
-- **Dates use UTC** on the server and in the browser. The server can't know the browser's time zone, and two zones could show two different days for one date. This is reviewed when the first record with a time is shown.
+- **Dates use UTC** on the server and in the browser, unless they have a zone of their own. The server can't know the browser's time zone, and two zones could show two different days for one date. A shop visit and a fill-up are shown in the zone they were recorded in ([ADR 16](0016-date-and-time-zone.md)).
 - **Lint refuses text written in a component.** It checks every attribute except a short list of technical ones, so a new text prop is covered without anyone remembering to add it.
 
 ## Alternatives
