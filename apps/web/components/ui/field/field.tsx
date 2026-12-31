@@ -11,6 +11,8 @@ type FieldProps = {
   error?: ReactNode;
   /** Sits at the end of the line of the hint and the error. */
   aside?: ReactNode;
+  /** Sits at the end of the line of the label. */
+  corner?: ReactNode;
   /**
    * A cell is a box of a form drawn as a table. It never grows: its error takes
    * the place of the empty value or, when there is one, of the label.
@@ -26,6 +28,7 @@ export function Field({
   hint,
   error,
   aside,
+  corner,
   layout = 'stacked',
   className,
   children,
@@ -62,19 +65,22 @@ export function Field({
               'flex min-h-cta items-center justify-between gap-4',
           )}
         >
-          <label
-            id={labelId}
-            htmlFor={controlId}
-            className={cn(
-              'block pt-optical',
-              boxed ? 'text-hint font-semibold' : 'text-small font-bold',
-            )}
-          >
-            {label}{' '}
-            {note ? (
-              <span className="font-medium text-muted">{note}</span>
-            ) : null}
-          </label>
+          <div className="flex items-baseline justify-between gap-3">
+            <label
+              id={labelId}
+              htmlFor={controlId}
+              className={cn(
+                'block pt-optical',
+                boxed ? 'text-hint font-semibold' : 'text-small font-bold',
+              )}
+            >
+              {label}{' '}
+              {note ? (
+                <span className="font-medium text-muted">{note}</span>
+              ) : null}
+            </label>
+            {corner}
+          </div>
           {children}
         </div>
         <div className="flex items-start justify-between gap-3">

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { Icon } from '@/components/ui/icon';
 import { cn } from '@/lib/utils';
 
 const signVariants = cva('p-1.25 text-on-solid', {
@@ -13,17 +14,41 @@ const signVariants = cva('p-1.25 text-on-solid', {
   },
 });
 
+const iconVariants = cva(
+  'grid size-10.5 shrink-0 place-items-center rounded-control bg-on-solid',
+  {
+    variants: {
+      kind: {
+        car: 'text-sign-car',
+        list: 'text-sign-list',
+        record: 'text-sign-record',
+        settings: 'text-sign-settings',
+      },
+    },
+  },
+);
+
 type SignProps = {
   /** One of the items of a screen, instead of its title. */
   small?: boolean;
   kind: NonNullable<VariantProps<typeof signVariants>['kind']>;
   title: string;
+  /** Says what kind of record it is. */
+  icon?: string;
   subtitle?: string;
   start?: ReactNode;
   end?: ReactNode;
 };
 
-export function Sign({ small, kind, title, subtitle, start, end }: SignProps) {
+export function Sign({
+  small,
+  kind,
+  title,
+  icon,
+  subtitle,
+  start,
+  end,
+}: SignProps) {
   const Title = small ? 'h2' : 'h1';
 
   return (
@@ -33,9 +58,16 @@ export function Sign({ small, kind, title, subtitle, start, end }: SignProps) {
           <Title
             className={cn(
               'font-semibold tracking-tight',
-              small ? 'pt-3.5 text-step' : 'pt-5 pb-1 text-sign',
+              small ? 'pt-3.5 text-step' : 'text-sign',
+              !small &&
+                (icon ? 'flex items-center gap-3 pt-4 pb-2' : 'pt-5 pb-1'),
             )}
           >
+            {icon ? (
+              <span className={iconVariants({ kind })}>
+                <Icon path={icon} className="size-8" />
+              </span>
+            ) : null}
             {title}
           </Title>
           {subtitle ? <p className="pb-2 text-body">{subtitle}</p> : null}
