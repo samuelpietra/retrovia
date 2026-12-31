@@ -15,10 +15,9 @@ The format is adapted from the [`threat-model` skill](https://github.com/Codemin
 
 ## How to use it
 
-- Read it before working on an issue it names, and cite the threat in the pull request, such as `T4`.
+- When to read it, and what never goes in it, are rules SEC-12 and SEC-13 of [SECURITY_STANDARDS.md](../SECURITY_STANDARDS.md).
 - An ID never changes and is never reused. A threat that was solved stays, with its new status.
 - **Planned:** the feature doesn't exist yet, and its issue asks for the protection described here. **Mitigated:** built, with a link to the test that shows it. **Accepted:** we live with it, by the owner's decision. **Open:** real today. **Gone:** what it threatened won't be built.
-- **An open threat in something that people already use isn't written here first.** The repository is public, so it goes to the owner in private, and comes here once it is fixed.
 - Severity is a proposal. High means we wouldn't release with it.
 - "Owner to decide" is a recommendation, not a decision.
 
