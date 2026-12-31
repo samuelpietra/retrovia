@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: Take a Retrovia issue from reading it to a pull request ready to merge. Use when starting work on an issue.
+description: Take an issue from reading it to a pull request ready to merge. Use when starting work on an issue.
 ---
 
 # Ticket
