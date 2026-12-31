@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Sign } from '@/components/sign';
@@ -9,10 +10,10 @@ import { useGetCar, useListServiceVisits } from '@/lib/api/generated/client';
 import { Waiting } from '@/app/cars/_components/waiting';
 import { needed, useSignInAgain } from '@/app/cars/_hooks/use-needed';
 import { useRecordText } from '@/app/cars/_hooks/use-record-text';
+import { useSavedVisit } from '@/app/cars/_hooks/use-saved-visit';
 import { getCarName } from '@/app/cars/car-name';
+import { groupByYear } from './group-by-year';
 import { Ticket } from './ticket';
-
-const YEAR_LENGTH = 4;
 
 export function History({ carId }: { carId: string }) {
   const t = useTranslations('history');
@@ -24,9 +25,11 @@ export function History({ carId }: { carId: string }) {
   });
   const signedOut = useSignInAgain([carError, error]);
 
+  // Whoever is reading it already knows that it was saved.
+  const [, setSaved] = useSavedVisit();
+  useEffect(() => setSaved(null), [setSaved]);
+
   if (!car || !visits || signedOut) return <Waiting />;
-  // The API already sends them newest first, and a Map keeps that order.
-  const years = Map.groupBy(visits, ({ date }) => date.slice(0, YEAR_LENGTH));
 
   return (
     <>
@@ -46,7 +49,7 @@ export function History({ carId }: { carId: string }) {
         }
       />
       <main className="column pt-2.5 pb-10">
-        {[...years].map(([year, visitsOfYear]) => (
+        {groupByYear(visits).map(([year, visitsOfYear]) => (
           <section key={year} className="pt-4">
             <h2 className="text-small font-bold text-muted">{year}</h2>
             <ul className="grid gap-2.5 pt-2.5">

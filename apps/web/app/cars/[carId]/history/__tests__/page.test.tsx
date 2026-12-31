@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -5,6 +6,7 @@ import { HttpStatus } from '@/lib/api/http-status';
 import { getQueryClient } from '@/lib/api/query-client';
 import { renderWithIntl } from '@/test/render-with-intl';
 import { fox, mustang } from '../../../__fixtures__/cars';
+import { useSavedVisit } from '../../../_hooks/use-saved-visit';
 import CarsLayout from '../../../layout';
 import { oldVisit, visit } from '../../service-visits/__fixtures__/visits';
 import HistoryPage from '../page';
@@ -37,6 +39,7 @@ async function open(
   const params = Promise.resolve({ carId: car.id });
   await renderWithIntl(
     <CarsLayout>
+      <JustSaved />
       {await HistoryPage({ params, searchParams: Promise.resolve({}) })}
     </CarsLayout>,
     locale,
@@ -98,6 +101,13 @@ test('without a visit, leads to the first one', async () => {
   ).toBe(`/cars/${fox.id}/service-visits/new`);
 });
 
+test('whoever reads the history already knows that the visit was saved', async () => {
+  await open([visit]);
+
+  await screen.findByRole('link', { name: /^Service/ });
+  expect(screen.queryByText('still announced')).toBeNull();
+});
+
 test('has no accessibility violation axe can find', async () => {
   await open([visit, oldVisit]);
   await screen.findAllByRole('list');
@@ -113,3 +123,10 @@ test('without a session, goes to sign in', async () => {
   );
   expect(screen.queryByRole('heading')).toBeNull();
 });
+
+/** Someone who just saved a visit, and would still be told so. */
+function JustSaved() {
+  const [saved, setSaved] = useSavedVisit();
+  useEffect(() => setSaved({ carId: fox.id, visit }), [setSaved]);
+  return saved ? 'still announced' : null;
+}
