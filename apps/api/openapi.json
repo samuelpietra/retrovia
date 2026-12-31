@@ -1389,6 +1389,7 @@
                   ]
                 },
                 "positions": {
+                  "maxItems": 9,
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Position"
@@ -1592,6 +1593,7 @@
                   ]
                 },
                 "positions": {
+                  "maxItems": 9,
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Position"

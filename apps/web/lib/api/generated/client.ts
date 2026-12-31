@@ -504,6 +504,7 @@ export const Position = {
 
 export type NewServiceVisitItemsItem = {
   service: NewServiceVisitItemsItemService;
+  /** @maxItems 9 */
   positions: Position[];
   /**
    * @maxLength 60
@@ -585,6 +586,7 @@ export type ServiceVisitItemsItemService =
 
 export type ServiceVisitItemsItem = {
   service: ServiceVisitItemsItemService;
+  /** @maxItems 9 */
   positions: Position[];
   /** @nullable */
   detail: string | null;

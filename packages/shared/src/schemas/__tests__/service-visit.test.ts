@@ -36,6 +36,7 @@ test.each([
   [{ date: '2026-02-30' }, 'date', 'invalid_format'],
   [{ date: '10/03/2026' }, 'date', 'invalid_format'],
   [{ date: '0026-03-10' }, 'date', 'wrong_date'],
+  [{ date: '9999-12-31' }, 'date', 'wrong_date'],
   [{ date: undefined }, 'date', 'invalid_type'],
   [{ time: '24:00' }, 'time', 'invalid_format'],
   [{ time: '14:30:15' }, 'time', 'invalid_format'],
@@ -127,6 +128,11 @@ test.each([
   expect(refuse({ items })).toEqual(
     repeated.map((index) => [`items.${index}.positions`, 'repeated_service']),
   );
+});
+
+test('too many positions are one problem, not one for each', () => {
+  const items = [{ service: 'tires', positions: Array(1_000).fill(0) }];
+  expect(refuse({ items })).toEqual([['items.0.positions', 'too_big']]);
 });
 
 test('notes keep their lines, and only them', () => {

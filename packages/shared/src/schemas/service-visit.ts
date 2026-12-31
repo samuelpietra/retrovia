@@ -22,8 +22,10 @@ export const SERVICES_MAX = 50;
 export const COST_MAX = 999_999_999;
 // The year of the first car.
 export const VISIT_DATE_MIN = '1886-01-01';
+// Far enough for any visit, and before the years that a Date can't convert.
+export const VISIT_DATE_MAX = '2100-12-31';
 
-/** The code for a date before the first car. */
+/** The code for a date before the first car, or too far ahead to be real. */
 export const WRONG_DATE = 'wrong_date';
 export const WRONG_TIME_ZONE = 'wrong_time_zone';
 export const ADDRESS_WITHOUT_SHOP = 'address_without_shop';
@@ -48,7 +50,9 @@ const itemSchema = zod.strictObject({
     createdServiceSchema,
   ]),
   /** Empty when the service has none, or when nobody knows it. */
-  positions: zod.array(zod.enum(positions).check(zod.meta({ id: 'Position' }))),
+  positions: zod
+    .array(zod.enum(positions).check(zod.meta({ id: 'Position' })))
+    .check(zod.maxLength(positions.length)),
   detail: zod.optional(text(SERVICE_DETAIL_MAX_LENGTH)),
   /** Missing when nobody knows it. Zero means free. */
   cost: zod.optional(cost),
@@ -63,7 +67,7 @@ const newItemSchema = itemSchema.check(
 
 const fields = zod.strictObject({
   date: zod.iso.date({ abort: true }).check(
-    zod.refine((date) => date >= VISIT_DATE_MIN, {
+    zod.refine((date) => date >= VISIT_DATE_MIN && date <= VISIT_DATE_MAX, {
       params: { code: WRONG_DATE },
     }),
   ),
