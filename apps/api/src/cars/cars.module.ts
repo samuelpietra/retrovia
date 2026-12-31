@@ -7,5 +7,6 @@ import { CarsService } from './cars.service.js';
   imports: [PrismaModule],
   controllers: [CarsController],
   providers: [CarsService],
+  exports: [CarsService],
 })
 export class CarsModule {}

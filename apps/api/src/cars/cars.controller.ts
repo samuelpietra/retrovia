@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  NotFoundException,
-  Param,
-  ParseUUIDPipe,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Get, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -20,6 +12,7 @@ import {
 import type { Car, NewCar } from '@retrovia/shared/schemas/car';
 import type { SignedIn } from '../auth/auth.service.js';
 import { CurrentSession } from '../auth/current-session.decorator.js';
+import { RecordId } from '../validation/record-id.decorator.js';
 import { ValidationErrorResponse } from '../validation/validation-error.response.js';
 import { carSchema, newCarSchema } from './car.schemas.js';
 import { CarsService } from './cars.service.js';
@@ -67,13 +60,7 @@ export class CarsController {
   })
   getCar(
     @CurrentSession() { accountId }: SignedIn,
-    @Param(
-      'id',
-      new ParseUUIDPipe({
-        exceptionFactory: () => new NotFoundException(),
-      }),
-    )
-    id: string,
+    @RecordId('id') id: string,
   ): Promise<Car> {
     return this.cars.open(accountId, id);
   }

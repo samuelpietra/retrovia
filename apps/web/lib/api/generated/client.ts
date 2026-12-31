@@ -4,7 +4,12 @@
  * Retrovia API
  * OpenAPI spec version: 1.0.0
  */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  matchQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -362,6 +367,41 @@ export interface Car {
   id: string;
 }
 
+export type ServiceGroup = (typeof ServiceGroup)[keyof typeof ServiceGroup];
+
+export const ServiceGroup = {
+  engine: 'engine',
+  brakes: 'brakes',
+  tires: 'tires',
+  suspension_and_steering: 'suspension_and_steering',
+  transmission_and_clutch: 'transmission_and_clutch',
+  cooling_and_ac: 'cooling_and_ac',
+  electrical: 'electrical',
+  other: 'other',
+} as const;
+
+export type Split = (typeof Split)[keyof typeof Split];
+
+export const Split = {
+  axle: 'axle',
+  side: 'side',
+  corner: 'corner',
+} as const;
+
+/**
+ * `split` is how the part splits across the car, from the last time a position was given.
+ */
+export interface SavedService {
+  group: ServiceGroup;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   * @pattern ^\P{Cc}*$
+   */
+  name: string;
+  split: Split | null;
+}
+
 export type HealthResponseStatus =
   (typeof HealthResponseStatus)[keyof typeof HealthResponseStatus];
 
@@ -381,6 +421,202 @@ export const HealthResponseDatabase = {
 export interface HealthResponse {
   status: HealthResponseStatus;
   database: HealthResponseDatabase;
+}
+
+export type NewServiceVisitOdometerUnit =
+  (typeof NewServiceVisitOdometerUnit)[keyof typeof NewServiceVisitOdometerUnit];
+
+export const NewServiceVisitOdometerUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type NewServiceVisitOdometer = {
+  /**
+   * @minimum 0
+   * @maximum 9999999
+   */
+  value: number;
+  unit: NewServiceVisitOdometerUnit;
+};
+
+export type Service = (typeof Service)[keyof typeof Service];
+
+export const Service = {
+  oil_change: 'oil_change',
+  air_filter: 'air_filter',
+  fuel_filter: 'fuel_filter',
+  spark_plugs: 'spark_plugs',
+  timing_belt: 'timing_belt',
+  drive_belt: 'drive_belt',
+  brake_pads: 'brake_pads',
+  brake_discs: 'brake_discs',
+  brake_shoes: 'brake_shoes',
+  brake_fluid: 'brake_fluid',
+  tires: 'tires',
+  tire_rotation: 'tire_rotation',
+  wheel_alignment: 'wheel_alignment',
+  wheel_balancing: 'wheel_balancing',
+  shock_absorbers: 'shock_absorbers',
+  control_arms: 'control_arms',
+  steering: 'steering',
+  transmission_fluid: 'transmission_fluid',
+  clutch: 'clutch',
+  coolant: 'coolant',
+  water_pump: 'water_pump',
+  radiator: 'radiator',
+  thermostat: 'thermostat',
+  cabin_air_filter: 'cabin_air_filter',
+  ac_recharge: 'ac_recharge',
+  battery: 'battery',
+  light_bulbs: 'light_bulbs',
+  alternator: 'alternator',
+  starter_motor: 'starter_motor',
+  wiper_blades: 'wiper_blades',
+  exhaust: 'exhaust',
+} as const;
+
+export type NewServiceVisitItemsItemService =
+  | Service
+  | {
+      group: ServiceGroup;
+      /**
+       * @minLength 1
+       * @maxLength 40
+       * @pattern ^\P{Cc}*$
+       */
+      name: string;
+    };
+
+export type Position = (typeof Position)[keyof typeof Position];
+
+export const Position = {
+  spare: 'spare',
+  front: 'front',
+  rear: 'rear',
+  left: 'left',
+  right: 'right',
+  front_left: 'front_left',
+  front_right: 'front_right',
+  rear_left: 'rear_left',
+  rear_right: 'rear_right',
+} as const;
+
+export type NewServiceVisitItemsItem = {
+  service: NewServiceVisitItemsItemService;
+  /** @maxItems 9 */
+  positions: Position[];
+  /**
+   * @maxLength 60
+   * @pattern ^\P{Cc}*$
+   */
+  detail?: string;
+  /**
+   * @minimum 0
+   * @maximum 999999999
+   */
+  cost?: number;
+};
+
+/**
+ * Leave out what nobody knows, such as `time` or a `cost`: a cost of zero means free. `date` and `time` are what a clock in `timeZone` showed. A `service` is a ready-made one, or the group and the name of one that the person created. The same service only repeats in other `positions`.
+ */
+export interface NewServiceVisit {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  date: string;
+  /** @pattern ^(?:[01]\d|2[0-3]):[0-5]\d$ */
+  time?: string;
+  timeZone: string;
+  odometer: NewServiceVisitOdometer;
+  /**
+   * @maxLength 80
+   * @pattern ^\P{Cc}*$
+   */
+  shop?: string;
+  /**
+   * @maxLength 120
+   * @pattern ^\P{Cc}*$
+   */
+  address?: string;
+  /**
+   * @maxLength 500
+   * @pattern ^[\P{Cc}\n]*$
+   */
+  notes?: string;
+  /**
+   * @maximum 999999999
+   * @exclusiveMinimum 0
+   */
+  laborCost?: number;
+  /**
+   * @minItems 1
+   * @maxItems 50
+   */
+  items: NewServiceVisitItemsItem[];
+}
+
+export type ServiceVisitOdometerUnit =
+  (typeof ServiceVisitOdometerUnit)[keyof typeof ServiceVisitOdometerUnit];
+
+export const ServiceVisitOdometerUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type ServiceVisitOdometer = {
+  /**
+   * @minimum 0
+   * @maximum 9999999
+   */
+  value: number;
+  unit: ServiceVisitOdometerUnit;
+};
+
+export type ServiceVisitItemsItemService =
+  | Service
+  | {
+      group: ServiceGroup;
+      /**
+       * @minLength 1
+       * @maxLength 40
+       * @pattern ^\P{Cc}*$
+       */
+      name: string;
+    };
+
+export type ServiceVisitItemsItem = {
+  service: ServiceVisitItemsItemService;
+  /** @maxItems 9 */
+  positions: Position[];
+  /** @nullable */
+  detail: string | null;
+  /** @nullable */
+  cost: number | null;
+};
+
+/**
+ * `date` and `time` are already in the time zone of the visit, and `odometer` in the unit of the car. There is nothing left to convert. What is `null` was not given. `total` is the sum of the costs that are known.
+ */
+export interface ServiceVisit {
+  /** @pattern ^(?:(?:\d\d[2468][048]|\d\d[13579][26]|\d\d0[48]|[02468][048]00|[13579][26]00)-02-29|\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\d|30)|(?:02)-(?:0[1-9]|1\d|2[0-8])))$ */
+  date: string;
+  /** @nullable */
+  time: string | null;
+  timeZone: string;
+  odometer: ServiceVisitOdometer;
+  /** @nullable */
+  shop: string | null;
+  /** @nullable */
+  address: string | null;
+  /** @nullable */
+  notes: string | null;
+  /** @nullable */
+  laborCost: number | null;
+  items: ServiceVisitItemsItem[];
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
+  /** @nullable */
+  total: number | null;
 }
 
 export interface SessionResponse {
@@ -1396,6 +1632,207 @@ export function useGetCar<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getListCreatedServicesUrl = () => {
+  return `/created-services`;
+};
+
+/**
+ * Logging a visit with a new name creates one. There is no other way.
+ * @summary List the services that the person created
+ */
+export const listCreatedServices = async (
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<SavedService[]> => {
+  return fetchApi<SavedService[]>(getListCreatedServicesUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListCreatedServicesQueryKey = () => {
+  const queryKey = [`/created-services`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listCreatedServices>>,
+    ErrorType<void>
+  >;
+};
+
+export const getListCreatedServicesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCreatedServices>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof listCreatedServices>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCreatedServicesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCreatedServices>>
+  > = ({ signal }) => listCreatedServices({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCreatedServices>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof listCreatedServices>>,
+      TError
+    >;
+  };
+};
+
+export type ListCreatedServicesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCreatedServices>>
+>;
+export type ListCreatedServicesQueryError = ErrorType<void>;
+
+/**
+ * Logging a visit with a new name creates one. There is no other way.
+ * @summary List the services that the person created
+ */
+export function useListCreatedServices<
+  TData = Awaited<ReturnType<typeof listCreatedServices>>,
+  TError = ErrorType<void>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCreatedServices>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCreatedServices>>,
+          TError,
+          Awaited<ReturnType<typeof listCreatedServices>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listCreatedServices>>,
+    TError
+  >;
+};
+/**
+ * Logging a visit with a new name creates one. There is no other way.
+ * @summary List the services that the person created
+ */
+export function useListCreatedServices<
+  TData = Awaited<ReturnType<typeof listCreatedServices>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCreatedServices>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCreatedServices>>,
+          TError,
+          Awaited<ReturnType<typeof listCreatedServices>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listCreatedServices>>,
+    TError
+  >;
+};
+/**
+ * Logging a visit with a new name creates one. There is no other way.
+ * @summary List the services that the person created
+ */
+export function useListCreatedServices<
+  TData = Awaited<ReturnType<typeof listCreatedServices>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCreatedServices>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listCreatedServices>>,
+    TError
+  >;
+};
+/**
+ * Logging a visit with a new name creates one. There is no other way.
+ * @summary List the services that the person created
+ */
+export function useListCreatedServices<
+  TData = Awaited<ReturnType<typeof listCreatedServices>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCreatedServices>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listCreatedServices>>,
+    TError
+  >;
+} {
+  const queryOptions = getListCreatedServicesQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof listCreatedServices>>,
+      TError
+    >;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getCheckHealthUrl = () => {
   return `/health`;
 };
@@ -1541,6 +1978,554 @@ export function useCheckHealth<
     queryKey: DataTag<
       QueryKey,
       Awaited<ReturnType<typeof checkHealth>>,
+      TError
+    >;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAddServiceVisitUrl = (carId: string) => {
+  return `/cars/${carId}/service-visits`;
+};
+
+/**
+ * It also saves the services that the person created in it. Either everything is saved or nothing is.
+ * @summary Log a visit to the shop
+ */
+export const addServiceVisit = async (
+  carId: string,
+  newServiceVisit: NewServiceVisit,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<ServiceVisit> => {
+  return fetchApi<ServiceVisit>(getAddServiceVisitUrl(carId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(newServiceVisit),
+  });
+};
+
+export const getAddServiceVisitMutationKey = () => ['addServiceVisit'] as const;
+
+export const getAddServiceVisitMutationOptions = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  queryClient: QueryClient,
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addServiceVisit>>,
+      TError,
+      AddServiceVisitMutationVariables,
+      TContext
+    >;
+    skipInvalidation?: boolean;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+): UseMutationOptions<
+  Awaited<ReturnType<typeof addServiceVisit>>,
+  TError,
+  AddServiceVisitMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAddServiceVisitMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addServiceVisit>>,
+    AddServiceVisitMutationVariables
+  > = (props) => {
+    const { carId, data } = props ?? {};
+
+    return addServiceVisit(carId, data, requestOptions);
+  };
+
+  const onSuccess = (
+    data: Awaited<ReturnType<typeof addServiceVisit>>,
+    variables: AddServiceVisitMutationVariables,
+    onMutateResult: TContext,
+    context: MutationFunctionContext,
+  ) => {
+    return Promise.all([
+      ...(options?.skipInvalidation
+        ? []
+        : [
+            queryClient.invalidateQueries({
+              predicate: (query) =>
+                [getListCreatedServicesQueryKey()].some((queryKey) =>
+                  matchQuery({ queryKey }, query),
+                ) ||
+                (typeof query.queryKey[0] === 'string' &&
+                  query.queryKey[0].startsWith('/cars/')),
+            }),
+          ]),
+      mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+    ]);
+  };
+
+  return { ...mutationOptions, mutationFn, onSuccess };
+};
+
+export type AddServiceVisitMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addServiceVisit>>
+>;
+export type AddServiceVisitMutationBody = NewServiceVisit;
+export type AddServiceVisitMutationError =
+  ErrorType<void | ValidationErrorResponse>;
+export type AddServiceVisitMutationVariables = {
+  carId: string;
+  data: NewServiceVisit;
+};
+
+/**
+ * It also saves the services that the person created in it. Either everything is saved or nothing is.
+ * @summary Log a visit to the shop
+ */
+export const useAddServiceVisit = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addServiceVisit>>,
+      TError,
+      AddServiceVisitMutationVariables,
+      TContext
+    >;
+    skipInvalidation?: boolean;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addServiceVisit>>,
+  TError,
+  AddServiceVisitMutationVariables,
+  TContext
+> => {
+  const backupQueryClient = useQueryClient();
+  return useMutation(
+    getAddServiceVisitMutationOptions(
+      queryClient ?? backupQueryClient,
+      options,
+    ),
+    queryClient,
+  );
+};
+
+export const getListServiceVisitsUrl = (carId: string) => {
+  return `/cars/${carId}/service-visits`;
+};
+
+/**
+ * @summary List the visits of a car
+ */
+export const listServiceVisits = async (
+  carId: string,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<ServiceVisit[]> => {
+  return fetchApi<ServiceVisit[]>(getListServiceVisitsUrl(carId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListServiceVisitsQueryKey = (carId: string) => {
+  const queryKey = [`/cars/${carId}/service-visits`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listServiceVisits>>,
+    ErrorType<void>
+  >;
+};
+
+export const getListServiceVisitsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listServiceVisits>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listServiceVisits>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListServiceVisitsQueryKey(carId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listServiceVisits>>
+  > = ({ signal }) => listServiceVisits(carId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: carId !== null && carId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listServiceVisits>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof listServiceVisits>>,
+      TError
+    >;
+  };
+};
+
+export type ListServiceVisitsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listServiceVisits>>
+>;
+export type ListServiceVisitsQueryError = ErrorType<void>;
+
+/** @summary List the visits of a car */
+export function useListServiceVisits<
+  TData = Awaited<ReturnType<typeof listServiceVisits>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listServiceVisits>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listServiceVisits>>,
+          TError,
+          Awaited<ReturnType<typeof listServiceVisits>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listServiceVisits>>,
+    TError
+  >;
+};
+/** @summary List the visits of a car */
+export function useListServiceVisits<
+  TData = Awaited<ReturnType<typeof listServiceVisits>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listServiceVisits>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listServiceVisits>>,
+          TError,
+          Awaited<ReturnType<typeof listServiceVisits>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listServiceVisits>>,
+    TError
+  >;
+};
+/** @summary List the visits of a car */
+export function useListServiceVisits<
+  TData = Awaited<ReturnType<typeof listServiceVisits>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listServiceVisits>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listServiceVisits>>,
+    TError
+  >;
+};
+/** @summary List the visits of a car */
+export function useListServiceVisits<
+  TData = Awaited<ReturnType<typeof listServiceVisits>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listServiceVisits>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof listServiceVisits>>,
+    TError
+  >;
+} {
+  const queryOptions = getListServiceVisitsQueryOptions(carId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof listServiceVisits>>,
+      TError
+    >;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetServiceVisitUrl = (carId: string, id: string) => {
+  return `/cars/${carId}/service-visits/${id}`;
+};
+
+/**
+ * @summary Open a visit
+ */
+export const getServiceVisit = async (
+  carId: string,
+  id: string,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<ServiceVisit> => {
+  return fetchApi<ServiceVisit>(getGetServiceVisitUrl(carId, id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetServiceVisitQueryKey = (carId: string, id: string) => {
+  const queryKey = [`/cars/${carId}/service-visits/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getServiceVisit>>,
+    ErrorType<void>
+  >;
+};
+
+export const getGetServiceVisitQueryOptions = <
+  TData = Awaited<ReturnType<typeof getServiceVisit>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getServiceVisit>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetServiceVisitQueryKey(carId, id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getServiceVisit>>> = ({
+    signal,
+  }) => getServiceVisit(carId, id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled:
+      carId !== null && carId !== undefined && id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getServiceVisit>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof getServiceVisit>>,
+      TError
+    >;
+  };
+};
+
+export type GetServiceVisitQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getServiceVisit>>
+>;
+export type GetServiceVisitQueryError = ErrorType<void>;
+
+/** @summary Open a visit */
+export function useGetServiceVisit<
+  TData = Awaited<ReturnType<typeof getServiceVisit>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getServiceVisit>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getServiceVisit>>,
+          TError,
+          Awaited<ReturnType<typeof getServiceVisit>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getServiceVisit>>,
+    TError
+  >;
+};
+/** @summary Open a visit */
+export function useGetServiceVisit<
+  TData = Awaited<ReturnType<typeof getServiceVisit>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getServiceVisit>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getServiceVisit>>,
+          TError,
+          Awaited<ReturnType<typeof getServiceVisit>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getServiceVisit>>,
+    TError
+  >;
+};
+/** @summary Open a visit */
+export function useGetServiceVisit<
+  TData = Awaited<ReturnType<typeof getServiceVisit>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getServiceVisit>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getServiceVisit>>,
+    TError
+  >;
+};
+/** @summary Open a visit */
+export function useGetServiceVisit<
+  TData = Awaited<ReturnType<typeof getServiceVisit>>,
+  TError = ErrorType<void>,
+>(
+  carId: string,
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getServiceVisit>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<
+    QueryKey,
+    Awaited<ReturnType<typeof getServiceVisit>>,
+    TError
+  >;
+} {
+  const queryOptions = getGetServiceVisitQueryOptions(carId, id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & {
+    queryKey: DataTag<
+      QueryKey,
+      Awaited<ReturnType<typeof getServiceVisit>>,
       TError
     >;
   };
