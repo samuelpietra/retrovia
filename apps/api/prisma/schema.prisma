@@ -23,9 +23,10 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  accounts Account[]
-  sessions Session[]
-  cars     Car[]
+  accounts        Account[]
+  sessions        Session[]
+  cars            Car[]
+  createdServices CreatedService[]
 }
 
 /// A way for a person to sign in. Today, only the password.
@@ -114,9 +115,75 @@ model Car {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
-  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  serviceVisits ServiceVisit[]
 
   @@index([ownerId])
+}
+
+/// One trip to the shop. See docs/adr/0016-date-and-time-zone.md for its date.
+model ServiceVisit {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  carId      String   @db.Uuid
+  /// Without a time, the start of that day in `timeZone`.
+  occurredAt DateTime @db.Timestamptz(3)
+  /// False when nobody knows the time. Then only the day of `occurredAt` is true.
+  hasTime    Boolean
+  /// The IANA name, such as "America/Sao_Paulo".
+  timeZone   String
+  odometerKm Decimal  @db.Decimal(12, 3)
+  shop       String?
+  address    String?
+  notes      String?
+  /// Charged once for the whole visit, apart from the cost of each item.
+  laborCost  Decimal? @db.Decimal(12, 3)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  car   Car           @relation(fields: [carId], references: [id], onDelete: Cascade)
+  items ServiceItem[]
+
+  @@index([carId, occurredAt])
+}
+
+/// A service in a visit: a ready-made one, or the group and the name of one that a person created.
+/// The database refuses both together, and neither. See docs/adr/0017-services.md.
+model ServiceItem {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  visitId      String        @db.Uuid
+  /// Its place in the list, as typed.
+  order        Int
+  service      Service?
+  createdGroup ServiceGroup?
+  createdName  String?
+  /// Where on the car. Empty when the service has no position, or when nobody knows it.
+  positions    Position[]
+  detail       String?
+  /// Empty when nobody knows it. Zero means free.
+  cost         Decimal?      @db.Decimal(12, 3)
+
+  visit ServiceVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@unique([visitId, order])
+}
+
+/// A service that is missing from the ready-made ones. Only who created it sees it in the form.
+/// No visit points here: each item keeps the name, so it survives a new owner of the car.
+model CreatedService {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  ownerId   String       @db.Uuid
+  group     ServiceGroup
+  name      String
+  /// The name without capitals, so "Bumper" and "bumper" are the same service.
+  nameKey   String
+  /// How the part splits across the car, from the last time a position was given.
+  split     Split?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, group, nameKey])
 }
 
 enum Fuel {
@@ -134,4 +201,67 @@ enum DistanceUnit {
 enum VolumeUnit {
   liter
   gallon
+}
+
+enum ServiceGroup {
+  engine
+  brakes
+  tires
+  suspension_and_steering
+  transmission_and_clutch
+  cooling_and_ac
+  electrical
+  other
+}
+
+enum Service {
+  oil_change
+  air_filter
+  fuel_filter
+  spark_plugs
+  timing_belt
+  drive_belt
+  brake_pads
+  brake_discs
+  brake_shoes
+  brake_fluid
+  tires
+  tire_rotation
+  wheel_alignment
+  wheel_balancing
+  shock_absorbers
+  control_arms
+  steering
+  transmission_fluid
+  clutch
+  coolant
+  water_pump
+  radiator
+  thermostat
+  cabin_air_filter
+  ac_recharge
+  battery
+  light_bulbs
+  alternator
+  starter_motor
+  wiper_blades
+  exhaust
+}
+
+enum Position {
+  front
+  rear
+  left
+  right
+  front_left
+  front_right
+  rear_left
+  rear_right
+  spare
+}
+
+enum Split {
+  axle
+  side
+  corner
 }
