@@ -4,15 +4,17 @@ Retrovia is a car logbook: NestJS and PostgreSQL behind a Next.js app. This file
 
 ## Read before you change
 
-| Changing                                                                  | Read                                               |
-| ------------------------------------------------------------------------- | -------------------------------------------------- |
-| Any code or test                                                          | [CODING_STANDARDS.md](CODING_STANDARDS.md)         |
-| Sign-in, who can see what, an API route, an email, a file, a URL or a log | [SECURITY_STANDARDS.md](SECURITY_STANDARDS.md)     |
-| A screen                                                                  | [DESIGN.md](DESIGN.md), then the `ui-review` skill |
-| A text a person sees                                                      | [BRAND.md](BRAND.md)                               |
-| A decision already taken                                                  | [The index of decisions](docs/adr/README.md)       |
-| An issue, start to end                                                    | The `ticket` skill, in `.claude/skills`            |
-| Several issues, alone                                                     | The `autopilot` skill                              |
+| Changing                                                                  | Read                                                                                                                          |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Any code or test                                                          | [CODING_STANDARDS.md](CODING_STANDARDS.md)                                                                                    |
+| Sign-in, who can see what, an API route, an email, a file, a URL or a log | [SECURITY_STANDARDS.md](SECURITY_STANDARDS.md)                                                                                |
+| An API route                                                              | [API_STANDARDS.md](API_STANDARDS.md)                                                                                          |
+| The database, money, a distance, a volume or a date                       | ADRs [14](docs/adr/0014-car-history.md), [15](docs/adr/0015-money-and-units.md) and [16](docs/adr/0016-date-and-time-zone.md) |
+| A screen                                                                  | [DESIGN.md](DESIGN.md), then the `ui-review` skill                                                                            |
+| A text a person sees                                                      | [BRAND.md](BRAND.md)                                                                                                          |
+| A decision already taken                                                  | [The index of decisions](docs/adr/README.md)                                                                                  |
+| An issue, start to end                                                    | The `ticket` skill, in `.claude/skills`                                                                                       |
+| Several issues, alone                                                     | The `autopilot` skill                                                                                                         |
 
 ## Never without the owner's yes
 

@@ -92,6 +92,7 @@ GitHub Actions runs the same nine on every pull request, and a red check blocks 
 | `packages/shared`       | What both apps need to agree on: the languages, every text in them and the rules of each form |
 | `AGENTS.md`             | How to work here, for a person or an AI                                                       |
 | `CODING_STANDARDS.md`   | The rules for code and tests                                                                  |
+| `API_STANDARDS.md`      | The rules for a route of the API                                                              |
 | `SECURITY_STANDARDS.md` | The rules that keep accounts and personal data safe                                           |
 | `docs/adr`              | [Technical decisions](docs/adr/README.md) and the reasons for them                            |
 | `docs`                  | The [threat model](docs/threat-model.md) of invoices and the history a buyer gets             |
@@ -125,6 +126,8 @@ npx playwright show-report <folder>
 [ADR 4](docs/adr/0004-browser-flows.md) has the reasons.
 
 ## Change or call an API route
+
+Read [API_STANDARDS.md](API_STANDARDS.md) before changing a route.
 
 The web app never declares the API's types by hand. After changing a route, update its docs and the client:
 
