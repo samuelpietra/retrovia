@@ -42,6 +42,23 @@ export interface ConfirmedEmailResponse {
   signedIn: boolean;
 }
 
+export type NewCarOdometerUnit =
+  (typeof NewCarOdometerUnit)[keyof typeof NewCarOdometerUnit];
+
+export const NewCarOdometerUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type NewCarOdometer = {
+  /**
+   * @minimum 0
+   * @maximum 9999999
+   */
+  value: number;
+  unit: NewCarOdometerUnit;
+};
+
 export type NewCarFuel = (typeof NewCarFuel)[keyof typeof NewCarFuel];
 
 export const NewCarFuel = {
@@ -226,7 +243,7 @@ export const Currency = {
 } as const;
 
 /**
- * `odometer` is in the `distanceUnit` of the car. `modelYear` is `yearBuilt` or the next one. A plate needs a letter or a number.
+ * `distanceUnit` is only how to show distances: `odometer` has its own `unit`. `modelYear` is `yearBuilt` or the next one. A plate needs a letter or a number.
  */
 export interface NewCar {
   /**
@@ -258,16 +275,29 @@ export interface NewCar {
   modelYear: number;
   /** @maxLength 15 */
   plate?: string;
-  /**
-   * @minimum 0
-   * @maximum 9999999
-   */
-  odometer: number;
+  odometer: NewCarOdometer;
   fuel: NewCarFuel;
   distanceUnit: NewCarDistanceUnit;
   volumeUnit: NewCarVolumeUnit;
   currency: Currency;
 }
+
+export type CarOdometerUnit =
+  (typeof CarOdometerUnit)[keyof typeof CarOdometerUnit];
+
+export const CarOdometerUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type CarOdometer = {
+  /**
+   * @minimum 0
+   * @maximum 9999999
+   */
+  value: number;
+  unit: CarOdometerUnit;
+};
 
 export type CarFuel = (typeof CarFuel)[keyof typeof CarFuel];
 
@@ -293,6 +323,9 @@ export const CarVolumeUnit = {
   gallon: 'gallon',
 } as const;
 
+/**
+ * `odometer` is already in the `distanceUnit` of the car. There is nothing left to convert.
+ */
 export interface Car {
   /**
    * @minLength 1
@@ -320,11 +353,7 @@ export interface Car {
   modelYear: number;
   /** @nullable */
   plate: string | null;
-  /**
-   * @minimum 0
-   * @maximum 9999999
-   */
-  odometer: number;
+  odometer: CarOdometer;
   fuel: CarFuel;
   distanceUnit: CarDistanceUnit;
   volumeUnit: CarVolumeUnit;
