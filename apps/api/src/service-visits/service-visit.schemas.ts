@@ -1,4 +1,6 @@
 import {
+  editedServiceVisitSchema as sharedEditedServiceVisitSchema,
+  type EditedServiceVisit,
   newServiceVisitSchema as sharedNewServiceVisitSchema,
   type NewServiceVisit,
   serviceVisitSchema as sharedServiceVisitSchema,
@@ -6,10 +8,9 @@ import {
 } from '@retrovia/shared/schemas/service-visit';
 import * as zod from 'zod/mini';
 
-const newServiceVisit = {
+const editedServiceVisit = {
   date: '2026-12-22',
   time: '14:30',
-  timeZone: 'America/Sao_Paulo',
   odometer: { value: 88_104, unit: 'kilometer' },
   shop: 'Oficina do Beto',
   address: 'Rua dos Mecânicos, 120',
@@ -29,6 +30,10 @@ const newServiceVisit = {
       cost: 0,
     },
   ],
+} satisfies EditedServiceVisit;
+const newServiceVisit = {
+  ...editedServiceVisit,
+  timeZone: 'America/Sao_Paulo',
 } satisfies NewServiceVisit;
 const serviceVisit = {
   ...newServiceVisit,
@@ -43,6 +48,14 @@ export const newServiceVisitSchema = sharedNewServiceVisitSchema.check(
     description:
       'Leave out what nobody knows, such as `time` or a `cost`: a cost of zero means free. `date` and `time` are what a clock in `timeZone` showed. A `service` is a ready-made one, or the group and the name of one that the person created. The same service only repeats in other `positions`.',
     example: newServiceVisit,
+  }),
+);
+export const editedServiceVisitSchema = sharedEditedServiceVisitSchema.check(
+  zod.meta({
+    id: 'EditedServiceVisit',
+    description:
+      'The whole visit, as in `NewServiceVisit`: what is left out becomes unknown. There is no `timeZone`, because `date` and `time` stay in the one of the visit.',
+    example: editedServiceVisit,
   }),
 );
 export const serviceVisitSchema = sharedServiceVisitSchema.check(
