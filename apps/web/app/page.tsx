@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 import { ApiProvider } from '@/components/api-provider';
 import { LanguageSwitcher } from '@/components/language-switcher';
 import { Sign } from '@/components/sign';
-import { SignOut } from '@/components/sign-out';
+import { OpenCars } from './_components/open-cars';
 
 export default function HomePage() {
   const t = useTranslations('brand');
@@ -15,7 +15,7 @@ export default function HomePage() {
         <p>{t('tagline')}</p>
         <LanguageSwitcher />
         <ApiProvider>
-          <SignOut />
+          <OpenCars />
         </ApiProvider>
       </main>
     </>

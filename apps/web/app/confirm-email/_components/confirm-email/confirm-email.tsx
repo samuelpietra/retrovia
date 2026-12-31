@@ -94,7 +94,7 @@ export function ConfirmEmail({ link }: { link: ConfirmationLink }) {
           <>
             <p>{t('confirmed.text')}</p>
             <Link
-              href={data?.signedIn ? '/' : '/sign-in'}
+              href={data?.signedIn ? '/cars' : '/sign-in'}
               className={buttonVariants({
                 variant: 'highlight',
                 className: 'mt-6',

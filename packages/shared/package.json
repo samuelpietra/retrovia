@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./currencies": "./src/currencies.ts",
     "./schemas/*": "./src/schemas/*.ts",
     "./messages/*.json": "./messages/*.json"
   },

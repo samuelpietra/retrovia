@@ -29,14 +29,14 @@ export function SignIn() {
   // Already signed in, such as in another tab.
   const { isSuccess: signedIn } = useGetSession();
   useEffect(() => {
-    if (signedIn && !saving) router.replace('/');
+    if (signedIn && !saving) router.replace('/cars');
   }, [signedIn, saving, router]);
 
   const send = useSendPassword(signIn, {
     onSuccess: () => {
       setEntering(true);
       setEmail('');
-      router.replace('/');
+      router.replace('/cars');
     },
     onError: setError,
   });

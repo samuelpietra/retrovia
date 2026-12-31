@@ -7,6 +7,6 @@ test('the browser that signed up enters with the button', async ({ page }) => {
   await page.goto(link);
   await page.getByRole('link', { name: 'Sign in' }).click();
 
-  await expect(page).toHaveURL('/');
+  await expect(page).toHaveURL('/cars/new');
   await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible();
 });
