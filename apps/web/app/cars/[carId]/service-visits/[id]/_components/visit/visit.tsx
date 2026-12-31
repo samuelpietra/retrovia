@@ -19,7 +19,7 @@ const LONG_TOTAL = 13;
 
 export function Visit({ carId, id }: { carId: string; id: string }) {
   const t = useTranslations('visit');
-  const tCars = useTranslations('cars');
+  const tHistory = useTranslations('history');
   const tServices = useTranslations('services');
   const text = useRecordText();
   const { data: car, error: carError } = useGetCar(carId, { query: needed });
@@ -43,9 +43,8 @@ export function Visit({ carId, id }: { carId: string; id: string }) {
         icon={mdiWrench}
         title={t('title')}
         start={
-          // Until the history exists.
-          <SignLink back href="/cars">
-            {tCars('title')}
+          <SignLink back href={`/cars/${carId}/history`}>
+            {tHistory('title')}
           </SignLink>
         }
       />
