@@ -16,7 +16,7 @@ Retrovia is for people in more than one country, starting with English and Brazi
 
 ## Alternatives
 
-- **The language in the URL**, such as `/pt-BR/history`. Search engines need it to index each language. Here it would make every link longer, and a shared link would impose the sender's language. The buyer's page is public and should open in the visitor's language, which this decision already does.
+- **The language in the URL**, such as `/pt-BR/history`. Search engines need it to index each language. Here it would make every link longer, and a shared link would impose the sender's language.
 - **`next-intl`'s precompiled messages.** They save 9 KB, but the option is [still experimental](https://next-intl.dev/blog/precompilation). Worth another look once it is stable.
 
 ## Consequences

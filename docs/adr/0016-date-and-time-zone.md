@@ -21,7 +21,7 @@ What follows from it:
 - **The day, month and year of a record are the ones in its zone**, also when adding up a month (#20) or grouping the history by year (#23).
 - **Editing keeps the zone of the record** (#39, #40).
 - **A reminder is due on a date, without a time**, counted from the day of the last service in its zone (#21).
-- **The buyer's page never gets the name of the zone** (#25), which would tell a stranger the region of the owner. The API sends the date already in that zone.
+- **The PDF for a buyer never has the name of the zone** (#25), which would tell a stranger the region of the owner. The API sends the date already in that zone.
 
 ### What was tried
 
