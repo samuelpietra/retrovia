@@ -630,6 +630,30 @@ test('edits at the same time leave one of them whole', async () => {
   expect(answers.map((answer) => answer.body)).toContainEqual(saved);
 });
 
+test('an edit saves its odometer over the one of an edit that ends first', async () => {
+  const ana = await signIn('ana@example.com');
+  const { body } = await ana.add();
+  let second: ReturnType<typeof ana.edit> | undefined;
+
+  await prisma.$transaction(async (first) => {
+    await first.serviceVisit.update({
+      where: { id: body.id },
+      data: { odometerKm: 881_040 },
+    });
+    second = ana.edit(body.id);
+    await vi.waitFor(async () => {
+      expect(
+        await prisma.$queryRaw`SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+      ).toHaveLength(1);
+    });
+  });
+
+  expect((await second)?.body).toMatchObject({ odometer: visit.odometer });
+  expect((await ana.openCar()).body).toMatchObject({
+    odometer: visit.odometer,
+  });
+});
+
 test('deleting an account deletes its visits and created services', async () => {
   const ana = await signIn('ana@example.com');
   await ana.add({ items: [{ service: bumper, positions: [] }] });

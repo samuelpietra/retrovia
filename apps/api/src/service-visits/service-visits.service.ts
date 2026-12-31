@@ -76,7 +76,12 @@ export class ServiceVisitsService {
     id: string,
   ): Promise<ServiceVisit> {
     const car = await this.cars.open(accountId, carId);
-    return toServiceVisit(await this.find(carId, id), car);
+    const row = await this.prisma.serviceVisit.findFirst({
+      where: { id, carId },
+      include: withItems,
+    });
+    if (!row) throw new NotFoundException();
+    return toServiceVisit(row, car);
   }
 
   async edit(
@@ -86,30 +91,28 @@ export class ServiceVisitsService {
     visit: EditedServiceVisit,
   ): Promise<ServiceVisit> {
     const car = await this.cars.open(accountId, carId);
-    const { timeZone, odometerKm } = await this.find(carId, id);
-    const { value, unit } = visit.odometer;
-    // What the screen shows is rounded. Sending it back isn't a new reading.
-    const sameReading =
-      fromKilometers(odometerKm.toNumber(), unit).value === value;
-
     const row = await this.prisma.$transaction(async (transaction) => {
       const getName = await this.createdServices.save(
         transaction,
         accountId,
         visit.items,
       );
-      // First, because it locks the visit: two edits at once would mix their items.
-      const { count } = await transaction.serviceVisit.updateMany({
+      // It locks the visit: two edits at once would mix what they save.
+      const [saved] = await transaction.serviceVisit.updateManyAndReturn({
         where: { id, carId },
-        data: {
-          ...toFields(visit, timeZone),
-          odometerKm: sameReading ? undefined : toKilometers(visit.odometer),
-        },
+        data: { updatedAt: new Date() },
+        select: { timeZone: true, odometerKm: true },
       });
-      if (!count) throw new NotFoundException();
+      if (!saved) throw new NotFoundException();
+      const { value, unit } = visit.odometer;
+      // What the screen shows is rounded. Sending it back isn't a new reading.
+      const sameReading =
+        fromKilometers(saved.odometerKm.toNumber(), unit).value === value;
       return transaction.serviceVisit.update({
         where: { id },
         data: {
+          ...toFields(visit, saved.timeZone),
+          odometerKm: sameReading ? undefined : toKilometers(visit.odometer),
           items: { deleteMany: {}, create: toItems(visit.items, getName) },
         },
         include: withItems,
@@ -124,15 +127,6 @@ export class ServiceVisitsService {
       where: { id, carId },
     });
     if (!count) throw new NotFoundException();
-  }
-
-  private async find(carId: string, id: string): Promise<VisitRow> {
-    const row = await this.prisma.serviceVisit.findFirst({
-      where: { id, carId },
-      include: withItems,
-    });
-    if (!row) throw new NotFoundException();
-    return row;
   }
 }
 
