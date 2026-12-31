@@ -1,5 +1,6 @@
 import * as zod from 'zod/mini';
 import { currencies } from '@retrovia/shared/currencies';
+import { NO_CONTROL_CHARACTERS, text } from '@retrovia/shared/schemas/text';
 
 export const NAME_MAX_LENGTH = 40;
 export const VERSION_MAX_LENGTH = 60;
@@ -15,17 +16,6 @@ export const fuels = ['gasoline', 'ethanol', 'flex', 'diesel'] as const;
 export const distanceUnits = ['kilometer', 'mile'] as const;
 export const volumeUnits = ['liter', 'gallon'] as const;
 
-// PostgreSQL can't store one of these, the empty byte.
-const NO_CONTROL_CHARACTERS = /^\P{Cc}*$/u;
-
-const text = (maxLength: number) =>
-  zod
-    .string()
-    .check(
-      zod.trim(),
-      zod.maxLength(maxLength),
-      zod.regex(NO_CONTROL_CHARACTERS),
-    );
 const name = text(NAME_MAX_LENGTH).check(zod.minLength(1));
 
 /** The year is already the next one in part of the world before it is here. */
@@ -33,6 +23,11 @@ export function getLatestYear(now = new Date()): number {
   const HOURS_AHEAD = 14;
   return new Date(now.getTime() + HOURS_AHEAD * 3_600_000).getUTCFullYear();
 }
+
+export const odometerSchema = zod.strictObject({
+  value: zod.int().check(zod.minimum(0), zod.maximum(ODOMETER_MAX)),
+  unit: zod.enum(distanceUnits),
+});
 
 const fields = zod.strictObject({
   make: name,
@@ -56,10 +51,7 @@ const fields = zod.strictObject({
       zod.regex(/^$|[\p{L}\p{N}]/u),
     ),
   ),
-  odometer: zod.strictObject({
-    value: zod.int().check(zod.minimum(0), zod.maximum(ODOMETER_MAX)),
-    unit: zod.enum(distanceUnits),
-  }),
+  odometer: odometerSchema,
   fuel: zod.enum(fuels),
   /** Only how to show distances. Each one comes with its own unit. */
   distanceUnit: zod.enum(distanceUnits),
