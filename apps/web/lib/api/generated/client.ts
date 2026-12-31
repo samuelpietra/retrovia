@@ -4,12 +4,13 @@
  * Retrovia API
  * OpenAPI spec version: 1.0.0
  */
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
   MutationFunction,
+  MutationFunctionContext,
   QueryClient,
   QueryFunction,
   QueryKey,
@@ -39,6 +40,326 @@ export interface ValidationErrorResponse {
 export interface ConfirmedEmailResponse {
   /** If this browser is signed in to the account. */
   signedIn: boolean;
+}
+
+export type NewCarOdometerUnit =
+  (typeof NewCarOdometerUnit)[keyof typeof NewCarOdometerUnit];
+
+export const NewCarOdometerUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type NewCarOdometer = {
+  /**
+   * @minimum 0
+   * @maximum 9999999
+   */
+  value: number;
+  unit: NewCarOdometerUnit;
+};
+
+export type NewCarFuel = (typeof NewCarFuel)[keyof typeof NewCarFuel];
+
+export const NewCarFuel = {
+  gasoline: 'gasoline',
+  ethanol: 'ethanol',
+  flex: 'flex',
+  diesel: 'diesel',
+} as const;
+
+export type NewCarDistanceUnit =
+  (typeof NewCarDistanceUnit)[keyof typeof NewCarDistanceUnit];
+
+export const NewCarDistanceUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type NewCarVolumeUnit =
+  (typeof NewCarVolumeUnit)[keyof typeof NewCarVolumeUnit];
+
+export const NewCarVolumeUnit = {
+  liter: 'liter',
+  gallon: 'gallon',
+} as const;
+
+export type Currency = (typeof Currency)[keyof typeof Currency];
+
+export const Currency = {
+  AED: 'AED',
+  AFN: 'AFN',
+  ALL: 'ALL',
+  AMD: 'AMD',
+  AOA: 'AOA',
+  ARS: 'ARS',
+  AUD: 'AUD',
+  AWG: 'AWG',
+  AZN: 'AZN',
+  BAM: 'BAM',
+  BBD: 'BBD',
+  BDT: 'BDT',
+  BHD: 'BHD',
+  BIF: 'BIF',
+  BMD: 'BMD',
+  BND: 'BND',
+  BOB: 'BOB',
+  BRL: 'BRL',
+  BSD: 'BSD',
+  BTN: 'BTN',
+  BWP: 'BWP',
+  BYN: 'BYN',
+  BZD: 'BZD',
+  CAD: 'CAD',
+  CDF: 'CDF',
+  CHF: 'CHF',
+  CLP: 'CLP',
+  CNY: 'CNY',
+  COP: 'COP',
+  CRC: 'CRC',
+  CUP: 'CUP',
+  CVE: 'CVE',
+  CZK: 'CZK',
+  DJF: 'DJF',
+  DKK: 'DKK',
+  DOP: 'DOP',
+  DZD: 'DZD',
+  EGP: 'EGP',
+  ERN: 'ERN',
+  ETB: 'ETB',
+  EUR: 'EUR',
+  FJD: 'FJD',
+  FKP: 'FKP',
+  GBP: 'GBP',
+  GEL: 'GEL',
+  GHS: 'GHS',
+  GIP: 'GIP',
+  GMD: 'GMD',
+  GNF: 'GNF',
+  GTQ: 'GTQ',
+  GYD: 'GYD',
+  HKD: 'HKD',
+  HNL: 'HNL',
+  HTG: 'HTG',
+  HUF: 'HUF',
+  IDR: 'IDR',
+  ILS: 'ILS',
+  INR: 'INR',
+  IQD: 'IQD',
+  IRR: 'IRR',
+  ISK: 'ISK',
+  JMD: 'JMD',
+  JOD: 'JOD',
+  JPY: 'JPY',
+  KES: 'KES',
+  KGS: 'KGS',
+  KHR: 'KHR',
+  KMF: 'KMF',
+  KPW: 'KPW',
+  KRW: 'KRW',
+  KWD: 'KWD',
+  KYD: 'KYD',
+  KZT: 'KZT',
+  LAK: 'LAK',
+  LBP: 'LBP',
+  LKR: 'LKR',
+  LRD: 'LRD',
+  LSL: 'LSL',
+  LYD: 'LYD',
+  MAD: 'MAD',
+  MDL: 'MDL',
+  MGA: 'MGA',
+  MKD: 'MKD',
+  MMK: 'MMK',
+  MNT: 'MNT',
+  MOP: 'MOP',
+  MRU: 'MRU',
+  MUR: 'MUR',
+  MVR: 'MVR',
+  MWK: 'MWK',
+  MXN: 'MXN',
+  MYR: 'MYR',
+  MZN: 'MZN',
+  NAD: 'NAD',
+  NGN: 'NGN',
+  NIO: 'NIO',
+  NOK: 'NOK',
+  NPR: 'NPR',
+  NZD: 'NZD',
+  OMR: 'OMR',
+  PAB: 'PAB',
+  PEN: 'PEN',
+  PGK: 'PGK',
+  PHP: 'PHP',
+  PKR: 'PKR',
+  PLN: 'PLN',
+  PYG: 'PYG',
+  QAR: 'QAR',
+  RON: 'RON',
+  RSD: 'RSD',
+  RUB: 'RUB',
+  RWF: 'RWF',
+  SAR: 'SAR',
+  SBD: 'SBD',
+  SCR: 'SCR',
+  SDG: 'SDG',
+  SEK: 'SEK',
+  SGD: 'SGD',
+  SHP: 'SHP',
+  SLE: 'SLE',
+  SOS: 'SOS',
+  SRD: 'SRD',
+  SSP: 'SSP',
+  STN: 'STN',
+  SYP: 'SYP',
+  SZL: 'SZL',
+  THB: 'THB',
+  TJS: 'TJS',
+  TMT: 'TMT',
+  TND: 'TND',
+  TOP: 'TOP',
+  TRY: 'TRY',
+  TTD: 'TTD',
+  TWD: 'TWD',
+  TZS: 'TZS',
+  UAH: 'UAH',
+  UGX: 'UGX',
+  USD: 'USD',
+  UYU: 'UYU',
+  UZS: 'UZS',
+  VES: 'VES',
+  VND: 'VND',
+  VUV: 'VUV',
+  WST: 'WST',
+  XAF: 'XAF',
+  XCD: 'XCD',
+  XCG: 'XCG',
+  XOF: 'XOF',
+  XPF: 'XPF',
+  YER: 'YER',
+  ZAR: 'ZAR',
+  ZMW: 'ZMW',
+  ZWG: 'ZWG',
+} as const;
+
+/**
+ * `distanceUnit` is only how to show distances: `odometer` has its own `unit`. `modelYear` is `yearBuilt` or the next one. A plate needs a letter or a number.
+ */
+export interface NewCar {
+  /**
+   * @minLength 1
+   * @maxLength 40
+   * @pattern ^\P{Cc}*$
+   */
+  make: string;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   * @pattern ^\P{Cc}*$
+   */
+  model: string;
+  /**
+   * @maxLength 60
+   * @pattern ^\P{Cc}*$
+   */
+  version?: string;
+  /**
+   * @minimum 1886
+   * @maximum 9007199254740991
+   */
+  yearBuilt: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  modelYear: number;
+  /** @maxLength 15 */
+  plate?: string;
+  odometer: NewCarOdometer;
+  fuel: NewCarFuel;
+  distanceUnit: NewCarDistanceUnit;
+  volumeUnit: NewCarVolumeUnit;
+  currency: Currency;
+}
+
+export type CarOdometerUnit =
+  (typeof CarOdometerUnit)[keyof typeof CarOdometerUnit];
+
+export const CarOdometerUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type CarOdometer = {
+  /**
+   * @minimum 0
+   * @maximum 9999999
+   */
+  value: number;
+  unit: CarOdometerUnit;
+};
+
+export type CarFuel = (typeof CarFuel)[keyof typeof CarFuel];
+
+export const CarFuel = {
+  gasoline: 'gasoline',
+  ethanol: 'ethanol',
+  flex: 'flex',
+  diesel: 'diesel',
+} as const;
+
+export type CarDistanceUnit =
+  (typeof CarDistanceUnit)[keyof typeof CarDistanceUnit];
+
+export const CarDistanceUnit = {
+  kilometer: 'kilometer',
+  mile: 'mile',
+} as const;
+
+export type CarVolumeUnit = (typeof CarVolumeUnit)[keyof typeof CarVolumeUnit];
+
+export const CarVolumeUnit = {
+  liter: 'liter',
+  gallon: 'gallon',
+} as const;
+
+/**
+ * `odometer` is already in the `distanceUnit` of the car. There is nothing left to convert.
+ */
+export interface Car {
+  /**
+   * @minLength 1
+   * @maxLength 40
+   * @pattern ^\P{Cc}*$
+   */
+  make: string;
+  /**
+   * @minLength 1
+   * @maxLength 40
+   * @pattern ^\P{Cc}*$
+   */
+  model: string;
+  /** @nullable */
+  version: string | null;
+  /**
+   * @minimum 1886
+   * @maximum 9007199254740991
+   */
+  yearBuilt: number;
+  /**
+   * @minimum -9007199254740991
+   * @maximum 9007199254740991
+   */
+  modelYear: number;
+  /** @nullable */
+  plate: string | null;
+  odometer: CarOdometer;
+  fuel: CarFuel;
+  distanceUnit: CarDistanceUnit;
+  volumeUnit: CarVolumeUnit;
+  currency: Currency;
+  /** @pattern ^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$ */
+  id: string;
 }
 
 export type HealthResponseStatus =
@@ -663,6 +984,417 @@ export const useSetPassword = <
 > => {
   return useMutation(getSetPasswordMutationOptions(options), queryClient);
 };
+
+export const getAddCarUrl = () => {
+  return `/cars`;
+};
+
+/**
+ * @summary Add a car
+ */
+export const addCar = async (
+  newCar: NewCar,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<Car> => {
+  return fetchApi<Car>(getAddCarUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(newCar),
+  });
+};
+
+export const getAddCarMutationKey = () => ['addCar'] as const;
+
+export const getAddCarMutationOptions = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  queryClient: QueryClient,
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addCar>>,
+      TError,
+      AddCarMutationVariables,
+      TContext
+    >;
+    skipInvalidation?: boolean;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+): UseMutationOptions<
+  Awaited<ReturnType<typeof addCar>>,
+  TError,
+  AddCarMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAddCarMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addCar>>,
+    AddCarMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addCar(data, requestOptions);
+  };
+
+  const onSuccess = (
+    data: Awaited<ReturnType<typeof addCar>>,
+    variables: AddCarMutationVariables,
+    onMutateResult: TContext,
+    context: MutationFunctionContext,
+  ) => {
+    return Promise.all([
+      ...(options?.skipInvalidation
+        ? []
+        : [queryClient.invalidateQueries({ queryKey: getListCarsQueryKey() })]),
+      mutationOptions?.onSuccess?.(data, variables, onMutateResult, context),
+    ]);
+  };
+
+  return { ...mutationOptions, mutationFn, onSuccess };
+};
+
+export type AddCarMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addCar>>
+>;
+export type AddCarMutationBody = NewCar;
+export type AddCarMutationError = ErrorType<void | ValidationErrorResponse>;
+export type AddCarMutationVariables = { data: NewCar };
+
+/** @summary Add a car */
+export const useAddCar = <
+  TError = ErrorType<void | ValidationErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof addCar>>,
+      TError,
+      AddCarMutationVariables,
+      TContext
+    >;
+    skipInvalidation?: boolean;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof addCar>>,
+  TError,
+  AddCarMutationVariables,
+  TContext
+> => {
+  const backupQueryClient = useQueryClient();
+  return useMutation(
+    getAddCarMutationOptions(queryClient ?? backupQueryClient, options),
+    queryClient,
+  );
+};
+
+export const getListCarsUrl = () => {
+  return `/cars`;
+};
+
+/**
+ * @summary List the cars of the person
+ */
+export const listCars = async (
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<Car[]> => {
+  return fetchApi<Car[]>(getListCarsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListCarsQueryKey = () => {
+  const queryKey = [`/cars`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof listCars>>,
+    ErrorType<void>
+  >;
+};
+
+export const getListCarsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCars>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof listCars>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof fetchApi>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCarsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCars>>> = ({
+    signal,
+  }) => listCars({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCars>>,
+    TError,
+    TData
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCars>>, TError>;
+  };
+};
+
+export type ListCarsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCars>>
+>;
+export type ListCarsQueryError = ErrorType<void>;
+
+/** @summary List the cars of the person */
+export function useListCars<
+  TData = Awaited<ReturnType<typeof listCars>>,
+  TError = ErrorType<void>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listCars>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCars>>,
+          TError,
+          Awaited<ReturnType<typeof listCars>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCars>>, TError>;
+};
+/** @summary List the cars of the person */
+export function useListCars<
+  TData = Awaited<ReturnType<typeof listCars>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listCars>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCars>>,
+          TError,
+          Awaited<ReturnType<typeof listCars>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCars>>, TError>;
+};
+/** @summary List the cars of the person */
+export function useListCars<
+  TData = Awaited<ReturnType<typeof listCars>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listCars>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCars>>, TError>;
+};
+/** @summary List the cars of the person */
+export function useListCars<
+  TData = Awaited<ReturnType<typeof listCars>>,
+  TError = ErrorType<void>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listCars>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCars>>, TError>;
+} {
+  const queryOptions = getListCarsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof listCars>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetCarUrl = (id: string) => {
+  return `/cars/${id}`;
+};
+
+/**
+ * @summary Open a car
+ */
+export const getCar = async (
+  id: string,
+  options?: Parameters<typeof fetchApi>[1],
+): Promise<Car> => {
+  return fetchApi<Car>(getGetCarUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetCarQueryKey = (id: string) => {
+  const queryKey = [`/cars/${id}`] as const;
+  return queryKey as DataTag<
+    typeof queryKey,
+    Awaited<ReturnType<typeof getCar>>,
+    ErrorType<void>
+  >;
+};
+
+export const getGetCarQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCar>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCar>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCarQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCar>>> = ({
+    signal,
+  }) => getCar(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getCar>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCar>>, TError>;
+  };
+};
+
+export type GetCarQueryResult = NonNullable<Awaited<ReturnType<typeof getCar>>>;
+export type GetCarQueryError = ErrorType<void>;
+
+/** @summary Open a car */
+export function useGetCar<
+  TData = Awaited<ReturnType<typeof getCar>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCar>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCar>>,
+          TError,
+          Awaited<ReturnType<typeof getCar>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCar>>, TError>;
+};
+/** @summary Open a car */
+export function useGetCar<
+  TData = Awaited<ReturnType<typeof getCar>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCar>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCar>>,
+          TError,
+          Awaited<ReturnType<typeof getCar>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCar>>, TError>;
+};
+/** @summary Open a car */
+export function useGetCar<
+  TData = Awaited<ReturnType<typeof getCar>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCar>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCar>>, TError>;
+};
+/** @summary Open a car */
+export function useGetCar<
+  TData = Awaited<ReturnType<typeof getCar>>,
+  TError = ErrorType<void>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getCar>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof fetchApi>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCar>>, TError>;
+} {
+  const queryOptions = getGetCarQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & {
+    queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCar>>, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getCheckHealthUrl = () => {
   return `/health`;
