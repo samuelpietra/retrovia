@@ -176,12 +176,13 @@ test('stores the instant, and shows the clock of where the visit was', async () 
   ).toEqual([{ seconds: Date.parse('2026-12-31T02:30:00Z') / 1000 }]);
 });
 
-test('the odometer orders the visits of a day, also without a time', async () => {
+test('lists the newest day first, and orders a day by the odometer', async () => {
   const ana = await signIn('ana@example.com');
   const typed = [
     ['2026-12-22', undefined, 88_110],
     ['2026-12-22', '08:00', 88_104],
-    ['2025-03-10', undefined, 65_000],
+    // Typed wrong, so that only the date can put it last.
+    ['2025-03-10', undefined, 99_000],
     ['2026-12-22', '18:00', 88_120],
   ] as const;
   for (const [date, time, value] of typed) {
@@ -189,7 +190,7 @@ test('the odometer orders the visits of a day, also without a time', async () =>
   }
 
   expect((await ana.list()).body).toMatchObject(
-    [88_120, 88_110, 88_104, 65_000].map((value) => ({ odometer: { value } })),
+    [88_120, 88_110, 88_104, 99_000].map((value) => ({ odometer: { value } })),
   );
 });
 
