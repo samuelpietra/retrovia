@@ -1,6 +1,6 @@
 # Threat model: invoices and the history a buyer gets
 
-Written on 2026-12-30, before the code of either exists, and changed on 2026-12-31: the owner replaced the public page of a car, which opened from a link, with a PDF that the seller sends. It says what these two features have to protect, from whom, and which issue brings each protection.
+Written on 2026-12-30, before the code of either exists, and changed the same day: the owner replaced the public page of a car, which opened from a link, with a PDF that the seller sends. It says what these two features have to protect, from whom, and which issue brings each protection.
 
 Two things make a private app riskier than it is today:
 
@@ -116,7 +116,7 @@ X2 at B2, to A1, A2 and A3. The sheet shows a date and a cost, but the data behi
 
 ### T4. The link was turned off, and the page still opens
 
-Gone on 2026-12-31: there is no public link. What was sent before is now T16.
+Gone on 2026-12-30: there is no public link. What was sent before is now T16.
 
 ### T5. A car changes hands and takes the seller's data along
 
@@ -199,7 +199,7 @@ X6 at B4, to A1. #17 already asks for a yes before each file leaves, and saves n
 
 ### T13. A stranger finds the page without receiving the link
 
-Gone on 2026-12-31: there is no page to find.
+Gone on 2026-12-30: there is no page to find.
 
 ### T14. One person uses up the storage, the scans or the server
 
@@ -211,7 +211,7 @@ X3 and X5, to A5. Thousands of files, a small image that opens into an enormous 
 
 ### T15. The preview stays in the chat after the link is off
 
-Gone on 2026-12-31: there is no link, so there is no preview (#26).
+Gone on 2026-12-30: there is no link, so there is no preview (#26).
 
 ### T16. A PDF already sent reaches someone else, or gets old
 
