@@ -1,6 +1,6 @@
 ---
 name: autopilot
-description: Deliver several Retrovia issues into develop, in parallel when they don't conflict, while the owner is away, and report when they come back. Use when the owner asks for it.
+description: Deliver several issues into develop, in parallel when they don't conflict, while the owner is away, and report when they come back. Use when the owner asks for it.
 ---
 
 # Autopilot

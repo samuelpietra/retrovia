@@ -1,11 +1,11 @@
 ---
 name: ui-review
-description: Check a Retrovia screen against DESIGN.md and for the "AI-made" look. Use before opening or updating any pull request that changes what the web app looks like, including its copy.
+description: Check a screen against DESIGN.md and for the "AI-made" look. Use before opening or updating any pull request that changes what the web app looks like, including its copy.
 ---
 
 # UI review
 
-`DESIGN.md`, for the look, and `BRAND.md`, for the words, win over everything in this folder. The app is meant to look like Retrovia, not like a clean template.
+`DESIGN.md`, for the look, and `BRAND.md`, for the words, win over everything in this folder. The app is meant to have its own look, not the one of a clean template.
 
 ## Steps
 
@@ -30,4 +30,4 @@ description: Check a Retrovia screen against DESIGN.md and for the "AI-made" loo
 - **U19, heavy weights.** Titles, amounts and the odometer use 800. Road signs are heavy.
 - **U20, count-up numbers.** The odometer on the dashboard rolls when the app opens and after a new record. Nothing else counts up.
 - **U21, arrows.** The sign keeps the arrow next to the name of the previous screen.
-- **Motion in the craft floor.** Retrovia uses only transform, opacity and color. Blur, masks and shadows do not animate.
+- **Motion in the craft floor.** The app uses only transform, opacity and color. Blur, masks and shadows do not animate.
