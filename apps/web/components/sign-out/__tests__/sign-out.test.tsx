@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ApiProvider } from '@/components/api-provider';
@@ -10,23 +10,14 @@ import { SignOut } from '../sign-out';
 const router = vi.hoisted(() => ({ replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => router }));
 
-let sessionStatus: number;
 let signOutStatus: number;
 
 beforeEach(() => {
-  sessionStatus = 200;
   signOutStatus = HttpStatus.NO_CONTENT;
   router.replace.mockReset();
   getQueryClient().clear();
-  vi.stubGlobal('fetch', (_: string, init?: RequestInit) =>
-    Promise.resolve(
-      init?.method === 'DELETE'
-        ? new Response(null, { status: signOutStatus })
-        : Response.json(
-            { email: 'ana@example.com' },
-            { status: sessionStatus },
-          ),
-    ),
+  vi.stubGlobal('fetch', () =>
+    Promise.resolve(new Response(null, { status: signOutStatus })),
   );
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -41,8 +32,11 @@ function open() {
 
 async function signOut() {
   await open();
+  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
   await userEvent.click(
-    await screen.findByRole('button', { name: 'Sign out' }),
+    within(screen.getByRole('alertdialog')).getByRole('button', {
+      name: 'Sign out',
+    }),
   );
 }
 
@@ -69,14 +63,11 @@ test('says so when the person is still signed in', async () => {
   expect(router.replace).not.toHaveBeenCalled();
 });
 
-test('is not there for someone who is signed out', async () => {
-  sessionStatus = HttpStatus.UNAUTHORIZED;
+test('changing their mind keeps the person signed in', async () => {
   await open();
+  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Stay' }));
 
-  await vi.waitFor(() =>
-    expect(getQueryClient().getQueryCache().getAll()[0]?.state.status).toBe(
-      'error',
-    ),
-  );
-  expect(screen.queryByRole('button')).toBeNull();
+  expect(screen.queryByRole('alertdialog')).toBeNull();
+  expect(router.replace).not.toHaveBeenCalled();
 });

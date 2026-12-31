@@ -1,25 +1,22 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { mdiLogout } from '@mdi/js';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { Button } from '@/components/ui/button';
+import { Confirm } from '@/components/confirm';
+import { Icon } from '@/components/ui/icon';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
-import { ApiError } from '@/lib/api/api-error';
-import { useGetSession, useSignOut } from '@/lib/api/generated/client';
-import { HttpStatus } from '@/lib/api/http-status';
+import { useSignOut } from '@/lib/api/generated/client';
+import { isSignedOut } from '@/lib/api/is-signed-out';
 
-function isSignedOut(error: unknown) {
-  return error instanceof ApiError && error.status === HttpStatus.UNAUTHORIZED;
-}
+type SignOutProps = { disabled?: boolean; large?: boolean };
 
-/** Shows up only for someone who is signed in. */
-export function SignOut() {
+export function SignOut({ disabled, large }: SignOutProps) {
   const t = useTranslations('signOut');
   const apiErrorText = useApiErrorText();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const session = useGetSession();
   const { mutate, isPending, isSuccess, error } = useSignOut({
     mutation: {
       // The session may have ended before.
@@ -32,25 +29,24 @@ export function SignOut() {
     },
   });
 
-  if (!session.data) return null;
-
   return (
-    <div>
-      <Button
-        variant="quiet"
-        className="underline"
-        loading={isPending || isSuccess}
-        onClick={() => mutate()}
+    <Confirm
+      large={large}
+      title={t('title')}
+      stay={t('stay')}
+      action={t('submit')}
+      onConfirm={() => mutate()}
+      waiting={isPending || isSuccess || isSignedOut(error)}
+      error={error && !isSignedOut(error) ? apiErrorText(error) : undefined}
+    >
+      <button
+        type="button"
+        disabled={disabled}
+        className="inline-flex min-h-touch items-center gap-2 font-semibold off:text-muted"
       >
-        {t('submit')}
-      </Button>
-      <div role="alert">
-        {error && !isSignedOut(error) ? (
-          <p className="text-small font-semibold text-danger">
-            {apiErrorText(error)}
-          </p>
-        ) : null}
-      </div>
-    </div>
+        <Icon path={mdiLogout} className="size-5 rtl:-scale-x-100" />
+        <span className="pt-optical">{t('submit')}</span>
+      </button>
+    </Confirm>
   );
 }

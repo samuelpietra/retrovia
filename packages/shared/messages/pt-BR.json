@@ -42,7 +42,9 @@
     "wrong": "E-mail ou senha incorretos. Cadastro recente? Confirme pelo link no seu e-mail."
   },
   "signOut": {
-    "submit": "Sair"
+    "submit": "Sair",
+    "title": "Sair do Retrovia?",
+    "stay": "Ficar"
   },
   "signUp": {
     "title": "Criar conta",
@@ -87,6 +89,68 @@
     },
     "newLink": "Enviar outro link",
     "sent": "E-mail enviado. Abra o link novo."
+  },
+  "cars": {
+    "title": "Carros",
+    "add": "Adicionar carro",
+    "loading": "Carregando"
+  },
+  "newCar": {
+    "title": "Novo carro",
+    "cancel": "Cancelar",
+    "optional": "opcional",
+    "fields": {
+      "make": "Marca",
+      "model": "Modelo",
+      "version": "Versão",
+      "yearBuilt": "Fabricado em",
+      "modelYear": "Ano do modelo",
+      "plate": "Placa",
+      "odometer": "Quilometragem",
+      "fuel": "Combustível"
+    },
+    "clear": {
+      "make": "Limpar marca",
+      "model": "Limpar modelo",
+      "version": "Limpar versão",
+      "yearBuilt": "Limpar ano de fabricação",
+      "plate": "Limpar placa",
+      "odometer": "Limpar quilometragem"
+    },
+    "fuels": {
+      "gasoline": "Gasolina",
+      "ethanol": "Etanol",
+      "flex": "Flex",
+      "diesel": "Diesel"
+    },
+    "errors": {
+      "make": {
+        "missing": "Informe a marca"
+      },
+      "model": {
+        "missing": "Informe o modelo"
+      },
+      "yearBuilt": {
+        "missing": "Informe o ano",
+        "invalid": "Ano inválido"
+      },
+      "plate": {
+        "invalid": "Placa inválida"
+      },
+      "odometer": {
+        "missing": "Informe a quilometragem"
+      },
+      "fuel": {
+        "missing": "Escolha o combustível"
+      }
+    },
+    "submit": "Salvar carro",
+    "saving": "Salvando",
+    "discard": {
+      "title": "Descartar este carro?",
+      "stay": "Continuar editando",
+      "submit": "Descartar"
+    }
   },
   "errorPage": {
     "title": "Algo deu errado",
