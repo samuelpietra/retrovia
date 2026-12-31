@@ -57,6 +57,7 @@ The error page is the only one that brings the highway to someone who is signed 
 - A quarter of a car sits behind the name, dashed. Each field that is right traces its part, and the plate gets the person's own. It is the reward for filling in the form, so it never holds anyone back.
 - Every line of the drawing is white. The only other color is the yellow of the main action. The car is nobody's: it has no badge and doesn't change with the make.
 - The form is a table. A cell never grows: an error takes the place of the empty value, or of the label when there is a value.
+- From 640 px wide, the clipboard is in a workshop, where the road of the signed-out screens ends: it shows through the open gate. The workshop is out of focus and faded to 55%, so the form comes first. It doesn't move with the page, and a phone doesn't show it.
 - The `on-blueprint` class gives the generic components their colors, as `on-asphalt` does on the road. On a large monitor it grows with the same `highway-scale`.
 
 **The ticket.** A record in a list is a torn-off ticket: a dashed line before the odometer, a notch at each end of it and a U cut on the right with an arrow. The tint gives the type: green for service, blue for fill-up, orange for tow, at 13% over the background.
@@ -69,7 +70,7 @@ The error page is the only one that brings the highway to someone who is signed 
 - Gradients, glows, shadows, glass, cards inside cards.
 - Small capitals above titles, decorative numbering, badges without a real state, sparkle icons.
 - Red for anything other than an error, something overdue, signing out or deleting.
-- Drawn cars, except the one in the blueprint, road textures or more street elements than the ones above. The highway stays outside, on the signed-out screens and the error page.
+- Drawn cars, except the one in the blueprint, road textures or more street elements than the ones above. The highway stays outside, on the signed-out screens and the error page, and behind the gate of the workshop.
 - A subtitle that repeats what the screen already shows.
 
 ## Tokens

@@ -48,7 +48,11 @@
   --color-clipboard: light-dark(#a87b50, #44311f);
   --color-clip: light-dark(#c3cbce, #7c878c);
   --color-clip-shade: light-dark(#8b979b, #566167);
-  --color-desk: light-dark(#e6e9e8, #0b0e0f);
+  --color-desk: light-dark(#e6e9e8, #111618);
+  --color-workshop-wall: light-dark(#e3e6e2, #1c2428);
+  --color-workshop-tile: light-dark(#8fb3a2, #17332a);
+  --color-workshop-floor: light-dark(#b9bfbe, #12181a);
+  --color-cabinet: light-dark(#c07a3c, #6b4120);
 
   --color-overdue: #b3262b;
   --color-due-soon: #f2b61f;

@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
+import { Workshop } from './workshop';
 
 /** The board, its clip and the sheet of graph paper. */
 export function Clipboard({ children }: { children: ReactNode }) {
   return (
     <div className="flex bg-desk highway-scale sm:items-center sm:justify-center sm:px-6 sm:py-8">
+      <Workshop />
       <div className="relative flex w-full bg-clipboard px-2.25 pt-6.5 pb-2.25 sm:max-w-140 sm:rounded-overhead sm:px-3.5 sm:pt-8.5 sm:pb-3.5">
         <svg
           viewBox="0 0 132 40"
