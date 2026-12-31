@@ -16,6 +16,9 @@
     },
     "@prisma/config": {
       "effect": "^3.22.6"
+    },
+    "orval": {
+      "js-yaml": "^4.3.3"
     }
   },
   "scarfSettings": {
