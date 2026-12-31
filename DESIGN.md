@@ -81,7 +81,7 @@ They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weig
 - **Type.** [Overpass](https://github.com/RedHatOfficial/Overpass), drawn from the lettering of US highway signs. Section titles are larger than the items under them. Amounts and the odometer are the largest text on the page.
 - **Size.** Anything that can be tapped is at least 44 px. The main action is 54 px tall and there is one per screen.
 - **Radius.** 6 px on controls, 14 px on dialogs, none on the sign. The signs on the gantry have 8 px.
-- **Icons.** [Material Design Icons](https://pictogrammers.com/library/mdi/), filled, only where they say something the text does not.
+- **Icons.** [Material Design Icons](https://pictogrammers.com/library/mdi/), filled, only where they say something the text does not, or where [an action](#actions) has one.
 
 ## Components
 
@@ -131,7 +131,10 @@ The error page only takes over when nothing is left to show: the code of the scr
 
 - **What fits on the screen stays on the screen.** No three-dot menu for a few actions, or for one that people use often: it adds a tap and hides what they can do. The [Nielsen Norman Group](https://www.nngroup.com/articles/contextual-menus-guidelines/) recommends the same, and keeps these menus for secondary actions.
 - **An item that opens has an arrow.** Without it, nobody knows that they can tap. Edit and remove are inside, so the item needs no buttons of its own.
-- **Actions together have one shape.** They have the same height, the same radius and centered text. The main one is filled, across the whole width. The others have only an outline and share the row below it, with the way out first. The one that removes is red.
+- **Buttons are in a stack or in a row, never both.** On a sheet with a form they are a stack of two: the main one on top, filled, and the way out under it, with an outline and the same size. [Apple](https://developer.apple.com/design/human-interface-guidelines/alerts.md) orders a stack this way. An action that removes stays apart from them, in red, next to the title, so nobody taps it by mistake.
+- **An action on a thing has an icon and a text.** The thing is the screen, a record, an item or a file: Back, Edit, Settings, Sign out, Remove, Undo. The same action always has the same icon.
+- **An action on a field has only an underlined text**, next to that field: Show, Password tip, Select all. An icon there would compete with what the person is typing.
+- **A button with a background or an outline has only text.**
 - **Taking something out of a form that wasn't saved doesn't ask, it can be undone.** The item stays in its place, crossed out, with "Undo" next to it, and the total already leaves it out. So a person can also see what a visit costs without one service. Adding the same thing again takes its place, so undo never brings a second one. It goes away for good when they move on, and it is never saved. A List Apart has the reason in [Never Use a Warning When you Mean Undo](https://alistapart.com/article/neveruseawarning): people learn to say yes to a question without reading it.
 
 ## Confirming
