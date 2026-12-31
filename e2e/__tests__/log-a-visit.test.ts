@@ -1,8 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
+import { addCar } from '../add-car.ts';
 import { enter } from '../enter.ts';
-
-/** Two taps this close are one double tap, and the form ignores the second. */
-const DOUBLE_TAP_MS = 450;
+import { DOUBLE_TAP_MS } from '../log-visit.ts';
 
 async function goOn(page: Page, button = 'Continue') {
   await page.waitForTimeout(DOUBLE_TAP_MS);
@@ -12,12 +11,7 @@ async function goOn(page: Page, button = 'Continue') {
 /** Someone with one car, on the form of its first visit. */
 async function startVisit(page: Page) {
   await enter(page);
-  await page.getByRole('textbox', { name: 'Make' }).fill('Volkswagen');
-  await page.getByRole('textbox', { name: 'Model' }).fill('Fox');
-  await page.getByRole('textbox', { name: 'Year built' }).fill('2017');
-  await page.getByRole('textbox', { name: 'Odometer' }).fill('80000');
-  await page.getByRole('radio', { name: 'Flex' }).click();
-  await page.getByRole('button', { name: 'Save car' }).click();
+  await addCar(page);
   await page.getByRole('link', { name: 'Log a visit Volkswagen Fox' }).click();
 }
 
@@ -80,7 +74,8 @@ test('a visit with three services is saved and opens with its total', async ({
   await expect(main).toContainText('Para-choque');
 
   // The next visit knows the shop and the service.
-  await page.getByRole('link', { name: 'Cars' }).click();
+  await page.getByRole('link', { name: 'History' }).click();
+  await page.getByRole('link', { name: 'Volkswagen Fox' }).click();
   await page.getByRole('link', { name: 'Log a visit Volkswagen Fox' }).click();
   await page.getByRole('button', { name: 'Oficina do Beto' }).click();
   await expect(page.getByRole('textbox', { name: 'Address' })).toHaveValue(
