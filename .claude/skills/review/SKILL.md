@@ -33,3 +33,25 @@ Prove each suspicion by running the app or writing a test that fails. Drop what 
 ## The answer
 
 At most eight findings, the worst first. For each: the file and line, what happens to whom, how it was proven and the smallest fix. Then say what was checked and is fine.
+
+## The extra review
+
+A deeper review with a tool from outside. It costs far more than this one, so it only runs with the owner's yes. Suggest it, with the reason and an estimate of the cost:
+
+- after a large change to signing in or to who can see what;
+- with the first upload of files;
+- with a migration that changes data people already have;
+- before the app opens to the public;
+- when many changes to security, the API or the database are waiting together to go to `main`.
+
+For security, use the diff review of [security-audit](https://github.com/cloudflare/security-audit-skill), never the full audit unless the owner asks for it. For code that is more than the problem needs, use `ponytail-review`, from [Ponytail](https://github.com/DietrichGebert/ponytail). Keep both outside the repository, and prove each finding before showing it.
+
+## What a finding leaves behind
+
+Fixing it isn't enough. The pull request that fixes a finding of the extra review also brings:
+
+1. **A test or a lint rule** that fails if the mistake comes back. When neither can catch it, the pull request says why.
+2. **A question in this file**, wide enough to catch similar mistakes. If a question here should have caught it, rewrite that one instead of adding another.
+3. **Why it got through**: a missing rule, a missing test, or a rule that nobody followed.
+
+The same mistake found twice means the lesson didn't work. Tell the owner.
