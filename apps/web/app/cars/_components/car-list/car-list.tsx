@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
+import type { Car } from '@retrovia/shared/schemas/car';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { mdiPlus } from '@mdi/js';
+import { mdiHistory, mdiPlus } from '@mdi/js';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Alert } from '@/components/alert';
 import { LanguageSwitcher } from '@/components/language-switcher';
@@ -21,6 +22,7 @@ const ALERT_MS = 5000;
 
 export function CarList() {
   const t = useTranslations('cars');
+  const tHistory = useTranslations('history');
   const tVisit = useTranslations('visit');
   const tNewVisit = useTranslations('newVisit');
   const text = useRecordText();
@@ -70,16 +72,22 @@ export function CarList() {
                 })}
               />
               {/* Until each car has its own screen. */}
-              <Link
-                href={`/cars/${car.id}/service-visits/new`}
-                className={buttonVariants({ variant: 'quiet' })}
-              >
-                <Icon path={mdiPlus} className="size-5" />
-                <span className="pt-optical">
+              <div className="flex flex-wrap gap-x-6">
+                <CarLink
+                  car={car}
+                  href={`/cars/${car.id}/service-visits/new`}
+                  icon={mdiPlus}
+                >
                   {tNewVisit('open')}
-                  <span className="sr-only">{` ${getCarName(car)}`}</span>
-                </span>
-              </Link>
+                </CarLink>
+                <CarLink
+                  car={car}
+                  href={`/cars/${car.id}/history`}
+                  icon={mdiHistory}
+                >
+                  {tHistory('title')}
+                </CarLink>
+              </div>
             </li>
           ))}
         </ul>
@@ -95,5 +103,24 @@ export function CarList() {
         </div>
       </main>
     </>
+  );
+}
+
+type CarLinkProps = {
+  car: Car;
+  href: string;
+  icon: string;
+  children: ReactNode;
+};
+
+function CarLink({ car, href, icon, children }: CarLinkProps) {
+  return (
+    <Link href={href} className={buttonVariants({ variant: 'quiet' })}>
+      <Icon path={icon} className="size-5" />
+      <span className="pt-optical">
+        {children}
+        <span className="sr-only">{` ${getCarName(car)}`}</span>
+      </span>
+    </Link>
   );
 }

@@ -92,6 +92,13 @@ test('the shop opens in a map', async () => {
   ).toContain(place);
 });
 
+test('goes back to the history of the car', async () => {
+  await open(visit);
+
+  const back = await screen.findByRole('link', { name: 'History' });
+  expect(back.getAttribute('href')).toBe(`/cars/${fox.id}/history`);
+});
+
 test('has no accessibility violation axe can find', async () => {
   await open(visit);
   await screen.findByRole('list');

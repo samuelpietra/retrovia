@@ -52,12 +52,15 @@ test('has no accessibility violation axe can find', async () => {
   expect((await axe.run(document.body)).violations).toEqual([]);
 });
 
-test('each car has its own link to log a visit', async () => {
+test.each([
+  [/^Log a visit ?Volkswagen Fox/, `/cars/${fox.id}/service-visits/new`],
+  [/^History ?Volkswagen Fox/, `/cars/${fox.id}/history`],
+])('each car has its own link: %s', async (name, path) => {
   answer = () => Response.json([fox, mustang]);
   await open();
 
-  const link = await screen.findByRole('link', { name: /Volkswagen Fox/ });
-  expect(link.getAttribute('href')).toBe(`/cars/${fox.id}/service-visits/new`);
+  const link = await screen.findByRole('link', { name });
+  expect(link.getAttribute('href')).toBe(path);
 });
 
 test('says that a visit was saved, and opens it', async () => {
