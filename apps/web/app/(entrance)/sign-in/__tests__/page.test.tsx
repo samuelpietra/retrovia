@@ -72,7 +72,7 @@ test('signs in, and forgets the data of whoever was here before', async () => {
   getQueryClient().setQueryData(['cars'], ['the car of someone else']);
   await signIn();
 
-  await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+  await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith('/cars'));
   expect(getQueryClient().getQueryData(['cars'])).toBeUndefined();
   expect(getQueryClient().getMutationCache().getAll()).toEqual([]);
   expect(posts()).toMatchObject([
@@ -93,7 +93,7 @@ test('someone who is already signed in goes on', async () => {
   signedIn = true;
   await open();
 
-  await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+  await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith('/cars'));
 });
 
 test('needs a valid email and any password', async () => {
@@ -188,7 +188,7 @@ test('a late answer about the old session waits for the new one', async () => {
   expect(router.replace).not.toHaveBeenCalled();
 
   response.resolve(new Response(null, { status: HttpStatus.NO_CONTENT }));
-  await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith('/'));
+  await vi.waitFor(() => expect(router.replace).toHaveBeenCalledWith('/cars'));
 });
 
 test('speaks Portuguese', async () => {
