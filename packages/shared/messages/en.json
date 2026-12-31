@@ -42,7 +42,9 @@
     "wrong": "Wrong email or password. Just signed up? Confirm with the link in your email."
   },
   "signOut": {
-    "submit": "Sign out"
+    "submit": "Sign out",
+    "title": "Sign out of Retrovia?",
+    "stay": "Stay"
   },
   "signUp": {
     "title": "Sign up",
@@ -87,6 +89,68 @@
     },
     "newLink": "Send another link",
     "sent": "Email sent. Open the new link."
+  },
+  "cars": {
+    "title": "Cars",
+    "add": "Add car",
+    "loading": "Loading"
+  },
+  "newCar": {
+    "title": "New car",
+    "cancel": "Cancel",
+    "optional": "optional",
+    "fields": {
+      "make": "Make",
+      "model": "Model",
+      "version": "Version",
+      "yearBuilt": "Year built",
+      "modelYear": "Model year",
+      "plate": "Plate",
+      "odometer": "Odometer",
+      "fuel": "Fuel"
+    },
+    "clear": {
+      "make": "Clear make",
+      "model": "Clear model",
+      "version": "Clear version",
+      "yearBuilt": "Clear year built",
+      "plate": "Clear plate",
+      "odometer": "Clear odometer"
+    },
+    "fuels": {
+      "gasoline": "Gasoline",
+      "ethanol": "Ethanol",
+      "flex": "Flex",
+      "diesel": "Diesel"
+    },
+    "errors": {
+      "make": {
+        "missing": "Enter the make"
+      },
+      "model": {
+        "missing": "Enter the model"
+      },
+      "yearBuilt": {
+        "missing": "Enter the year",
+        "invalid": "Invalid year"
+      },
+      "plate": {
+        "invalid": "Invalid plate"
+      },
+      "odometer": {
+        "missing": "Enter the odometer"
+      },
+      "fuel": {
+        "missing": "Pick the fuel"
+      }
+    },
+    "submit": "Save car",
+    "saving": "Saving",
+    "discard": {
+      "title": "Discard this car?",
+      "stay": "Keep editing",
+      "submit": "Discard"
+    }
   },
   "errorPage": {
     "title": "Something went wrong",
