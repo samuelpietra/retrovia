@@ -15,7 +15,10 @@ export function Ticket({ visit, href }: TicketProps) {
   const text = useRecordText();
 
   return (
-    <Link href={href} className="group relative flex min-h-23">
+    <Link
+      href={href}
+      className="group relative flex min-h-23 focus-visible:outline-offset-6"
+    >
       <span className="absolute inset-0 overflow-hidden rounded-control bg-ticket-service/13 transition-colors group-hover:bg-ticket-service/20">
         <span className="absolute end-30.5 top-0 size-3.5 translate-x-1/2 -translate-y-1/2 rounded-pill bg-ground rtl:-translate-x-1/2" />
         <span className="absolute end-30.5 bottom-0 size-3.5 translate-x-1/2 translate-y-1/2 rounded-pill bg-ground rtl:-translate-x-1/2" />

@@ -40,7 +40,7 @@ export function History({ carId }: { carId: string }) {
           </SignLink>
         }
         end={
-          <span className="whitespace-nowrap">
+          <span className="block pt-optical whitespace-nowrap">
             {text.distance(car.odometer)}
           </span>
         }
