@@ -31,7 +31,7 @@ Use it the way a person would, and answer each of these:
 - What happens when it's empty, slow, refused, repeated or left halfway?
 - For a screen: when the window changes size, with only the keyboard, in the other theme, in the other language?
 - For the API: with the largest body it accepts, with odd types, without a session?
-- Did a bug show up that isn't part of this issue? Open an issue for it.
+- Did a bug show up that isn't part of this issue? Open an issue for it, or tell the owner in private if it is a security hole that people are exposed to (SEC-13).
 - Which choices were made without asking? Write them in the pull request, each with its reason.
 
 If the issue says "Second review: required", or the change touches sign-in, files, a public page, the schema or an old test, a new agent runs the `review` skill. Fix what it proves. That skill also says when to suggest the extra review to the owner.
