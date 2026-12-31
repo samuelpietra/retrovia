@@ -41,7 +41,7 @@ async function open() {
 }
 
 test.each([
-  ['the browser that signed up', true, '/'],
+  ['the browser that signed up', true, '/cars'],
   ['another browser', false, '/sign-in'],
 ])('activates the account and leads %s on', async (_, signedIn, next) => {
   request.mockResolvedValueOnce(Response.json({ signedIn }));
