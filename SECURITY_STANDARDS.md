@@ -11,20 +11,20 @@ What keeps people's accounts and data safe. Each rule has an ID, so a review can
 
 ## Signing in
 
-- **SEC-5. Better Auth signs people in, behind our own routes.** Its routes stay closed, and only what Retrovia needs is on ([ADR 13](docs/adr/0013-better-auth.md)).
+- **SEC-5. Better Auth signs people in, behind our own routes.** Its routes stay closed, and only what the app needs is on ([ADR 13](docs/adr/0013-better-auth.md)).
 - **SEC-6. A link sent by email expires, and opening it changes nothing by itself**, because mail scanners open links too. The database only has the hash of its token ([ADR 12](docs/adr/0012-email.md)).
 - **SEC-7. A route that checks a password or sends an email has a limit of tries** ([ADR 13](docs/adr/0013-better-auth.md)).
 
 ## Who can see what
 
 - **SEC-8. Every API route needs a session** unless it is marked with `@Public()`.
-- **SEC-9. A session doesn't say whose record it is.** Who can open a car is checked in one place, and everything in the car asks it ([ADR 14](docs/adr/0014-car-history.md)).
+- **SEC-9. A session doesn't say whose record it is.** Who can open it is checked in one place, and everything inside it asks that place. Here, the record is the car ([OWN-2](PRODUCT.md#who-has-the-car)).
 - **SEC-10. Someone else's record answers `404`**, the same as one that doesn't exist ([ADR 3](docs/adr/0003-status-codes.md)).
 - **SEC-11. The browser only runs our scripts and only talks to our address** ([ADR 11](docs/adr/0011-content-security-policy.md)). An exception names one exact address, never every `https:` one.
 
 ## Threats
 
-The [threat model](docs/threat-model.md) says what can go wrong with files, invoices and the PDF for a buyer, and which issue brings each protection.
+The [threat model](docs/threat-model.md) says what can go wrong with the most sensitive data of the product, and which issue brings each protection.
 
 - **SEC-12. Read it before working on an issue it names**, and cite the threat in the pull request, such as `T1`.
 - **SEC-13. A hole in something that people already use isn't written in public first.** The repository is public, so it goes to the owner in private, and into an issue or the threat model once it is fixed.

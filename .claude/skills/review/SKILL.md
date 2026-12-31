@@ -1,6 +1,6 @@
 ---
 name: review
-description: Second review of a Retrovia change by an agent that didn't write it. Use for sign-in, files, public pages, the schema and changed tests, or when an issue asks for it.
+description: Second review of a change by an agent that didn't write it. Use for sign-in, files, public pages, the schema and changed tests, or when an issue asks for it.
 ---
 
 # Second review
@@ -9,7 +9,7 @@ Whoever wrote the code doesn't review it. Give a new agent the branch and the is
 
 ## For the reviewer
 
-Read the issue, `AGENTS.md`, `CODING_STANDARDS.md`, `SECURITY_STANDARDS.md` and the whole diff. Build `main` and the branch, and compare how they behave. Don't edit, commit or comment on GitHub.
+Read the issue, `AGENTS.md`, `PRODUCT.md`, `CODING_STANDARDS.md`, `SECURITY_STANDARDS.md` and the whole diff. Build `main` and the branch, and compare how they behave. Don't edit, commit or comment on GitHub.
 
 Look for what would hurt someone in production:
 

@@ -88,6 +88,7 @@ GitHub Actions runs the same nine on every pull request, and a red check blocks 
 | `apps/web`              | The web app, in Next.js                                                                       |
 | `e2e`                   | The flows a person goes through, tested in a real browser                                     |
 | `BRAND.md`              | Who the app is for and how its texts sound                                                    |
+| `PRODUCT.md`            | The rules of the product: what it does with a car and its history                             |
 | `DESIGN.md`             | How the app looks and why                                                                     |
 | `packages/shared`       | What both apps need to agree on: the languages, every text in them and the rules of each form |
 | `AGENTS.md`             | How to work here, for a person or an AI                                                       |
