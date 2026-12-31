@@ -11,7 +11,11 @@ type FieldProps = {
   error?: ReactNode;
   /** Sits at the end of the line of the hint and the error. */
   aside?: ReactNode;
-  layout?: 'stacked' | 'inline';
+  /**
+   * A cell is a box of a form drawn as a table. It never grows: its error takes
+   * the place of the empty value or, when there is one, of the label.
+   */
+  layout?: 'stacked' | 'inline' | 'cell';
   className?: string;
   children: ReactNode;
 };
@@ -31,13 +35,27 @@ export function Field({
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
+  const boxed = layout === 'cell';
   const describedBy = cn(error && errorId, hint && hintId) || undefined;
 
   return (
     <FieldContext
-      value={{ controlId, labelId, describedBy, invalid: Boolean(error) }}
+      value={{
+        controlId,
+        labelId,
+        describedBy,
+        invalid: Boolean(error),
+        boxed,
+      }}
     >
-      <div className={className}>
+      <div
+        className={cn(
+          boxed &&
+            'group/cell relative px-2.5 pt-1 -outline-offset-2 has-[input:focus]:outline-2',
+          boxed && error && 'outline-2 outline-danger',
+          className,
+        )}
+      >
         <div
           className={cn(
             layout === 'inline' &&
@@ -47,7 +65,10 @@ export function Field({
           <label
             id={labelId}
             htmlFor={controlId}
-            className="block pt-optical text-small font-bold"
+            className={cn(
+              'block pt-optical',
+              boxed ? 'text-hint font-semibold' : 'text-small font-bold',
+            )}
           >
             {label}{' '}
             {note ? (
@@ -61,7 +82,12 @@ export function Field({
             {error ? (
               <p
                 id={errorId}
-                className="mt-2 text-small font-semibold text-danger"
+                className={cn(
+                  'font-semibold text-danger',
+                  boxed
+                    ? 'pointer-events-none absolute inset-x-2.5 top-1 bg-ground pt-optical text-hint group-has-placeholder-shown/cell:top-8.5 group-has-placeholder-shown/cell:text-small'
+                    : 'mt-2 text-small',
+                )}
               >
                 {error}
               </p>
