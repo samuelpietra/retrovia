@@ -68,14 +68,14 @@ export function Confirm({
       >
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <div className="mt-5 grid gap-3">
+          <Button variant="danger" loading={waiting} onClick={onConfirm}>
+            {action}
+          </Button>
           <AlertDialogCancel asChild>
             <Button variant="outline" disabled={waiting}>
               {stay}
             </Button>
           </AlertDialogCancel>
-          <Button variant="danger" loading={waiting} onClick={onConfirm}>
-            {action}
-          </Button>
         </div>
         <div role="alert">
           {error ? (

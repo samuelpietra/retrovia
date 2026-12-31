@@ -152,6 +152,210 @@
       "submit": "Descartar"
     }
   },
+  "services": {
+    "groups": {
+      "engine": "Motor",
+      "brakes": "Freios",
+      "tires": "Pneus",
+      "suspension_and_steering": "Suspensão e direção",
+      "transmission_and_clutch": "Câmbio e embreagem",
+      "cooling_and_ac": "Radiador e ar-condicionado",
+      "electrical": "Elétrica",
+      "other": "Outros"
+    },
+    "names": {
+      "oil_change": "Troca de óleo",
+      "air_filter": "Filtro de ar",
+      "fuel_filter": "Filtro de combustível",
+      "spark_plugs": "Velas",
+      "timing_belt": "Correia dentada",
+      "drive_belt": "Correia de acessórios",
+      "brake_pads": "Pastilhas de freio",
+      "brake_discs": "Discos de freio",
+      "brake_shoes": "Lonas de freio",
+      "brake_fluid": "Fluido de freio",
+      "tires": "Troca de pneu",
+      "tire_rotation": "Rodízio de pneus",
+      "wheel_alignment": "Alinhamento",
+      "wheel_balancing": "Balanceamento",
+      "shock_absorbers": "Amortecedores",
+      "control_arms": "Bandejas e pivôs",
+      "steering": "Caixa e terminais de direção",
+      "transmission_fluid": "Óleo do câmbio",
+      "clutch": "Embreagem",
+      "coolant": "Aditivo do radiador",
+      "water_pump": "Bomba d'água",
+      "radiator": "Radiador",
+      "thermostat": "Válvula termostática",
+      "cabin_air_filter": "Filtro do ar-condicionado",
+      "ac_recharge": "Gás do ar-condicionado",
+      "battery": "Bateria",
+      "light_bulbs": "Lâmpadas",
+      "alternator": "Alternador",
+      "starter_motor": "Motor de partida",
+      "wiper_blades": "Palhetas",
+      "exhaust": "Escapamento"
+    },
+    "otherWords": {
+      "oil_change": "filtro lubrificante",
+      "air_filter": "motor",
+      "fuel_filter": "gasolina diesel",
+      "spark_plugs": "ignição",
+      "timing_belt": "tensor",
+      "drive_belt": "alternador poli v",
+      "brake_pads": "pastilha",
+      "brake_discs": "disco",
+      "brake_shoes": "tambor sapata",
+      "brake_fluid": "dot óleo",
+      "tires": "roda",
+      "tire_rotation": "roda",
+      "wheel_alignment": "geometria cambagem roda",
+      "wheel_balancing": "roda",
+      "shock_absorbers": "suspensão",
+      "control_arms": "bucha",
+      "steering": "barra setor",
+      "transmission_fluid": "caixa marcha",
+      "clutch": "platô disco",
+      "coolant": "arrefecimento água",
+      "water_pump": "bomba de água arrefecimento",
+      "radiator": "arrefecimento",
+      "thermostat": "termostato",
+      "cabin_air_filter": "cabine pólen",
+      "ac_recharge": "freon",
+      "battery": "carga",
+      "light_bulbs": "farol lanterna",
+      "alternator": "carga",
+      "starter_motor": "arranque",
+      "wiper_blades": "limpador para-brisa",
+      "exhaust": "escape silencioso catalisador"
+    },
+    "emptyWords": "troca trocar trocas de do da dos das e a o",
+    "positions": {
+      "front": "Dianteira",
+      "rear": "Traseira",
+      "left": "Esquerda",
+      "right": "Direita",
+      "front_left": "Dianteira esquerda",
+      "front_right": "Dianteira direita",
+      "rear_left": "Traseira esquerda",
+      "rear_right": "Traseira direita",
+      "spare": "Estepe"
+    },
+    "allWheels": "Nas 4 rodas",
+    "noPosition": "Posição não informada",
+    "noCost": "Não informado",
+    "labor": "Mão de obra"
+  },
+  "visit": {
+    "title": "Revisão",
+    "notes": "Observações",
+    "openIn": "Abrir no",
+    "cancel": "Cancelar",
+    "saved": "Revisão salva"
+  },
+  "newVisit": {
+    "open": "Registrar revisão",
+    "cancel": "Cancelar",
+    "back": "Voltar",
+    "done": "Pronto",
+    "optional": "opcional",
+    "step": "{step} de {steps}",
+    "continue": "Continuar",
+    "submit": "Salvar revisão",
+    "saving": "Salvando",
+    "undo": "Desfazer",
+    "undoItem": "Desfazer {name}",
+    "remove": "Remover",
+    "when": {
+      "title": "Quando e onde",
+      "fields": {
+        "date": "Data",
+        "time": "Hora",
+        "odometer": "Quilometragem",
+        "shop": "Oficina",
+        "address": "Endereço"
+      },
+      "clear": {
+        "time": "Limpar hora",
+        "odometer": "Limpar quilometragem",
+        "shop": "Limpar oficina",
+        "address": "Limpar endereço"
+      },
+      "errors": {
+        "date": {
+          "missing": "Informe a data",
+          "invalid": "Data inválida"
+        },
+        "time": {
+          "invalid": "Hora inválida"
+        },
+        "odometer": {
+          "missing": "Informe a quilometragem"
+        }
+      },
+      "lastRecord": "Último registro: {odometer}",
+      "nearestRecord": "Em {date}: {odometer}",
+      "repeated": "Já existe revisão em {date} aos {odometer}",
+      "recentShops": "Oficinas recentes"
+    },
+    "services": {
+      "title": "O que foi feito?",
+      "search": "Buscar serviço",
+      "groups": "Grupos",
+      "clearSearch": "Limpar busca",
+      "notFound": "Nenhum serviço encontrado",
+      "createIn": "Criar em qual grupo?",
+      "create": "Criar serviço",
+      "addLabor": "Adicionar mão de obra",
+      "total": "Total",
+      "missing": "Adicione pelo menos um serviço",
+      "full": "Uma revisão leva até {max} serviços"
+    },
+    "item": {
+      "newIn": "Novo em {group}",
+      "name": "Nome do serviço",
+      "clearName": "Limpar nome",
+      "onlyYours": "Fica só na sua lista",
+      "where": "Onde?",
+      "sayWhere": "Dizer onde fica no carro",
+      "changeOptions": "Mudar opções",
+      "split": "Como se divide",
+      "splits": {
+        "axle": "Frente ou trás",
+        "side": "Lados",
+        "corner": "Cantos"
+      },
+      "selectAll": "Marcar todas",
+      "selectWheels": "Marcar rodas",
+      "clearAll": "Desmarcar",
+      "detail": "Detalhe",
+      "detailExample": "Marca, quantidade",
+      "clearDetail": "Limpar detalhe",
+      "cost": "Valor",
+      "clearCost": "Limpar valor",
+      "add": "Adicionar",
+      "save": "Salvar",
+      "unknown": "Não sei",
+      "errors": {
+        "name": "Informe o nome",
+        "positions": "Escolha onde",
+        "repeated": "Já está na revisão",
+        "cost": "Informe o valor"
+      }
+    },
+    "summary": {
+      "title": "Resumo",
+      "services": "{count, plural, one {# serviço} other {# serviços}}",
+      "withLabor": "Com mão de obra",
+      "notes": "Observações",
+      "notesExample": "O que vale lembrar na próxima vez"
+    },
+    "discard": {
+      "title": "Descartar esta revisão?",
+      "stay": "Continuar editando",
+      "submit": "Descartar"
+    }
+  },
   "errorPage": {
     "title": "Algo deu errado",
     "text": "Aguarde alguns minutos e tente novamente",

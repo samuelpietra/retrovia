@@ -10,6 +10,7 @@ import {
 import { mdiChevronLeft } from '@mdi/js';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Confirm } from '@/components/confirm';
+import { NumberInput } from '@/components/number-input';
 import { SignOut } from '@/components/sign-out';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -17,11 +18,10 @@ import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useApiErrorText } from '@/hooks/use-api-error-text';
+import { useAskBeforeLeaving } from '@/hooks/use-ask-before-leaving';
 import { getCarDetails, getCarName } from '../../../car-name';
 import { CarDrawing } from './car-drawing';
 import { Clipboard } from './clipboard';
-import { NumberInput } from './number-input';
-import { useAskBeforeLeaving } from './use-ask-before-leaving';
 import { useNewCar } from './use-new-car';
 
 type NewCarFormProps = {

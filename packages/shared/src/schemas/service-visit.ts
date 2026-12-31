@@ -156,16 +156,24 @@ function canBeAt(
   return chosen.every((position) => options?.includes(position));
 }
 
+/** One for each position. Two items with one in common did the same work. */
+export function getWorkKeys({
+  service,
+  positions,
+}: Pick<NewServiceItem, 'service' | 'positions'>): string[] {
+  const name =
+    typeof service === 'object'
+      ? `${service.group}:${getServiceNameKey(service.name)}`
+      : service;
+  const places = positions.length ? positions : ['none'];
+  return places.map((place) => `${place}:${name}`);
+}
+
 /** The items whose service came before, in one of the same positions or also in none. */
 function findRepeated(items: readonly NewServiceItem[]) {
   const seen = new Set<string>();
-  return items.flatMap(({ service, positions }, index) => {
-    const name =
-      typeof service === 'object'
-        ? `${service.group}:${getServiceNameKey(service.name)}`
-        : service;
-    const places = positions.length ? positions : ['none'];
-    const keys = places.map((place) => `${place}:${name}`);
+  return items.flatMap((item, index) => {
+    const keys = getWorkKeys(item);
     const repeated = keys.some((key) => seen.has(key));
     keys.forEach((key) => seen.add(key));
     return repeated ? [index] : [];

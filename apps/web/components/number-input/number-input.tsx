@@ -8,11 +8,12 @@ const TENTHS = /[.,]\d{1,2}$/;
 type NumberInputProps = {
   value?: number;
   onChange: (value?: number) => void;
-  onBlur: () => void;
+  onBlur?: () => void;
   maxDigits: number;
   /** A year has no separator, and an odometer does. */
   grouped?: boolean;
   placeholder?: string;
+  className?: string;
   clearClassName?: string;
 } & ClearProps;
 

@@ -29,27 +29,27 @@ The reasons are in [ADR 14](docs/adr/0014-car-history.md).
 
 ## Shop visits and fill-ups
 
-- **LOG-1. A shop visit has a date, an odometer and at least one service.** The rest is optional: the time, the shop and its address, the notes and each cost. _Planned: #14, #53._
+- **LOG-1. A shop visit has a date, an odometer and at least one service.** The rest is optional: the time, the shop and its address, the notes and each cost.
 - **LOG-2. A record with missing or inconsistent data isn't saved.** A warning isn't enough. _Planned: #53, #54._
 - **LOG-3. The odometer never goes backwards.** A reading has to fit between the record before it and the one after it, by date. Shop visits and fill-ups count together. On the same day, the reading gives the order. _Planned: #53, #54._
-- **LOG-4. A record is always shown in its own time zone**, whoever opens it and wherever they are ([ADR 16](docs/adr/0016-date-and-time-zone.md)). _Planned: #14, #19._
+- **LOG-4. A record is always shown in its own time zone**, whoever opens it and wherever they are ([ADR 16](docs/adr/0016-date-and-time-zone.md)). _Planned: #19._
 - **LOG-5. A record can be corrected or deleted later**, and keeps when it was last changed. _Planned: #39, #40._
 - **LOG-6. The history only has what has an odometer reading.** A tax or a fine doesn't go there. _Planned: #23._
 - **LOG-7. A record can't be in the future.** _Planned: #53, #54._
-- **LOG-8. What nobody knows is never shown as zero.** A cost of zero means that it was free, and a cost left empty means that nobody knows it. The total only adds what is known. _Planned: #14._
-- **LOG-9. Labor is one optional cost of the visit, not a service**, because many invoices charge it once for everything. _Planned: #14._
-- **LOG-10. Two visits on the same day with the same odometer get a warning, and are saved.** _Planned: #14._
-- **LOG-11. The address needs the name of the shop.** _Planned: #14._
+- **LOG-8. What nobody knows is never shown as zero.** A cost of zero means that it was free, and a cost left empty means that nobody knows it. The total only adds what is known.
+- **LOG-9. Labor is one optional cost of the visit, not a service**, because many invoices charge it once for everything.
+- **LOG-10. Two visits on the same day with the same odometer get a warning, and are saved.**
+- **LOG-11. The address needs the name of the shop.**
 
 ## Services
 
-- **SVC-1. There are eight groups, and people can't change them**: engine; brakes; tires; suspension and steering; transmission and clutch; cooling and A/C; electrical; other. A new one only comes in an update of the app. _Planned: #14._
-- **SVC-2. A person can create a service that is missing inside a group.** It belongs only to them, and nobody else sees it in their list. _Planned: #14._
-- **SVC-3. A service says where the part is, and front and rear are never mixed.** Otherwise, someone who changed two brake discs would show a buyer four new ones. Each service only offers the positions that make sense for it. _Planned: #14._
-- **SVC-4. Tires, shock absorbers, brake pads and brake discs always ask where.** "I don't know" is an answer, for an old invoice that doesn't say it, and the record shows that the position is missing. _Planned: #14._
-- **SVC-5. The same service only repeats in a visit in another position.** The same one twice in the same place is refused. _Planned: #14._
+- **SVC-1. There are eight groups, and people can't change them**: engine; brakes; tires; suspension and steering; transmission and clutch; cooling and A/C; electrical; other. A new one only comes in an update of the app.
+- **SVC-2. A person can create a service that is missing inside a group.** It belongs only to them, and nobody else sees it in their list.
+- **SVC-3. A service says where the part is, and front and rear are never mixed.** Otherwise, someone who changed two brake discs would show a buyer four new ones. Each service only offers the positions that make sense for it.
+- **SVC-4. Tires, shock absorbers, brake pads and brake discs always ask where.** "I don't know" is an answer, for an old invoice that doesn't say it, and the record shows that the position is missing.
+- **SVC-5. The same service only repeats in a visit in another position.** The same one twice in the same place is refused.
 - **SVC-6. Every car has the same list of services.** The app never asks if the transmission is manual.
-- **SVC-7. A created service keeps the name as it was typed**, in every language. The same name in the same group is the same service, whatever its capitals. _Planned: #14._
+- **SVC-7. A created service keeps the name as it was typed**, in every language. The same name in the same group is the same service, whatever its capitals.
 
 ## Fuel and costs
 
