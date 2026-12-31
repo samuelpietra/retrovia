@@ -31,6 +31,8 @@ Not even alone, with every check green:
 
 **A screen made only of approved parts doesn't wait.** It goes to `develop`, and the owner judges it by the screenshots in the pull request. The first screen of a kind, such as a list or a form to edit, starts from a drawing.
 
+**An obvious rule of the product doesn't wait either**, when it is easy to undo and touches nothing in that list. Refusing a record in the future is one. Decide it, write it in `PRODUCT.md` and say so in the pull request.
+
 Look for these decisions when the issue is written, or before its first line of code, so nothing stops halfway. Bring options, a recommendation and its source, then wait for the answer.
 
 Everything else is yours, and needs no question: choose the simplest option that works, do it and write the choice and its reason in the pull request.
