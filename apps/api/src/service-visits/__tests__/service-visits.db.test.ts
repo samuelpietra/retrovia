@@ -71,15 +71,20 @@ async function signIn(email: string, car: object = {}) {
       body: (await response.json()) as Answer,
     };
   }
-  const { body } = await send('POST', '/cars', { ...fox, ...car });
+  const addCar = (change: object) =>
+    send('POST', '/cars', { ...fox, ...change });
+  const { body } = await addCar(car);
   const visits = (carId = body.id) => `/cars/${carId}/service-visits`;
   return {
     accountId,
     carId: body.id,
+    addCar,
     add: (change: object = {}, carId?: string) =>
       send('POST', visits(carId), { ...visit, ...change }),
     list: (carId?: string) => send('GET', visits(carId)),
     open: (id: string, carId?: string) => send('GET', `${visits(carId)}/${id}`),
+    openCar: () => send('GET', `/cars/${body.id}`),
+    listCars: () => send('GET', '/cars'),
     listCreated: () => send('GET', '/created-services'),
   };
 }
@@ -204,6 +209,70 @@ test('answers in the unit of the car', async () => {
   expect(
     (await ana.add({ odometer: { value: 80_467, unit: 'kilometer' } })).body,
   ).toMatchObject({ odometer: { value: 50_000, unit: 'mile' } });
+});
+
+test('the car shows its highest reading, whatever the order of the visits', async () => {
+  const ana = await signIn('ana@example.com');
+  const steps = [
+    ['2026-03-10', 88_104, 88_104],
+    // Found later, in an old invoice.
+    ['2025-03-10', 62_834, 88_104],
+    ['2026-06-10', 88_104, 88_104],
+    ['2026-12-22', 90_000, 90_000],
+  ] as const;
+
+  for (const [date, value, shown] of steps) {
+    const { status } = await ana.add({
+      date,
+      odometer: { value, unit: 'kilometer' },
+    });
+    expect(status).toBe(HttpStatus.CREATED);
+    const odometer = { value: shown, unit: 'kilometer' };
+    expect((await ana.openCar()).body).toMatchObject({ odometer });
+    expect((await ana.listCars()).body).toMatchObject([{ odometer }]);
+  }
+});
+
+test('an old visit leaves the odometer typed on the car', async () => {
+  const ana = await signIn('ana@example.com');
+
+  await ana.add({
+    date: '2020-03-10',
+    odometer: { value: 41_000, unit: 'kilometer' },
+  });
+
+  expect((await ana.openCar()).body).toMatchObject({ odometer: fox.odometer });
+});
+
+test('a visit only updates the odometer of its own car', async () => {
+  const ana = await signIn('ana@example.com');
+  const { body: other } = await ana.addCar({ model: 'Gol' });
+
+  await ana.add({}, other.id);
+
+  expect((await ana.listCars()).body).toMatchObject([
+    { model: 'Fox', odometer: fox.odometer },
+    { model: 'Gol', odometer: visit.odometer },
+  ]);
+});
+
+test('a visit in another unit updates the odometer in the unit of the car', async () => {
+  const ana = await signIn('ana@example.com', {
+    distanceUnit: 'mile',
+    odometer: { value: 50_000, unit: 'mile' },
+  });
+  const steps = [
+    // Higher as a number, and lower as a distance.
+    [{ value: 80_000, unit: 'kilometer' }, 50_000],
+    [{ value: 88_104, unit: 'kilometer' }, 54_745],
+  ] as const;
+
+  for (const [odometer, value] of steps) {
+    await ana.add({ odometer });
+    expect((await ana.openCar()).body).toMatchObject({
+      odometer: { value, unit: 'mile' },
+    });
+  }
 });
 
 test('a created service stays for the next visit, once', async () => {

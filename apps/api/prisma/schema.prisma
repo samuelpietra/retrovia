@@ -101,6 +101,8 @@ model Car {
   modelYear    Int
   /// Two accounts can have the same one.
   plate        String?
+  /// As typed on the car. No visit changes it: the API answers the highest reading
+  /// between this one and the visits, so correcting or deleting a visit is enough.
   /// Always in kilometers, also for a car in miles. The point is a decimal one:
   /// 50 km is 50.000, fifty. The 3 places are for miles: 50,000 mi is 80467.200,
   /// and in whole kilometers the distance between two readings can be a mile off.

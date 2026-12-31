@@ -37,7 +37,7 @@ export const carSchema = sharedCarSchema.check(
   zod.meta({
     id: 'Car',
     description:
-      '`odometer` is already in the `distanceUnit` of the car. There is nothing left to convert.',
+      '`odometer` is the highest reading, between the one typed on the car and its visits. It is already in the `distanceUnit` of the car. There is nothing left to convert.',
     example: car,
   }),
 );
