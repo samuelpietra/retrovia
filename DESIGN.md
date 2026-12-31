@@ -112,6 +112,7 @@ They live in `apps/web/app/globals.css`. Tailwind's own colors, type sizes, weig
 A request takes time, and nobody should be able to act twice in the meantime.
 
 - **Filling in a form.** The button stays grey and disabled until every required field is right, so each error has to show up when the person leaves the field. Passing through an empty field isn't an error. When a form has many fields, the grey button can still be tapped: it shows what is missing and goes to the first one. A text field can have a clear button, turned on with `onClear`. Tab skips it.
+- **Leaving a form.** What was typed about a car or a record isn't lost without a question. The way out and the back button of the browser open the same dialog. For a reload or a closed tab, the browser only allows [its own question](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeunload_event). The signed-out forms don't ask: they are two fields long, and the email already follows the person from one to the other.
 - **Saving a form.** Everything that can be tapped is off: the fields, the text buttons and the way out. The button turns grey, shows a spinner and says what is happening. It keeps the focus.
 - **Loading a whole screen.** Blank for the first second, so a quick answer doesn't make it blink, and then a spinner.
 

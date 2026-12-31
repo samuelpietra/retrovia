@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -11,8 +11,10 @@ import {
 import { Button } from '@/components/ui/button';
 
 type ConfirmProps = {
-  /** The button that asks. */
-  children: ReactElement;
+  /** The button that asks. Without one, `asking` opens the question. */
+  children?: ReactElement;
+  asking?: boolean;
+  onStay?: () => void;
   title: string;
   stay: string;
   action: string;
@@ -26,6 +28,8 @@ type ConfirmProps = {
 
 export function Confirm({
   children,
+  asking = false,
+  onStay,
   title,
   stay,
   action,
@@ -35,18 +39,32 @@ export function Confirm({
   large = false,
 }: ConfirmProps) {
   const [open, setOpen] = useState(false);
+  const focusedBefore = useRef<Element>(null);
 
   return (
     <AlertDialog
-      open={open}
+      open={open || asking}
       onOpenChange={(next) => {
-        if (!waiting) setOpen(next);
+        if (waiting) return;
+        setOpen(next);
+        if (!next) onStay?.();
       }}
     >
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      {children ? (
+        <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      ) : null}
       <AlertDialogContent
         aria-describedby={undefined}
         className={large ? 'sheet-on-highway' : undefined}
+        onOpenAutoFocus={() => {
+          focusedBefore.current = document.activeElement;
+        }}
+        onCloseAutoFocus={(event) => {
+          // Radix only knows how to give the focus back to a button that asks.
+          if (children) return;
+          event.preventDefault();
+          (focusedBefore.current as HTMLElement | null)?.focus();
+        }}
       >
         <AlertDialogTitle>{title}</AlertDialogTitle>
         <div className="mt-5 grid gap-3">

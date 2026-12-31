@@ -240,3 +240,20 @@ test('someone with a car can go back, and is asked before losing the text', asyn
   );
   expect(router.push).toHaveBeenCalledWith('/cars');
 });
+
+test('the browser asks before losing the text, and only then', async () => {
+  const isAsked = () =>
+    !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+  await open();
+  expect(isAsked()).toBe(false);
+
+  await userEvent.type(field('Make'), 'Fiat');
+  expect(isAsked()).toBe(true);
+  await userEvent.click(button('Clear make'));
+  expect(isAsked()).toBe(false);
+
+  await fill();
+  await userEvent.click(button('Save car'));
+  await waitFor(() => expect(router.replace).toHaveBeenCalled());
+  expect(isAsked()).toBe(false);
+});
