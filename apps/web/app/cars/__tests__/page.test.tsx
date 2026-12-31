@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from 'react';
+import { Component, useEffect, type ReactNode } from 'react';
 import { screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -7,6 +7,8 @@ import { getListCarsQueryKey } from '@/lib/api/generated/client';
 import { getQueryClient } from '@/lib/api/query-client';
 import { renderWithIntl } from '@/test/render-with-intl';
 import { fox, mustang } from '../__fixtures__/cars';
+import { visit } from '../[carId]/service-visits/__fixtures__/visits';
+import { useSavedVisit } from '../_hooks/use-saved-visit';
 import CarsLayout from '../layout';
 import CarsPage from '../page';
 
@@ -50,6 +52,29 @@ test('has no accessibility violation axe can find', async () => {
   expect((await axe.run(document.body)).violations).toEqual([]);
 });
 
+test('each car has its own link to log a visit', async () => {
+  answer = () => Response.json([fox, mustang]);
+  await open();
+
+  const link = await screen.findByRole('link', { name: /Volkswagen Fox/ });
+  expect(link.getAttribute('href')).toBe(`/cars/${fox.id}/service-visits/new`);
+});
+
+test('says that a visit was saved, and opens it', async () => {
+  answer = () => Response.json([fox]);
+  await renderWithIntl(
+    <CarsLayout>
+      <JustSaved />
+      <CarsPage />
+    </CarsLayout>,
+  );
+
+  const link = await screen.findByRole('link', { name: /saved/i });
+  expect(link.getAttribute('href')).toBe(
+    `/cars/${fox.id}/service-visits/${visit.id}`,
+  );
+});
+
 test.each([
   ['no car yet', () => Response.json([]), '/cars/new'],
   [
@@ -83,6 +108,12 @@ test('an old empty list that fails to load again is not a person without cars', 
   await screen.findByText('broken');
   expect(router.replace).not.toHaveBeenCalled();
 });
+
+function JustSaved() {
+  const [, setSaved] = useSavedVisit();
+  useEffect(() => setSaved({ carId: fox.id, visit }), [setSaved]);
+  return null;
+}
 
 class ErrorBoundary extends Component<{ children: ReactNode }> {
   state = { broken: false };
