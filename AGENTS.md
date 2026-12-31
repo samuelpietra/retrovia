@@ -8,6 +8,7 @@ Retrovia is a car logbook: NestJS and PostgreSQL behind a Next.js app. This file
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Any code or test                                                          | [CODING_STANDARDS.md](CODING_STANDARDS.md)                                                                                    |
 | Sign-in, who can see what, an API route, an email, a file, a URL or a log | [SECURITY_STANDARDS.md](SECURITY_STANDARDS.md)                                                                                |
+| What the app does with a car, a record, a cost or the PDF                 | [PRODUCT.md](PRODUCT.md)                                                                                                      |
 | An API route                                                              | [API_STANDARDS.md](API_STANDARDS.md)                                                                                          |
 | The database, money, a distance, a volume or a date                       | ADRs [14](docs/adr/0014-car-history.md), [15](docs/adr/0015-money-and-units.md) and [16](docs/adr/0016-date-and-time-zone.md) |
 | A screen                                                                  | [DESIGN.md](DESIGN.md), then the `ui-review` skill                                                                            |
@@ -33,6 +34,15 @@ Not even alone, with every check green:
 Look for these decisions when the issue is written, or before its first line of code, so nothing stops halfway. Bring options, a recommendation and its source, then wait for the answer.
 
 Everything else is yours, and needs no question: choose the simplest option that works, do it and write the choice and its reason in the pull request.
+
+## Where a rule goes
+
+Ask if it would still hold in an app of recipes:
+
+- **Yes: it is engineering.** It goes in `CODING_STANDARDS.md`, `SECURITY_STANDARDS.md` or `API_STANDARDS.md`, and talks about a record, not about a car. One that depends on a tool goes there too, and names the tool. An example can come from our code.
+- **No: it is the product.** What the app does goes in `PRODUCT.md`, how it looks in `DESIGN.md` and how it talks in `BRAND.md`.
+
+A rule that mixes both is split: the general part in one file, the case of the car in the other, with a link.
 
 ## Before a choice that lasts
 
