@@ -152,6 +152,210 @@
       "submit": "Discard"
     }
   },
+  "services": {
+    "groups": {
+      "engine": "Engine",
+      "brakes": "Brakes",
+      "tires": "Tires",
+      "suspension_and_steering": "Suspension and steering",
+      "transmission_and_clutch": "Transmission and clutch",
+      "cooling_and_ac": "Cooling and A/C",
+      "electrical": "Electrical",
+      "other": "Other"
+    },
+    "names": {
+      "oil_change": "Oil change",
+      "air_filter": "Engine air filter",
+      "fuel_filter": "Fuel filter",
+      "spark_plugs": "Spark plugs",
+      "timing_belt": "Timing belt",
+      "drive_belt": "Drive belt",
+      "brake_pads": "Brake pads",
+      "brake_discs": "Brake discs",
+      "brake_shoes": "Brake shoes",
+      "brake_fluid": "Brake fluid",
+      "tires": "Tire replacement",
+      "tire_rotation": "Tire rotation",
+      "wheel_alignment": "Wheel alignment",
+      "wheel_balancing": "Wheel balancing",
+      "shock_absorbers": "Shock absorbers",
+      "control_arms": "Control arms and ball joints",
+      "steering": "Steering rack and tie rods",
+      "transmission_fluid": "Transmission fluid",
+      "clutch": "Clutch",
+      "coolant": "Coolant",
+      "water_pump": "Water pump",
+      "radiator": "Radiator",
+      "thermostat": "Thermostat",
+      "cabin_air_filter": "Cabin air filter",
+      "ac_recharge": "A/C recharge",
+      "battery": "Battery",
+      "light_bulbs": "Light bulbs",
+      "alternator": "Alternator",
+      "starter_motor": "Starter motor",
+      "wiper_blades": "Wiper blades",
+      "exhaust": "Exhaust"
+    },
+    "otherWords": {
+      "oil_change": "oil filter engine lubricant",
+      "air_filter": "intake",
+      "fuel_filter": "gasoline diesel",
+      "spark_plugs": "ignition",
+      "timing_belt": "cambelt tensioner",
+      "drive_belt": "serpentine alternator",
+      "brake_pads": "lining",
+      "brake_discs": "rotors",
+      "brake_shoes": "drum",
+      "brake_fluid": "dot oil",
+      "tires": "wheel tyre",
+      "tire_rotation": "wheel tyre",
+      "wheel_alignment": "geometry camber tire",
+      "wheel_balancing": "tire",
+      "shock_absorbers": "struts",
+      "control_arms": "bushing",
+      "steering": "power",
+      "transmission_fluid": "gearbox oil",
+      "clutch": "plate",
+      "coolant": "antifreeze water",
+      "water_pump": "cooling",
+      "radiator": "cooling",
+      "thermostat": "cooling",
+      "cabin_air_filter": "pollen",
+      "ac_recharge": "freon refrigerant air conditioning",
+      "battery": "charge",
+      "light_bulbs": "headlight lamp",
+      "alternator": "charging",
+      "starter_motor": "ignition",
+      "wiper_blades": "windshield",
+      "exhaust": "catalytic converter muffler"
+    },
+    "emptyWords": "the of and a change replace replacement",
+    "positions": {
+      "front": "Front",
+      "rear": "Rear",
+      "left": "Left",
+      "right": "Right",
+      "front_left": "Front left",
+      "front_right": "Front right",
+      "rear_left": "Rear left",
+      "rear_right": "Rear right",
+      "spare": "Spare"
+    },
+    "allWheels": "All 4 wheels",
+    "noPosition": "Position not given",
+    "noCost": "Not given",
+    "labor": "Labor"
+  },
+  "visit": {
+    "title": "Service",
+    "notes": "Notes",
+    "openIn": "Open in",
+    "cancel": "Cancel",
+    "saved": "Visit saved"
+  },
+  "newVisit": {
+    "open": "Log a visit",
+    "cancel": "Cancel",
+    "back": "Back",
+    "done": "Done",
+    "optional": "optional",
+    "step": "{step} of {steps}",
+    "continue": "Continue",
+    "submit": "Save visit",
+    "saving": "Saving",
+    "undo": "Undo",
+    "undoItem": "Undo {name}",
+    "remove": "Remove",
+    "when": {
+      "title": "When and where",
+      "fields": {
+        "date": "Date",
+        "time": "Time",
+        "odometer": "Odometer",
+        "shop": "Shop",
+        "address": "Address"
+      },
+      "clear": {
+        "time": "Clear time",
+        "odometer": "Clear odometer",
+        "shop": "Clear shop",
+        "address": "Clear address"
+      },
+      "errors": {
+        "date": {
+          "missing": "Enter the date",
+          "invalid": "Invalid date"
+        },
+        "time": {
+          "invalid": "Invalid time"
+        },
+        "odometer": {
+          "missing": "Enter the odometer"
+        }
+      },
+      "lastRecord": "Last record: {odometer}",
+      "nearestRecord": "On {date}: {odometer}",
+      "repeated": "There is already a visit on {date} at {odometer}",
+      "recentShops": "Recent shops"
+    },
+    "services": {
+      "title": "What was done?",
+      "search": "Search services",
+      "groups": "Groups",
+      "clearSearch": "Clear search",
+      "notFound": "No services found",
+      "createIn": "Create it in which group?",
+      "create": "Create a service",
+      "addLabor": "Add labor",
+      "total": "Total",
+      "missing": "Add at least one service",
+      "full": "A visit takes up to {max} services"
+    },
+    "item": {
+      "newIn": "New in {group}",
+      "name": "Service name",
+      "clearName": "Clear name",
+      "onlyYours": "Only in your list",
+      "where": "Where?",
+      "sayWhere": "Say where it is on the car",
+      "changeOptions": "Change options",
+      "split": "How it splits",
+      "splits": {
+        "axle": "Front or rear",
+        "side": "Sides",
+        "corner": "Corners"
+      },
+      "selectAll": "Select all",
+      "selectWheels": "Select wheels",
+      "clearAll": "Clear",
+      "detail": "Detail",
+      "detailExample": "Brand, amount",
+      "clearDetail": "Clear detail",
+      "cost": "Cost",
+      "clearCost": "Clear cost",
+      "add": "Add",
+      "save": "Save",
+      "unknown": "I don't know",
+      "errors": {
+        "name": "Enter the name",
+        "positions": "Choose where",
+        "repeated": "Already in the visit",
+        "cost": "Enter the cost"
+      }
+    },
+    "summary": {
+      "title": "Summary",
+      "services": "{count, plural, one {# service} other {# services}}",
+      "withLabor": "Labor included",
+      "notes": "Notes",
+      "notesExample": "Anything to remember next time"
+    },
+    "discard": {
+      "title": "Discard this visit?",
+      "stay": "Keep editing",
+      "submit": "Discard"
+    }
+  },
   "errorPage": {
     "title": "Something went wrong",
     "text": "Wait a few minutes and try again",
