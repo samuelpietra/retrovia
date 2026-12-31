@@ -21,6 +21,7 @@ import { getCarDetails, getCarName } from '../../../car-name';
 import { CarDrawing } from './car-drawing';
 import { Clipboard } from './clipboard';
 import { NumberInput } from './number-input';
+import { useAskBeforeLeaving } from './use-ask-before-leaving';
 import { useNewCar } from './use-new-car';
 
 type NewCarFormProps = {
@@ -37,6 +38,14 @@ export function NewCarForm({ isFirst, onAdded, onCancel }: NewCarFormProps) {
   const form = useRef<HTMLFormElement>(null);
   const car = useNewCar(form, onAdded);
   const { draft, change, isSaving } = car;
+  const leaving = useAskBeforeLeaving(car.isDirty && !isSaving);
+
+  const discard = {
+    large: true,
+    title: t('discard.title'),
+    stay: t('discard.stay'),
+    action: t('discard.submit'),
+  };
 
   const textCell = (
     name: 'make' | 'model' | 'version' | 'plate',
@@ -91,13 +100,7 @@ export function NewCarForm({ isFirst, onAdded, onCancel }: NewCarFormProps) {
           <div className="relative">
             {isFirst ? <SignOut large disabled={isSaving} /> : null}
             {!isFirst && car.isDirty ? (
-              <Confirm
-                large
-                title={t('discard.title')}
-                stay={t('discard.stay')}
-                action={t('discard.submit')}
-                onConfirm={onCancel}
-              >
+              <Confirm {...discard} onConfirm={onCancel}>
                 {cancel}
               </Confirm>
             ) : null}
@@ -226,6 +229,12 @@ export function NewCarForm({ isFirst, onAdded, onCancel }: NewCarFormProps) {
             {car.apiError ? <p>{apiErrorText(car.apiError)}</p> : null}
           </div>
         </form>
+        <Confirm
+          {...discard}
+          asking={leaving.isAsking}
+          onStay={leaving.stay}
+          onConfirm={leaving.leave}
+        />
       </main>
     </Clipboard>
   );
