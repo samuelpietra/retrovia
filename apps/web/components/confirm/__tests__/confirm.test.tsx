@@ -50,3 +50,33 @@ test('stays open while it waits, and then says what went wrong', async () => {
   rerender(question({ error: 'Try again' }));
   expect(screen.getByRole('alert').textContent).toBe('Try again');
 });
+
+test('asks without a button, and gives the focus back to where it was', async () => {
+  const onStay = vi.fn();
+  const screenWith = (asking: boolean) => (
+    <>
+      <input aria-label="Name" />
+      <Confirm
+        asking={asking}
+        onStay={onStay}
+        title="Leave?"
+        stay="Stay"
+        action="Leave now"
+        onConfirm={onConfirm}
+      />
+    </>
+  );
+  const { rerender } = render(screenWith(false));
+  const name = screen.getByRole('textbox', { name: 'Name' });
+  await userEvent.click(name);
+
+  rerender(screenWith(true));
+  expect(document.activeElement).toBe(
+    screen.getByRole('button', { name: 'Stay' }),
+  );
+  await press('Stay');
+  expect(onStay).toHaveBeenCalledOnce();
+
+  rerender(screenWith(false));
+  await vi.waitFor(() => expect(document.activeElement).toBe(name));
+});
