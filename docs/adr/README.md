@@ -19,3 +19,4 @@ A new one takes the next number and has five parts: the date, Context, Decision,
 - [13. Sign in with Better Auth, on our own routes and database](0013-better-auth.md)
 - [14. The history belongs to the car](0014-car-history.md)
 - [15. Store exact decimals, in kilometers and liters](0015-money-and-units.md)
+- [16. Store the instant and the time zone of each record](0016-date-and-time-zone.md)

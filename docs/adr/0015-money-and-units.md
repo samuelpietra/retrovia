@@ -41,4 +41,3 @@ On 2026-12-30, with a script in Node that converted each value, rounded it as ab
 
 - Someone who reads the database sees kilometers and liters, also for a car in miles.
 - A currency with more than 3 decimal places doesn't fit.
-- How to store the date and time of a record, for someone who travels to another time zone, is still to be decided before #14.
