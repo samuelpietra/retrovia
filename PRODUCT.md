@@ -17,6 +17,7 @@ What Retrovia does with a car, its history and its costs. Each rule is a decisio
 - **CAR-5. Each car has its own units**, which start from the region of the browser. The person can change them at any time, and no record changes ([ADR 15](docs/adr/0015-money-and-units.md)). _Planned: #12, #56._
 - **CAR-6. The currency of a car starts from the region of the browser**, and the person can change it in settings until it locks (CAR-7). _Planned: #56._
 - **CAR-7. The currency locks with the first shop visit or fill-up**, because changing it later would give past costs another meaning. The app says so before saving that record. _Planned: #12._
+- **CAR-8. The odometer of a car is its highest reading**: the one typed with the car, or the one of a record. An old visit logged later doesn't lower it. _Planned for fill-ups: #19._
 
 ## Who has the car
 
