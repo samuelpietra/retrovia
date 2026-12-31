@@ -12,6 +12,7 @@ An AI agent starts each task without remembering the last one. It writes code fa
 - **An issue says how to know it's done**, with something that passes or fails.
 - **The proof is a test that fails without the change**, not the agent's word.
 - **Sensitive changes get a second review**, by an agent that didn't write them and doesn't know what the first one concluded.
+- **A deeper review, with a tool from outside, is suggested and never automatic.** The owner decides each time. Each thing it finds leaves a test, a question for the second review and the reason it got through, so the same mistake isn't paid for twice.
 - **The owner makes the decisions listed in `AGENTS.md`**, deploys, and says what reaches `main` ([ADR 10](0010-develop-branch.md)).
 - **A correction becomes a rule**, in the file where the next agent will look.
 
@@ -24,4 +25,5 @@ An AI agent starts each task without remembering the last one. It writes code fa
 
 - A rule that a script can check moves to lint or CI, where it can't be forgotten.
 - The second review costs time and tokens, so it isn't for every change.
+- The first extra review, on 2026-12-30, found a leak that a written rule already forbade ([#123](https://github.com/samuelpietra/retrovia/pull/123)) and links that a migration had broken ([#121](https://github.com/samuelpietra/retrovia/pull/121)). A rule alone didn't stop the first one, so a lesson is a test and a question too.
 - Files the agents would only write for each other, such as reports in JSON, are left out until something reads them.

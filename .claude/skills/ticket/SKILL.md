@@ -34,7 +34,7 @@ Use it the way a person would, and answer each of these:
 - Did a bug show up that isn't part of this issue? Open an issue for it.
 - Which choices were made without asking? Write them in the pull request, each with its reason.
 
-If the issue says "Second review: required", or the change touches sign-in, files, a public page, the schema or an old test, a new agent runs the `review` skill. Fix what it proves.
+If the issue says "Second review: required", or the change touches sign-in, files, a public page, the schema or an old test, a new agent runs the `review` skill. Fix what it proves. That skill also says when to suggest the extra review to the owner.
 
 ## The pull request
 
