@@ -1,5 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axe from 'axe-core';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { HttpStatus } from '@/lib/api/http-status';
 import { getQueryClient } from '@/lib/api/query-client';
@@ -97,6 +98,14 @@ test('the grey button shows what is missing', async () => {
 
   await userEvent.type(field('Make'), 'Fiat');
   expect(screen.queryByText('Enter the make')).toBeNull();
+});
+
+test('has no accessibility violation axe can find, even with errors', async () => {
+  await open();
+  expect((await axe.run(document.body)).violations).toEqual([]);
+
+  await userEvent.click(button('Save car'));
+  expect((await axe.run(document.body)).violations).toEqual([]);
 });
 
 test('a wrong year shows up as soon as it is whole', async () => {

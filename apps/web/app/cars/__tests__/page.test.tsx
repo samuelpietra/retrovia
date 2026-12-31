@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { screen, within } from '@testing-library/react';
+import axe from 'axe-core';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { HttpStatus } from '@/lib/api/http-status';
 import { getListCarsQueryKey } from '@/lib/api/generated/client';
@@ -39,6 +40,14 @@ test('shows each car with its own unit', async () => {
   within(second!).getByText('1967/67');
   within(second!).getByText('50,000 mi');
   expect(router.replace).not.toHaveBeenCalled();
+});
+
+test('has no accessibility violation axe can find', async () => {
+  answer = () => Response.json([fox, mustang]);
+  await open();
+  await screen.findByRole('list');
+
+  expect((await axe.run(document.body)).violations).toEqual([]);
 });
 
 test.each([
