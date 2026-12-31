@@ -17,6 +17,9 @@
     "@prisma/config": {
       "effect": "^3.22.6"
     },
+    "@nestjs/cli": {
+      "minimatch": "^11.0.25"
+    },
     "orval": {
       "js-yaml": "^4.3.3"
     }
