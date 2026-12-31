@@ -1,6 +1,6 @@
 # Product rules
 
-What Retrovia does with a car, its history and its costs. Each rule is a decision of the owner and has an ID, so a review can point to it. Changing one needs [the owner's yes](AGENTS.md#never-without-the-owners-yes).
+What Retrovia does with a car, its history and its costs. Each rule is a decision of the owner, or an obvious one that [didn't need to wait](AGENTS.md#never-without-the-owners-yes). It has an ID, so a review can point to it. Changing one needs [the owner's yes](AGENTS.md#never-without-the-owners-yes).
 
 - **Planned** is decided and not built yet, or not all of it. The issue next to it brings what is missing, and its pull request takes the mark out.
 - **What is still open isn't here.** It stays in its issue until the owner decides.
@@ -12,10 +12,11 @@ What Retrovia does with a car, its history and its costs. Each rule is a decisio
 
 - **CAR-1. A person calls the car whatever they want.** Make, model and version are free text, and nothing in the app depends on them: no logo, no suggestion, no grouping.
 - **CAR-2. The model year is the year built or the next one.**
-- **CAR-3. The plate is optional.** Only the PDF for a buyer asks for it (PDF-3).
+- **CAR-3. The plate is optional.** Only the PDF for a buyer asks for it (PDF-3). Its format isn't checked, because each country has its own, and two accounts can have the same plate ([ADR 14](docs/adr/0014-car-history.md)).
 - **CAR-4. Adding a car is one step.** It never asks for reminders. The home screen of the car invites the person to them later. _Planned: #55._
 - **CAR-5. Each car has its own units**, which start from the region of the browser. The person can change them at any time, and no record changes ([ADR 15](docs/adr/0015-money-and-units.md)). _Planned: #12, #56._
-- **CAR-6. The currency of a car locks with its first shop visit or fill-up**, because changing it later would give past costs another meaning. The app says so before saving that record. _Planned: #12._
+- **CAR-6. The currency of a car starts from the region of the browser**, and the person can change it in settings until it locks (CAR-7). _Planned: #56._
+- **CAR-7. The currency locks with the first shop visit or fill-up**, because changing it later would give past costs another meaning. The app says so before saving that record. _Planned: #12._
 
 ## Who has the car
 
@@ -23,7 +24,7 @@ The reasons are in [ADR 14](docs/adr/0014-car-history.md).
 
 - **OWN-1. The history belongs to the car, never to a person.** A car has one owner, and a person can have several cars.
 - **OWN-2. Who can open the car can open everything in it, and nobody else can.** `CarsService.open` is the one place that checks it (SEC-9). Shop visits, fill-ups, reminders and files ask it.
-- **OWN-3. A car that is handed over takes its history along**, and everyone who had it loses access. What happens to the invoices is still open. _Planned: #109, after the MVP._
+- **OWN-3. A car that is handed over takes its history along**, and everyone who had it loses access. The new owner sees the shop visits and the fill-ups, with their times and notes. What happens to the invoices is still open. _Planned: #109, after the MVP._
 - **OWN-4. Deleting an account deletes the cars that only that person owns.** A car that still has another owner stays, with its history. _Planned: #58, and #134 after the MVP._
 
 ## Shop visits and fill-ups
@@ -34,6 +35,7 @@ The reasons are in [ADR 14](docs/adr/0014-car-history.md).
 - **LOG-4. A record is always shown in its own time zone**, whoever opens it and wherever they are ([ADR 16](docs/adr/0016-date-and-time-zone.md)). _Planned: #14, #19._
 - **LOG-5. A record can be corrected or deleted later**, and keeps when it was last changed. _Planned: #39, #40._
 - **LOG-6. The history only has what has an odometer reading.** A tax or a fine doesn't go there. _Planned: #23._
+- **LOG-7. A record can't be in the future.** _Planned: #53, #54._
 
 ## Services
 
@@ -50,7 +52,8 @@ The reasons are in [ADR 14](docs/adr/0014-car-history.md).
 
 ## Reminders
 
-- **REM-1. A reminder shows in the app and goes by email.** Push notifications wait until after the MVP. _Planned: #22, #34._
+- **REM-1. A reminder is due by date or by distance, whichever comes first.** _Planned: #21, #22._
+- **REM-2. It shows in the app and goes by email**: one when it is due soon and one when it is overdue. Push notifications wait until after the MVP. _Planned: #22, #34._
 
 ## The history a buyer gets
 
@@ -62,3 +65,4 @@ All of it is planned, in #25. The [threat model](docs/threat-model.md) says what
 - **PDF-4. Every page says that the owner entered the data.**
 - **PDF-5. The plate and the name of the shop show. The address of the shop doesn't.**
 - **PDF-6. The first version has no invoices.** They come later, in #143.
+- **PDF-7. The time of day, the notes and the fill-ups stay out.** They don't help a buyer or a mechanic.
